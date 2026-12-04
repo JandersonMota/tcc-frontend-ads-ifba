@@ -7,14 +7,14 @@ Interface web do **Juridora**, sistema de gestão jurídica SaaS multi-tenant pa
 
 ## Tecnologias
 
-| Item | Tecnologia |
-|---|---|
-| Framework | Angular 22 (componentes standalone) |
-| Componentes visuais | Angular Material 22 (Material 3) |
-| Estilos | SCSS |
-| Testes | Vitest (`ng test`) |
-| Node | 24 LTS (`.nvmrc`) |
-| Formatação | Prettier |
+| Item                | Tecnologia                          |
+| ------------------- | ----------------------------------- |
+| Framework           | Angular 22 (componentes standalone) |
+| Componentes visuais | Angular Material 22 (Material 3)    |
+| Estilos             | SCSS                                |
+| Testes              | Vitest (`ng test`)                  |
+| Node                | 24 LTS (`.nvmrc`)                   |
+| Formatação          | Prettier                            |
 
 Datas, números e moeda saem no padrão brasileiro (`LOCALE_ID` `pt-BR`, moeda `BRL`).
 
@@ -35,6 +35,29 @@ npx prettier --write "src/**/*.{ts,html,scss}"   # formata o código
 ```
 
 O `ng serve` encaminha tudo o que começa com `/api` para `http://localhost:8080` (`proxy.conf.json`): o navegador só fala com a origem do frontend, sem configurar CORS no desenvolvimento.
+
+## Cliente da API
+
+O cliente TypeScript da API (modelos e uma função por operação) é **gerado** da especificação OpenAPI do backend pelo [ng-openapi-gen](https://github.com/cyclosproject/ng-openapi-gen) e fica em `src/app/api/`. Não edite esses arquivos: eles são refeitos a cada geração.
+
+```bash
+npm run api:atualizar   # baixa http://localhost:8080/v3/api-docs para openapi/juridora-api.json
+npm run api:gerar       # gera src/app/api/ a partir de openapi/juridora-api.json
+```
+
+A especificação (`openapi/juridora-api.json`, com chaves ordenadas para o diff mostrar só o que mudou) e o código gerado ficam no repositório; o CI gera de novo e falha se `src/app/api/` não bater com a especificação. Mudou a API: suba o backend, rode os dois comandos e faça commit dos dois.
+
+Uso, com o serviço `Api` (devolve uma `Promise` com o corpo) ou com a função direto (`Observable`):
+
+```ts
+import { Api } from './api/api';
+import { buscarProcesso } from './api/fn/processos/buscar-processo';
+
+const api = inject(Api);
+const processo = await api.invoke(buscarProcesso, { id });
+```
+
+O nome de cada função é o `operationId` do backend: o método do controller, com o recurso quando o nome se repete (`buscarProcesso`, `listarDocumentosDoCliente`). Os relatórios financeiros têm uma versão por formato (`fluxoDeCaixa$Json`, `fluxoDeCaixa$Csv`).
 
 ## Convenções
 

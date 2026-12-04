@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "openapi/juridora-api.json",
+  "output": "src/app/api",
+  "rootUrl": "",
+  "endOfLineStyle": "lf",
+  "silent": true
+}

@@ -3,7 +3,7 @@ name: CI
 
 on:
   push:
-    branches: ["**"]
+    branches: ['**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -36,6 +36,15 @@ jobs:
 
       - name: Verificar formatação (Prettier)
         run: npx prettier --check "src/**/*.{ts,html,scss}"
+
+      - name: Cliente da API em dia com a especificação
+        run: |
+          npm run api:gerar
+          if [ -n "$(git status --porcelain -- src/app/api)" ]; then
+            git status --short -- src/app/api
+            echo "::error::src/app/api não corresponde a openapi/juridora-api.json: rode npm run api:gerar e faça commit."
+            exit 1
+          fi
 
       - name: ng build
         run: npx ng build
