@@ -1,0 +1,4 @@
+# Fim de linha LF no repositório (padrão do Prettier e do CI no Linux).
+* text=auto eol=lf
+*.ico binary
+*.png binary
