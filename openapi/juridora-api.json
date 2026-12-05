@@ -17,6 +17,12 @@
             "type": "string"
           }
         },
+        "required": [
+          "ativo",
+          "email",
+          "id",
+          "nome"
+        ],
         "type": "object"
       },
       "Agenda": {
@@ -32,6 +38,11 @@
             "$ref": "#/components/schemas/PrazosProcessuais"
           }
         },
+        "required": [
+          "ate",
+          "audiencias",
+          "prazos"
+        ],
         "type": "object"
       },
       "AlterarEquipeRequest": {
@@ -94,7 +105,10 @@
           },
           "prazo": {
             "format": "date",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "prioridade": {
             "type": "string"
@@ -106,6 +120,14 @@
             "type": "string"
           }
         },
+        "required": [
+          "atrasada",
+          "id",
+          "prazo",
+          "prioridade",
+          "status",
+          "titulo"
+        ],
         "type": "object"
       },
       "AtividadeRequest": {
@@ -168,7 +190,10 @@
           },
           "clienteId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "criadaEm": {
             "format": "date-time",
@@ -176,14 +201,23 @@
           },
           "criadaPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "descricao": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "equipeId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -191,7 +225,10 @@
           },
           "prazo": {
             "format": "date",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "prioridade": {
             "enum": [
@@ -203,11 +240,17 @@
           },
           "processoId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "responsavelId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "status": {
             "enum": [
@@ -229,15 +272,38 @@
               "BLOQUEADA",
               "CANCELADA"
             ],
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "tipo": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "titulo": {
             "type": "string"
           }
         },
+        "required": [
+          "atualizadaEm",
+          "clienteId",
+          "criadaEm",
+          "criadaPor",
+          "descricao",
+          "equipeId",
+          "id",
+          "prazo",
+          "prioridade",
+          "processoId",
+          "responsavelId",
+          "status",
+          "statusAnterior",
+          "tipo",
+          "titulo"
+        ],
         "type": "object"
       },
       "Atividades": {
@@ -260,6 +326,12 @@
             "$ref": "#/components/schemas/Prazos"
           }
         },
+        "required": [
+          "minhas",
+          "minhasPendentes",
+          "pendentes",
+          "prazos"
+        ],
         "type": "object"
       },
       "Audiencia": {
@@ -273,7 +345,10 @@
             "type": "string"
           },
           "local": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "numeroCnj": {
             "type": "string"
@@ -286,6 +361,14 @@
             "type": "string"
           }
         },
+        "required": [
+          "dataHora",
+          "id",
+          "local",
+          "numeroCnj",
+          "processoId",
+          "tipo"
+        ],
         "type": "object"
       },
       "AudienciaRequest": {
@@ -346,10 +429,16 @@
             "type": "string"
           },
           "local": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "observacoes": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "processoId": {
             "format": "uuid",
@@ -381,6 +470,16 @@
             "type": "string"
           }
         },
+        "required": [
+          "dataHora",
+          "id",
+          "local",
+          "observacoes",
+          "processoId",
+          "responsavelId",
+          "status",
+          "tipo"
+        ],
         "type": "object"
       },
       "Audiencias": {
@@ -396,6 +495,10 @@
             "type": "integer"
           }
         },
+        "required": [
+          "lista",
+          "proximas"
+        ],
         "type": "object"
       },
       "CadastrarEscritorioRequest": {
@@ -482,6 +585,10 @@
             "type": "string"
           }
         },
+        "required": [
+          "escritorioId",
+          "usuarioId"
+        ],
         "type": "object"
       },
       "CategoriaResponse": {
@@ -496,7 +603,10 @@
           },
           "criadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -513,6 +623,14 @@
             "type": "string"
           }
         },
+        "required": [
+          "atualizadoEm",
+          "criadoEm",
+          "criadoPor",
+          "id",
+          "nome",
+          "tipo"
+        ],
         "type": "object"
       },
       "CentroCustoRequest": {
@@ -541,7 +659,10 @@
           },
           "criadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -551,6 +672,13 @@
             "type": "string"
           }
         },
+        "required": [
+          "atualizadoEm",
+          "criadoEm",
+          "criadoPor",
+          "id",
+          "nome"
+        ],
         "type": "object"
       },
       "ClassificacaoRequest": {
@@ -587,6 +715,13 @@
             "type": "string"
           }
         },
+        "required": [
+          "ativo",
+          "documento",
+          "id",
+          "nome",
+          "tipo"
+        ],
         "type": "object"
       },
       "ClienteRequest": {
@@ -685,10 +820,20 @@
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "endereco": {
-            "$ref": "#/components/schemas/EnderecoResponse"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnderecoResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "estadoCivil": {
             "enum": [
@@ -699,20 +844,29 @@
               "VIUVO",
               "UNIAO_ESTAVEL"
             ],
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
             "type": "string"
           },
           "nacionalidade": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "nome": {
             "type": "string"
           },
           "profissao": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "telefones": {
             "items": {
@@ -728,6 +882,20 @@
             "type": "string"
           }
         },
+        "required": [
+          "ativo",
+          "cadastradoEm",
+          "documento",
+          "email",
+          "endereco",
+          "estadoCivil",
+          "id",
+          "nacionalidade",
+          "nome",
+          "profissao",
+          "telefones",
+          "tipo"
+        ],
         "type": "object"
       },
       "Clientes": {
@@ -737,6 +905,9 @@
             "type": "integer"
           }
         },
+        "required": [
+          "ativos"
+        ],
         "type": "object"
       },
       "ComentarioRequest": {
@@ -757,7 +928,10 @@
           },
           "autorId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "criadoEm": {
             "format": "date-time",
@@ -771,6 +945,13 @@
             "type": "string"
           }
         },
+        "required": [
+          "atividadeId",
+          "autorId",
+          "criadoEm",
+          "id",
+          "texto"
+        ],
         "type": "object"
       },
       "Conta": {
@@ -779,17 +960,26 @@
             "type": "boolean"
           },
           "cliente": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "clienteId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "descricao": {
             "type": "string"
           },
           "fornecedor": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -810,6 +1000,17 @@
             "type": "string"
           }
         },
+        "required": [
+          "atrasada",
+          "cliente",
+          "clienteId",
+          "descricao",
+          "fornecedor",
+          "id",
+          "saldo",
+          "tipo",
+          "vencimento"
+        ],
         "type": "object"
       },
       "ContaPagarRequest": {
@@ -864,11 +1065,17 @@
           },
           "categoriaId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "centroCustoId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "criadoEm": {
             "format": "date-time",
@@ -876,7 +1083,10 @@
           },
           "criadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "descricao": {
             "type": "string"
@@ -890,11 +1100,17 @@
           },
           "parcela": {
             "format": "int32",
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "parcelamentoId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "saldo": {
             "type": "number"
@@ -919,6 +1135,23 @@
             "type": "string"
           }
         },
+        "required": [
+          "atualizadoEm",
+          "categoriaId",
+          "centroCustoId",
+          "criadoEm",
+          "criadoPor",
+          "descricao",
+          "fornecedor",
+          "id",
+          "parcela",
+          "parcelamentoId",
+          "saldo",
+          "status",
+          "valor",
+          "valorPago",
+          "vencimento"
+        ],
         "type": "object"
       },
       "ContaReceberRequest": {
@@ -977,11 +1210,17 @@
           },
           "categoriaId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "centroCustoId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "clienteId": {
             "format": "uuid",
@@ -993,14 +1232,20 @@
           },
           "criadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "descricao": {
             "type": "string"
           },
           "honorarioId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -1008,11 +1253,17 @@
           },
           "parcela": {
             "format": "int32",
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "parcelamentoId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "saldo": {
             "type": "number"
@@ -1037,6 +1288,24 @@
             "type": "string"
           }
         },
+        "required": [
+          "atualizadoEm",
+          "categoriaId",
+          "centroCustoId",
+          "clienteId",
+          "criadoEm",
+          "criadoPor",
+          "descricao",
+          "honorarioId",
+          "id",
+          "parcela",
+          "parcelamentoId",
+          "saldo",
+          "status",
+          "valor",
+          "valorPago",
+          "vencimento"
+        ],
         "type": "object"
       },
       "ContagemResponse": {
@@ -1046,6 +1315,9 @@
             "type": "integer"
           }
         },
+        "required": [
+          "naoLidas"
+        ],
         "type": "object"
       },
       "ContratoRequest": {
@@ -1109,11 +1381,17 @@
           },
           "criadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "fim": {
             "format": "date",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -1128,7 +1406,10 @@
           },
           "processoId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "status": {
             "enum": [
@@ -1151,6 +1432,22 @@
             "type": "boolean"
           }
         },
+        "required": [
+          "atualizadoEm",
+          "clienteId",
+          "criadoEm",
+          "criadoPor",
+          "fim",
+          "id",
+          "inicio",
+          "objeto",
+          "processoId",
+          "status",
+          "valor",
+          "valorDisponivel",
+          "valorHonorarios",
+          "vencido"
+        ],
         "type": "object"
       },
       "CriarCategoriaRequest": {
@@ -1362,6 +1659,12 @@
             "type": "array"
           }
         },
+        "required": [
+          "id",
+          "nome",
+          "padrao",
+          "permissoes"
+        ],
         "type": "object"
       },
       "DocumentoResponse": {
@@ -1372,10 +1675,16 @@
           },
           "anexadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "descricao": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -1402,6 +1711,18 @@
             "type": "string"
           }
         },
+        "required": [
+          "anexadoEm",
+          "anexadoPor",
+          "descricao",
+          "id",
+          "nomeArquivo",
+          "sha256",
+          "tamanho",
+          "tipoConteudo",
+          "vinculo",
+          "vinculoId"
+        ],
         "type": "object"
       },
       "EnderecoRequest": {
@@ -1454,27 +1775,57 @@
       "EnderecoResponse": {
         "properties": {
           "bairro": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "cep": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "cidade": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "complemento": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "logradouro": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "numero": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "uf": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
+        "required": [
+          "bairro",
+          "cep",
+          "cidade",
+          "complemento",
+          "logradouro",
+          "numero",
+          "uf"
+        ],
         "type": "object"
       },
       "EnvolvidosResponse": {
@@ -1498,6 +1849,11 @@
             "type": "array"
           }
         },
+        "required": [
+          "advogados",
+          "clientes",
+          "partes"
+        ],
         "type": "object"
       },
       "EquipeResponse": {
@@ -1511,7 +1867,10 @@
             "type": "string"
           },
           "descricao": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -1527,6 +1886,14 @@
             "type": "string"
           }
         },
+        "required": [
+          "atualizadaEm",
+          "criadaEm",
+          "descricao",
+          "id",
+          "membros",
+          "nome"
+        ],
         "type": "object"
       },
       "EscritorioResponse": {
@@ -1555,6 +1922,14 @@
             "type": "string"
           }
         },
+        "required": [
+          "ativo",
+          "cadastradoEm",
+          "id",
+          "limites",
+          "nome",
+          "plano"
+        ],
         "type": "object"
       },
       "ExportacaoRequest": {
@@ -1622,6 +1997,16 @@
             "type": "string"
           }
         },
+        "required": [
+          "aPagar",
+          "aReceber",
+          "contasPendentes",
+          "despesas",
+          "periodo",
+          "receitas",
+          "saldo",
+          "vencimentoAte"
+        ],
         "type": "object"
       },
       "FluxoDeCaixaResponse": {
@@ -1660,6 +2045,16 @@
             "$ref": "#/components/schemas/Totais"
           }
         },
+        "required": [
+          "aPagarAnterior",
+          "aReceberAnterior",
+          "agrupamento",
+          "dataAte",
+          "dataDe",
+          "linhas",
+          "saldoAnterior",
+          "totais"
+        ],
         "type": "object"
       },
       "Grupo": {
@@ -1674,6 +2069,10 @@
             "type": "number"
           }
         },
+        "required": [
+          "itens",
+          "total"
+        ],
         "type": "object"
       },
       "GrupoResponse": {
@@ -1689,6 +2088,11 @@
             "type": "boolean"
           }
         },
+        "required": [
+          "id",
+          "nome",
+          "padrao"
+        ],
         "type": "object"
       },
       "HonorarioRequest": {
@@ -1752,7 +2156,10 @@
           },
           "contratoId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "criadoEm": {
             "format": "date-time",
@@ -1760,7 +2167,10 @@
           },
           "criadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "descricao": {
             "type": "string"
@@ -1785,16 +2195,34 @@
             "type": "number"
           }
         },
+        "required": [
+          "atualizadoEm",
+          "clienteId",
+          "contratoId",
+          "criadoEm",
+          "criadoPor",
+          "descricao",
+          "id",
+          "processoId",
+          "tipo",
+          "valor"
+        ],
         "type": "object"
       },
       "Item": {
         "properties": {
           "categoriaId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "nome": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "percentual": {
             "type": "number"
@@ -1803,6 +2231,12 @@
             "type": "number"
           }
         },
+        "required": [
+          "categoriaId",
+          "nome",
+          "percentual",
+          "valor"
+        ],
         "type": "object"
       },
       "LancamentoRequest": {
@@ -1851,11 +2285,17 @@
           },
           "categoriaId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "centroCustoId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "criadoEm": {
             "format": "date-time",
@@ -1863,7 +2303,10 @@
           },
           "criadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "data": {
             "format": "date",
@@ -1885,12 +2328,28 @@
           },
           "pagamentoId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "valor": {
             "type": "number"
           }
         },
+        "required": [
+          "atualizadoEm",
+          "categoriaId",
+          "centroCustoId",
+          "criadoEm",
+          "criadoPor",
+          "data",
+          "descricao",
+          "id",
+          "origem",
+          "pagamentoId",
+          "valor"
+        ],
         "type": "object"
       },
       "LimitesResponse": {
@@ -1912,6 +2371,12 @@
             "type": "integer"
           }
         },
+        "required": [
+          "armazenamentoBytes",
+          "clientes",
+          "processos",
+          "usuariosAtivos"
+        ],
         "type": "object"
       },
       "Linha": {
@@ -1946,6 +2411,17 @@
             "type": "number"
           }
         },
+        "required": [
+          "aPagar",
+          "aReceber",
+          "despesas",
+          "fim",
+          "inicio",
+          "receitas",
+          "saldo",
+          "saldoAcumulado",
+          "saldoProjetado"
+        ],
         "type": "object"
       },
       "LoginRequest": {
@@ -1982,6 +2458,11 @@
             "type": "string"
           }
         },
+        "required": [
+          "expiraEm",
+          "tipo",
+          "token"
+        ],
         "type": "object"
       },
       "MarcadasResponse": {
@@ -1991,6 +2472,9 @@
             "type": "integer"
           }
         },
+        "required": [
+          "marcadas"
+        ],
         "type": "object"
       },
       "Membro": {
@@ -2009,6 +2493,12 @@
             "type": "string"
           }
         },
+        "required": [
+          "ativo",
+          "email",
+          "id",
+          "nome"
+        ],
         "type": "object"
       },
       "MovimentacaoRequest": {
@@ -2057,9 +2547,20 @@
           },
           "registradaPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
+        "required": [
+          "data",
+          "descricao",
+          "id",
+          "origem",
+          "registradaEm",
+          "registradaPor"
+        ],
         "type": "object"
       },
       "NomeRequest": {
@@ -2080,7 +2581,10 @@
         "properties": {
           "autorId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "entidade": {
             "type": "string"
@@ -2095,14 +2599,20 @@
           },
           "itemId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "lida": {
             "type": "boolean"
           },
           "lidaEm": {
             "format": "date-time",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "mensagem": {
             "type": "string"
@@ -2115,6 +2625,18 @@
             "type": "string"
           }
         },
+        "required": [
+          "autorId",
+          "entidade",
+          "entidadeId",
+          "id",
+          "itemId",
+          "lida",
+          "lidaEm",
+          "mensagem",
+          "ocorridaEm",
+          "tipo"
+        ],
         "type": "object"
       },
       "PagamentoRequest": {
@@ -2163,7 +2685,10 @@
           },
           "criadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "data": {
             "format": "date",
@@ -2187,6 +2712,15 @@
             "type": "number"
           }
         },
+        "required": [
+          "contaId",
+          "criadoEm",
+          "criadoPor",
+          "data",
+          "forma",
+          "id",
+          "valor"
+        ],
         "type": "object"
       },
       "PageMetadata": {
@@ -2498,7 +3032,14 @@
             "$ref": "#/components/schemas/Clientes"
           },
           "financeiro": {
-            "$ref": "#/components/schemas/Financeiro",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Financeiro"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Ausente (null) sem FINANCEIRO_VISUALIZAR"
           },
           "hoje": {
@@ -2509,6 +3050,14 @@
             "$ref": "#/components/schemas/Processos"
           }
         },
+        "required": [
+          "agenda",
+          "atividades",
+          "clientes",
+          "financeiro",
+          "hoje",
+          "processos"
+        ],
         "type": "object"
       },
       "ParcelamentoPagarRequest": {
@@ -2574,7 +3123,10 @@
           },
           "criadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "descricao": {
             "type": "string"
@@ -2601,6 +3153,16 @@
             "type": "number"
           }
         },
+        "required": [
+          "criadoEm",
+          "criadoPor",
+          "descricao",
+          "id",
+          "parcelas",
+          "primeiroVencimento",
+          "quantidade",
+          "valorTotal"
+        ],
         "type": "object"
       },
       "ParcelamentoReceberRequest": {
@@ -2670,7 +3232,10 @@
           },
           "criadoPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "descricao": {
             "type": "string"
@@ -2697,6 +3262,16 @@
             "type": "number"
           }
         },
+        "required": [
+          "criadoEm",
+          "criadoPor",
+          "descricao",
+          "id",
+          "parcelas",
+          "primeiroVencimento",
+          "quantidade",
+          "valorTotal"
+        ],
         "type": "object"
       },
       "ParteRequest": {
@@ -2744,7 +3319,10 @@
       "ParteResponse": {
         "properties": {
           "documento": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -2769,6 +3347,13 @@
             "type": "string"
           }
         },
+        "required": [
+          "documento",
+          "id",
+          "nome",
+          "polo",
+          "tipoPessoa"
+        ],
         "type": "object"
       },
       "Pendencias": {
@@ -2788,6 +3373,12 @@
             "type": "number"
           }
         },
+        "required": [
+          "atrasadas",
+          "atrasado",
+          "contas",
+          "emAberto"
+        ],
         "type": "object"
       },
       "PerfilResponse": {
@@ -2816,6 +3407,14 @@
             "type": "boolean"
           }
         },
+        "required": [
+          "email",
+          "escritorioId",
+          "id",
+          "nome",
+          "permissoes",
+          "proprietario"
+        ],
         "type": "object"
       },
       "Periodo": {
@@ -2829,6 +3428,10 @@
             "type": "string"
           }
         },
+        "required": [
+          "ate",
+          "de"
+        ],
         "type": "object"
       },
       "PermissoesDoUsuarioResponse": {
@@ -2866,6 +3469,14 @@
             "type": "string"
           }
         },
+        "required": [
+          "concedidas",
+          "doGrupo",
+          "efetivas",
+          "grupoId",
+          "revogadas",
+          "usuarioId"
+        ],
         "type": "object"
       },
       "PrazoRequest": {
@@ -2918,7 +3529,10 @@
           },
           "dataInicio": {
             "format": "date",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "descricao": {
             "type": "string"
@@ -2955,6 +3569,17 @@
             "type": "boolean"
           }
         },
+        "required": [
+          "dataFim",
+          "dataInicio",
+          "descricao",
+          "id",
+          "prioridade",
+          "processoId",
+          "responsavelId",
+          "status",
+          "vencido"
+        ],
         "type": "object"
       },
       "Prazos": {
@@ -2972,6 +3597,11 @@
             "type": "integer"
           }
         },
+        "required": [
+          "ate",
+          "proximos",
+          "vencidos"
+        ],
         "type": "object"
       },
       "PrazosProcessuais": {
@@ -2985,6 +3615,10 @@
             "type": "integer"
           }
         },
+        "required": [
+          "proximos",
+          "vencidos"
+        ],
         "type": "object"
       },
       "ProcessoRequest": {
@@ -3042,21 +3676,33 @@
       "ProcessoResponse": {
         "properties": {
           "assunto": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "cadastradoEm": {
             "format": "date-time",
             "type": "string"
           },
           "classe": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "comarca": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "dataDistribuicao": {
             "format": "date",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -3077,12 +3723,31 @@
             "type": "string"
           },
           "valorCausa": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "vara": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
+        "required": [
+          "assunto",
+          "cadastradoEm",
+          "classe",
+          "comarca",
+          "dataDistribuicao",
+          "id",
+          "numeroCnj",
+          "status",
+          "tribunal",
+          "valorCausa",
+          "vara"
+        ],
         "type": "object"
       },
       "Processos": {
@@ -3100,6 +3765,11 @@
             "type": "integer"
           }
         },
+        "required": [
+          "ativos",
+          "desativados",
+          "suspensos"
+        ],
         "type": "object"
       },
       "RegistroAuditoriaResponse": {
@@ -3113,14 +3783,20 @@
             "example": {
               "nome": "Financeiro"
             },
-            "type": "object"
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "depois": {
             "additionalProperties": {},
             "example": {
               "nome": "Contas"
             },
-            "type": "object"
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "entidade": {
             "example": "GRUPO",
@@ -3140,9 +3816,22 @@
           },
           "usuarioId": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
+        "required": [
+          "acao",
+          "antes",
+          "depois",
+          "entidade",
+          "entidadeId",
+          "id",
+          "ocorridoEm",
+          "usuarioId"
+        ],
         "type": "object"
       },
       "RelatorioPorCategoriaResponse": {
@@ -3162,6 +3851,12 @@
             "$ref": "#/components/schemas/Grupo"
           }
         },
+        "required": [
+          "dataAte",
+          "dataDe",
+          "despesas",
+          "receitas"
+        ],
         "type": "object"
       },
       "RelatorioPorCentroCustoResponse": {
@@ -3190,6 +3885,14 @@
             "type": "number"
           }
         },
+        "required": [
+          "dataAte",
+          "dataDe",
+          "despesas",
+          "itens",
+          "receitas",
+          "saldo"
+        ],
         "type": "object"
       },
       "RenomearGrupoRequest": {
@@ -3210,7 +3913,10 @@
         "properties": {
           "concluidaEm": {
             "format": "date-time",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "conjuntos": {
             "items": {
@@ -3229,11 +3935,17 @@
             "type": "array"
           },
           "erro": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "expiraEm": {
             "format": "date-time",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "formato": {
             "enum": [
@@ -3248,10 +3960,16 @@
           },
           "iniciadaEm": {
             "format": "date-time",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "sha256": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "solicitadaEm": {
             "format": "date-time",
@@ -3259,7 +3977,10 @@
           },
           "solicitadaPor": {
             "format": "uuid",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "status": {
             "enum": [
@@ -3273,7 +3994,10 @@
           },
           "tamanho": {
             "format": "int64",
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "tipo": {
             "enum": [
@@ -3283,6 +4007,21 @@
             "type": "string"
           }
         },
+        "required": [
+          "concluidaEm",
+          "conjuntos",
+          "erro",
+          "expiraEm",
+          "formato",
+          "id",
+          "iniciadaEm",
+          "sha256",
+          "solicitadaEm",
+          "solicitadaPor",
+          "status",
+          "tamanho",
+          "tipo"
+        ],
         "type": "object"
       },
       "Totais": {
@@ -3309,6 +4048,15 @@
             "type": "number"
           }
         },
+        "required": [
+          "aPagar",
+          "aReceber",
+          "despesas",
+          "receitas",
+          "saldo",
+          "saldoFinal",
+          "saldoProjetadoFinal"
+        ],
         "type": "object"
       },
       "TrocarGrupoRequest": {
@@ -3346,6 +4094,14 @@
             "type": "boolean"
           }
         },
+        "required": [
+          "ativo",
+          "email",
+          "grupoId",
+          "id",
+          "nome",
+          "proprietario"
+        ],
         "type": "object"
       }
     },
@@ -3506,7 +4262,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -3514,7 +4270,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Cria uma atividade",
@@ -3808,7 +4564,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -3816,7 +4572,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Comenta a atividade",
@@ -4080,7 +4836,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -4088,7 +4844,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Anexa um arquivo",
@@ -4604,7 +5360,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -4612,7 +5368,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "security": [],
@@ -4762,7 +5518,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -4770,7 +5526,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "tags": [
@@ -5002,7 +5758,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -5010,7 +5766,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Anexa um arquivo",
@@ -5284,7 +6040,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -5292,7 +6048,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Cria uma equipe",
@@ -5543,7 +6299,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -5551,7 +6307,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Cria uma categoria",
@@ -5694,7 +6450,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -5702,7 +6458,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Cria um centro de custo",
@@ -5950,7 +6706,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -5958,7 +6714,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Registra uma conta a pagar",
@@ -5982,7 +6738,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -5990,7 +6746,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Parcela uma conta a pagar",
@@ -6114,7 +6870,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -6122,7 +6878,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Registra um pagamento da conta a pagar",
@@ -6491,7 +7247,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -6499,7 +7255,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Registra uma conta a receber",
@@ -6523,7 +7279,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -6531,7 +7287,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Parcela uma conta a receber",
@@ -6655,7 +7411,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -6663,7 +7419,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Registra um recebimento da conta a receber",
@@ -6994,7 +7750,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7002,7 +7758,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Registra um contrato",
@@ -7248,7 +8004,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7256,7 +8012,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Anexa um arquivo",
@@ -7565,7 +8321,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7573,7 +8329,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Registra uma despesa avulsa",
@@ -7790,7 +8546,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7798,7 +8554,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Registra um honorário",
@@ -8021,7 +8777,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -8029,7 +8785,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Registra uma receita avulsa",
@@ -8379,7 +9135,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -8387,7 +9143,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "tags": [
@@ -8815,7 +9571,7 @@
         "description": "Todos os dados em JSON, com os arquivos dos documentos e um manifesto com o SHA-256 de cada arquivo. 409 se já houver um backup ou exportação sendo gerado.",
         "operationId": "solicitarBackup",
         "responses": {
-          "200": {
+          "202": {
             "content": {
               "application/json": {
                 "schema": {
@@ -8823,7 +9579,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Accepted"
           }
         },
         "summary": "Pede o backup completo do escritório",
@@ -8847,7 +9603,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "202": {
             "content": {
               "application/json": {
                 "schema": {
@@ -8855,7 +9611,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Accepted"
           }
         },
         "summary": "Pede a exportação dos conjuntos de dados escolhidos",
@@ -9081,7 +9837,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -9089,7 +9845,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "tags": [
@@ -9312,7 +10068,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -9320,7 +10076,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Agenda uma audiência",
@@ -9753,7 +10509,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -9761,7 +10517,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Anexa um arquivo",
@@ -10009,7 +10765,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -10017,7 +10773,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Registra uma movimentação manual",
@@ -10206,7 +10962,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -10214,7 +10970,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "tags": [
@@ -10380,7 +11136,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -10388,7 +11144,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "summary": "Agenda um prazo",
@@ -10764,7 +11520,7 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
@@ -10772,7 +11528,7 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "Created"
           }
         },
         "tags": [

@@ -7,14 +7,14 @@ import { Clientes } from '../models/clientes';
 import { Financeiro } from '../models/financeiro';
 import { Processos } from '../models/processos';
 export interface PainelResponse {
-  agenda?: Agenda;
-  atividades?: Atividades;
-  clientes?: Clientes;
+  agenda: Agenda;
+  atividades: Atividades;
+  clientes: Clientes;
 
   /**
    * Ausente (null) sem FINANCEIRO_VISUALIZAR
    */
-  financeiro?: Financeiro;
-  hoje?: string;
-  processos?: Processos;
+  financeiro: (Financeiro | null);
+  hoje: string;
+  processos: Processos;
 }

@@ -3,10 +3,10 @@
 
 import { LimitesResponse } from '../models/limites-response';
 export interface EscritorioResponse {
-  ativo?: boolean;
-  cadastradoEm?: string;
-  id?: string;
-  limites?: LimitesResponse;
-  nome?: string;
-  plano?: 'FREE';
+  ativo: boolean;
+  cadastradoEm: string;
+  id: string;
+  limites: LimitesResponse;
+  nome: string;
+  plano: 'FREE';
 }

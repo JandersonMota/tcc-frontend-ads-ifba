@@ -4,7 +4,7 @@
 import { Audiencias } from '../models/audiencias';
 import { PrazosProcessuais } from '../models/prazos-processuais';
 export interface Agenda {
-  ate?: string;
-  audiencias?: Audiencias;
-  prazos?: PrazosProcessuais;
+  ate: string;
+  audiencias: Audiencias;
+  prazos: PrazosProcessuais;
 }

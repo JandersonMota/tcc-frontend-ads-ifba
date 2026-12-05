@@ -3,12 +3,12 @@
 
 import { ContaPagarResponse } from '../models/conta-pagar-response';
 export interface ParcelamentoPagarResponse {
-  criadoEm?: string;
-  criadoPor?: string;
-  descricao?: string;
-  id?: string;
-  parcelas?: Array<ContaPagarResponse>;
-  primeiroVencimento?: string;
-  quantidade?: number;
-  valorTotal?: number;
+  criadoEm: string;
+  criadoPor: (string | null);
+  descricao: string;
+  id: string;
+  parcelas: Array<ContaPagarResponse>;
+  primeiroVencimento: string;
+  quantidade: number;
+  valorTotal: number;
 }

@@ -3,16 +3,16 @@
 
 import { EnderecoResponse } from '../models/endereco-response';
 export interface ClienteResponse {
-  ativo?: boolean;
-  cadastradoEm?: string;
-  documento?: string;
-  email?: string;
-  endereco?: EnderecoResponse;
-  estadoCivil?: 'SOLTEIRO' | 'CASADO' | 'SEPARADO' | 'DIVORCIADO' | 'VIUVO' | 'UNIAO_ESTAVEL';
-  id?: string;
-  nacionalidade?: string;
-  nome?: string;
-  profissao?: string;
-  telefones?: Array<string>;
-  tipo?: 'PF' | 'PJ';
+  ativo: boolean;
+  cadastradoEm: string;
+  documento: string;
+  email: (string | null);
+  endereco: (EnderecoResponse | null);
+  estadoCivil: ('SOLTEIRO' | 'CASADO' | 'SEPARADO' | 'DIVORCIADO' | 'VIUVO' | 'UNIAO_ESTAVEL' | null);
+  id: string;
+  nacionalidade: (string | null);
+  nome: string;
+  profissao: (string | null);
+  telefones: Array<string>;
+  tipo: 'PF' | 'PJ';
 }
