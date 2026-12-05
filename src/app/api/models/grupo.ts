@@ -3,6 +3,6 @@
 
 import { Item } from '../models/item';
 export interface Grupo {
-  itens?: Array<Item>;
-  total?: number;
+  itens: Array<Item>;
+  total: number;
 }

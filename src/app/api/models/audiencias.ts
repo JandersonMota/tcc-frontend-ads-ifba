@@ -3,6 +3,6 @@
 
 import { Audiencia } from '../models/audiencia';
 export interface Audiencias {
-  lista?: Array<Audiencia>;
-  proximas?: number;
+  lista: Array<Audiencia>;
+  proximas: number;
 }

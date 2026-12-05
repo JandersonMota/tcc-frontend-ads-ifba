@@ -3,10 +3,10 @@
 
 import { Membro } from '../models/membro';
 export interface EquipeResponse {
-  atualizadaEm?: string;
-  criadaEm?: string;
-  descricao?: string;
-  id?: string;
-  membros?: Array<Membro>;
-  nome?: string;
+  atualizadaEm: string;
+  criadaEm: string;
+  descricao: (string | null);
+  id: string;
+  membros: Array<Membro>;
+  nome: string;
 }

@@ -4,8 +4,8 @@
 import { Atividade } from '../models/atividade';
 import { Prazos } from '../models/prazos';
 export interface Atividades {
-  minhas?: Array<Atividade>;
-  minhasPendentes?: number;
-  pendentes?: number;
-  prazos?: Prazos;
+  minhas: Array<Atividade>;
+  minhasPendentes: number;
+  pendentes: number;
+  prazos: Prazos;
 }
