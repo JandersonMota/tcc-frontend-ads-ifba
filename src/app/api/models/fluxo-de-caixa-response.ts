@@ -4,12 +4,12 @@
 import { Linha } from '../models/linha';
 import { Totais } from '../models/totais';
 export interface FluxoDeCaixaResponse {
-  aPagarAnterior?: number;
-  aReceberAnterior?: number;
-  agrupamento?: 'DIA' | 'MES';
-  dataAte?: string;
-  dataDe?: string;
-  linhas?: Array<Linha>;
-  saldoAnterior?: number;
-  totais?: Totais;
+  aPagarAnterior: number;
+  aReceberAnterior: number;
+  agrupamento: 'DIA' | 'MES';
+  dataAte: string;
+  dataDe: string;
+  linhas: Array<Linha>;
+  saldoAnterior: number;
+  totais: Totais;
 }

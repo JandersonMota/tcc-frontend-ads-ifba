@@ -3,10 +3,10 @@
 
 import { Item } from '../models/item';
 export interface RelatorioPorCentroCustoResponse {
-  dataAte?: string;
-  dataDe?: string;
-  despesas?: number;
-  itens?: Array<Item>;
-  receitas?: number;
-  saldo?: number;
+  dataAte: string;
+  dataDe: string;
+  despesas: number;
+  itens: Array<Item>;
+  receitas: number;
+  saldo: number;
 }

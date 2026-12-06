@@ -5,12 +5,12 @@ import { Conta } from '../models/conta';
 import { Pendencias } from '../models/pendencias';
 import { Periodo } from '../models/periodo';
 export interface Financeiro {
-  aPagar?: Pendencias;
-  aReceber?: Pendencias;
-  contasPendentes?: Array<Conta>;
-  despesas?: number;
-  periodo?: Periodo;
-  receitas?: number;
-  saldo?: number;
-  vencimentoAte?: string;
+  aPagar: Pendencias;
+  aReceber: Pendencias;
+  contasPendentes: Array<Conta>;
+  despesas: number;
+  periodo: Periodo;
+  receitas: number;
+  saldo: number;
+  vencimentoAte: string;
 }

@@ -5,7 +5,7 @@ import { Advogado } from '../models/advogado';
 import { Cliente } from '../models/cliente';
 import { ParteResponse } from '../models/parte-response';
 export interface EnvolvidosResponse {
-  advogados?: Array<Advogado>;
-  clientes?: Array<Cliente>;
-  partes?: Array<ParteResponse>;
+  advogados: Array<Advogado>;
+  clientes: Array<Cliente>;
+  partes: Array<ParteResponse>;
 }

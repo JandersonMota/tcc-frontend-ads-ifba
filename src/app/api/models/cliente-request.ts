@@ -32,9 +32,9 @@ export interface ClienteRequest {
   profissao?: string;
 
   /**
-   * Até 5, com DDD; o primeiro é o principal
+   * De 1 a 5, com DDD; o primeiro é o principal
    */
-  telefones?: Array<string>;
+  telefones: Array<string>;
 
   /**
    * PF (CPF) ou PJ (CNPJ)

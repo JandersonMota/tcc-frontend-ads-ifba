@@ -3,8 +3,8 @@
 
 import { Grupo } from '../models/grupo';
 export interface RelatorioPorCategoriaResponse {
-  dataAte?: string;
-  dataDe?: string;
-  despesas?: Grupo;
-  receitas?: Grupo;
+  dataAte: string;
+  dataDe: string;
+  despesas: Grupo;
+  receitas: Grupo;
 }
