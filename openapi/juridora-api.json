@@ -778,7 +778,7 @@
             "type": "string"
           },
           "telefones": {
-            "description": "Até 5, com DDD; o primeiro é o principal",
+            "description": "De 1 a 5, com DDD; o primeiro é o principal",
             "items": {
               "description": "Pontuação é ignorada",
               "example": "(71) 99999-0000",
@@ -803,6 +803,7 @@
         "required": [
           "documento",
           "nome",
+          "telefones",
           "tipo"
         ],
         "type": "object"
