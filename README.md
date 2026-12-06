@@ -24,6 +24,45 @@ Datas, números e moeda saem no padrão brasileiro (`LOCALE_ID` `pt-BR`, moeda `
 - A API rodando em `localhost:8080`. No repositório do backend:
   `docker compose -f docker/docker-compose.yml --profile api up -d --build`.
 
+## Como executar (backend + frontend)
+
+Passo a passo para rodar o Juridora completo na máquina local.
+
+1. **Ative o Node 24.** Com o nvm-windows, num terminal de administrador:
+
+   ```powershell
+   nvm install 24   # só na primeira vez
+   nvm use 24
+   ```
+
+   Feche e abra o terminal de novo e confira com `node -v` (deve mostrar `v24.x`). Se aparecer “node não é reconhecido”, nenhuma versão está ativa: rode o `nvm use` outra vez.
+
+2. **Suba o backend.** Com o Docker em execução, no repositório [`tcc-backend-ads-ifba`](https://github.com/JandersonMota/tcc-backend-ads-ifba):
+
+   ```bash
+   docker compose -f docker/docker-compose.yml --profile api up -d --build
+   ```
+
+   Espere a API terminar de iniciar e confira se http://localhost:8080/v3/api-docs responde. Se não responder, veja os logs com `docker compose -f docker/docker-compose.yml logs -f`.
+
+3. **Instale as dependências do frontend.** Na pasta deste repositório:
+
+   ```bash
+   npm ci
+   ```
+
+4. **Inicie o frontend:**
+
+   ```bash
+   npm start
+   ```
+
+   Deixe o terminal aberto: fechar o terminal encerra o servidor. A primeira compilação leva alguns segundos; o servidor está pronto quando aparecer `➜  Local: http://localhost:4200/`.
+
+5. **Abra http://localhost:4200** no navegador. As chamadas a `/api` vão para o backend pelo proxy (veja abaixo).
+
+Para parar: `Ctrl+C` no terminal do `npm start` e, no repositório do backend, `docker compose -f docker/docker-compose.yml --profile api down`.
+
 ## Comandos
 
 ```bash
