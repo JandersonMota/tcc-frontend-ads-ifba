@@ -2058,11 +2058,11 @@
         ],
         "type": "object"
       },
-      "Grupo": {
+      "GrupoPorCategoria": {
         "properties": {
           "itens": {
             "items": {
-              "$ref": "#/components/schemas/Item"
+              "$ref": "#/components/schemas/ItemPorCategoria"
             },
             "type": "array"
           },
@@ -2210,7 +2210,7 @@
         ],
         "type": "object"
       },
-      "Item": {
+      "ItemPorCategoria": {
         "properties": {
           "categoriaId": {
             "format": "uuid",
@@ -2237,6 +2237,40 @@
           "nome",
           "percentual",
           "valor"
+        ],
+        "type": "object"
+      },
+      "ItemPorCentroCusto": {
+        "properties": {
+          "centroCustoId": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "despesas": {
+            "type": "number"
+          },
+          "nome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receitas": {
+            "type": "number"
+          },
+          "saldo": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "centroCustoId",
+          "despesas",
+          "nome",
+          "receitas",
+          "saldo"
         ],
         "type": "object"
       },
@@ -3846,10 +3880,10 @@
             "type": "string"
           },
           "despesas": {
-            "$ref": "#/components/schemas/Grupo"
+            "$ref": "#/components/schemas/GrupoPorCategoria"
           },
           "receitas": {
-            "$ref": "#/components/schemas/Grupo"
+            "$ref": "#/components/schemas/GrupoPorCategoria"
           }
         },
         "required": [
@@ -3875,7 +3909,7 @@
           },
           "itens": {
             "items": {
-              "$ref": "#/components/schemas/Item"
+              "$ref": "#/components/schemas/ItemPorCentroCusto"
             },
             "type": "array"
           },
