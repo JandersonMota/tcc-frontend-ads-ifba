@@ -115,5 +115,5 @@ São recomendações ao backend. A interface funciona sem elas, mas pior.
 | Lacuna | Efeito na interface | Contorno no MVP | Recomendação |
 |---|---|---|---|
 | `AtividadeResponse` traz só `responsavelId`, `clienteId` e `processoId` | Para mostrar nomes, a tela precisa de dados de outras listas | Carregar usuários ativos uma vez (`GET /api/usuarios`) e manter em cache na sessão; buscar título do processo só no detalhe | Resumo `{id, nome}` nos vínculos |
-| Sem consulta de prazos e audiências do escritório por período | O painel não tem visão de mês nem calendário | Agenda só com vencidos e próximos 7 dias ([painel](05-telas/painel.md)) | `GET /api/agenda?de=&ate=` |
+| Sem consulta de prazos e audiências do escritório por período (o painel só conta os prazos) | A agenda não lista os prazos de todos os processos, nem tem visão de mês ou calendário | Agenda com as audiências dos próximos 7 dias e a contagem de prazos ([painel](05-telas/painel.md)) | `GET /api/agenda?de=&ate=` |
 | Sem recuperação nem redefinição de senha | Quem esquece a senha perde o acesso | A tela de login não mostra "Esqueci minha senha" ([autenticação](05-telas/autenticacao.md)) | Recuperação por e-mail ou, no mínimo, redefinição pelo proprietário |

@@ -1,0 +1,289 @@
+<div class="topo">
+  <h1>Painel</h1>
+  <p class="apoio">
+    {{ saudacao() }}
+    @if (dados(); as d) {
+      Hoje é {{ d.hoje | date: "EEEE, d 'de' MMMM" }}.
+    }
+  </p>
+</div>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <div class="esqueleto" aria-busy="true">
+      <span class="oculto">Carregando o painel…</span>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar o painel.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso ao painel. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('pronto') {
+    @if (dados(); as d) {
+      @let passos = primeirosPassos()!;
+      @if (!passos.todos && !primeirosPassosDispensados()) {
+        <section class="bloco passos" aria-labelledby="titulo-passos">
+          <h2 id="titulo-passos">Primeiros passos</h2>
+          <p class="apoio">{{ passos.feitos }} de {{ passos.passos.length }} concluídos</p>
+          <ul>
+            @for (passo of passos.passos; track passo.texto) {
+              <li [class.feito]="passo.feito">
+                <mat-icon aria-hidden="true">{{
+                  passo.feito ? 'check_circle' : 'radio_button_unchecked'
+                }}</mat-icon>
+                @if (passo.feito) {
+                  <span>{{ passo.texto }} <span class="oculto">(concluído)</span></span>
+                } @else {
+                  <a [routerLink]="passo.link">{{ passo.texto }}</a>
+                }
+              </li>
+            }
+          </ul>
+          <button mat-button type="button" (click)="dispensarPrimeirosPassos()">Dispensar</button>
+        </section>
+      }
+
+      @if (!passos.nenhum || primeirosPassosDispensados()) {
+        @if (atencao().length) {
+          <section class="atencao" aria-labelledby="titulo-atencao">
+            <h2 id="titulo-atencao">
+              <mat-icon aria-hidden="true">warning</mat-icon>
+              Exige atenção
+            </h2>
+            <ul>
+              @for (item of atencao(); track item.texto) {
+                <li>
+                  <strong>{{ item.texto }}</strong>
+                  <a [routerLink]="item.link" [queryParams]="item.params">{{ item.acao }}</a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        <div class="dia">
+          <section class="bloco" aria-labelledby="titulo-minhas">
+            <h2 id="titulo-minhas">
+              Minhas atividades
+              <span class="apoio"
+                >({{ d.atividades.minhas.length }} de {{ d.atividades.minhasPendentes }})</span
+              >
+            </h2>
+            @if (d.atividades.minhas.length) {
+              <ul class="lista">
+                @for (atividade of d.atividades.minhas; track atividade.id) {
+                  @let prioridade = PRIORIDADE[atividade.prioridade];
+                  <li>
+                    <a [routerLink]="['/atividades', atividade.id]">{{ atividade.titulo }}</a>
+                    <span class="meta">
+                      @if (prioridade) {
+                        <span [class]="'badge ' + prioridade.familia">
+                          <mat-icon aria-hidden="true">{{ prioridade.icone }}</mat-icon>
+                          {{ prioridade.rotulo }}
+                        </span>
+                      }
+                      @if (atividade.prazo) {
+                        <span [class.atrasado]="atividade.atrasada">
+                          @if (atividade.atrasada) {
+                            <mat-icon aria-hidden="true">schedule</mat-icon>
+                          }
+                          {{ quando(d.hoje, atividade.prazo) }}
+                        </span>
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="apoio">Nenhuma atividade pendente com você.</p>
+            }
+            <a class="mais" routerLink="/atividades">Ver todas as minhas</a>
+          </section>
+
+          <section class="bloco" aria-labelledby="titulo-agenda">
+            <h2 id="titulo-agenda">
+              Agenda <span class="apoio">· até {{ d.agenda.ate | date: 'dd/MM' }}</span>
+            </h2>
+            <p>
+              Prazos processuais:
+              <span [class.atrasado]="d.agenda.prazos.vencidos"
+                >{{ d.agenda.prazos.vencidos }}
+                {{ plural(d.agenda.prazos.vencidos, 'vencido', 'vencidos') }}</span
+              >
+              · {{ d.agenda.prazos.proximos }} nos próximos dias
+            </p>
+            @if (d.agenda.audiencias.lista.length) {
+              <ul class="lista">
+                @for (audiencia of d.agenda.audiencias.lista; track audiencia.id) {
+                  <li>
+                    <a
+                      [routerLink]="['/processos', audiencia.processoId]"
+                      [queryParams]="{ aba: 'prazos' }"
+                    >
+                      Audiência · {{ tipoAudiencia(audiencia.tipo) }}
+                    </a>
+                    <span class="meta">
+                      <time [attr.datetime]="audiencia.dataHora">{{
+                        audiencia.dataHora | date: "EEE dd/MM 'às' HH:mm"
+                      }}</time>
+                      · <span class="numero">{{ audiencia.numeroCnj }}</span>
+                      @if (audiencia.local) {
+                        · {{ audiencia.local }}
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="apoio">
+                Nenhuma audiência agendada até {{ d.agenda.ate | date: 'dd/MM' }}.
+              </p>
+            }
+            <a class="mais" routerLink="/agenda">Abrir agenda</a>
+          </section>
+        </div>
+
+        <section aria-labelledby="titulo-escritorio">
+          <h2 id="titulo-escritorio">Escritório</h2>
+          <div class="indicadores">
+            <div class="indicador">
+              <span class="rotulo">Clientes</span>
+              <a routerLink="/clientes"
+                ><strong>{{ d.clientes.ativos }}</strong>
+                {{ plural(d.clientes.ativos, 'ativo', 'ativos') }}</a
+              >
+            </div>
+            <div class="indicador">
+              <span class="rotulo">Processos</span>
+              <a routerLink="/processos" [queryParams]="{ status: 'ATIVO' }"
+                ><strong>{{ d.processos.ativos }}</strong>
+                {{ plural(d.processos.ativos, 'ativo', 'ativos') }}</a
+              >
+              <a routerLink="/processos" [queryParams]="{ status: 'SUSPENSO' }"
+                >{{ d.processos.suspensos }}
+                {{ plural(d.processos.suspensos, 'suspenso', 'suspensos') }}</a
+              >
+            </div>
+            <div class="indicador">
+              <span class="rotulo">Atividades</span>
+              <a routerLink="/atividades" [queryParams]="{ visao: 'quadro' }"
+                ><strong>{{ d.atividades.pendentes }}</strong>
+                {{ plural(d.atividades.pendentes, 'pendente', 'pendentes') }}</a
+              >
+              <a routerLink="/atividades" [class.atrasado]="d.atividades.prazos.vencidos"
+                >{{ d.atividades.prazos.vencidos }}
+                {{ plural(d.atividades.prazos.vencidos, 'atrasada', 'atrasadas') }}</a
+              >
+            </div>
+          </div>
+        </section>
+
+        @if (d.financeiro; as f) {
+          <section aria-labelledby="titulo-financeiro">
+            <div class="titulo-financeiro">
+              <h2 id="titulo-financeiro">
+                Financeiro <span class="apoio">· {{ f.periodo.de | date: "MMMM 'de' y" }}</span>
+              </h2>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="periodo">
+                <mat-label>Período</mat-label>
+                <mat-select [value]="periodo()" (valueChange)="mudarPeriodo($event)">
+                  <mat-option value="atual">Este mês</mat-option>
+                  <mat-option value="anterior">Mês anterior</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="indicadores">
+              <div class="indicador">
+                <span class="rotulo">Receitas</span>
+                <a routerLink="/financeiro/caixa"
+                  ><strong>{{ f.receitas | currency }}</strong></a
+                >
+              </div>
+              <div class="indicador">
+                <span class="rotulo">Despesas</span>
+                <a routerLink="/financeiro/caixa"
+                  ><strong>{{ f.despesas | currency }}</strong></a
+                >
+              </div>
+              <div class="indicador">
+                <span class="rotulo">Saldo</span>
+                <a routerLink="/financeiro/caixa" [class.atrasado]="f.saldo < 0"
+                  ><strong>{{ f.saldo | currency }}</strong></a
+                >
+              </div>
+              <div class="indicador">
+                <span class="rotulo">A receber</span>
+                <a routerLink="/financeiro/a-receber"
+                  ><strong>{{ f.aReceber.emAberto | currency }}</strong></a
+                >
+                @if (f.aReceber.atrasado) {
+                  <a
+                    routerLink="/financeiro/a-receber"
+                    [queryParams]="{ status: 'ATRASADA' }"
+                    class="atrasado"
+                  >
+                    {{ f.aReceber.atrasado | currency }} atrasado
+                  </a>
+                }
+              </div>
+              <div class="indicador">
+                <span class="rotulo">A pagar</span>
+                <a routerLink="/financeiro/a-pagar"
+                  ><strong>{{ f.aPagar.emAberto | currency }}</strong></a
+                >
+                @if (f.aPagar.atrasado) {
+                  <a
+                    routerLink="/financeiro/a-pagar"
+                    [queryParams]="{ status: 'ATRASADA' }"
+                    class="atrasado"
+                  >
+                    {{ f.aPagar.atrasado | currency }} atrasado
+                  </a>
+                }
+              </div>
+            </div>
+
+            @if (f.contasPendentes.length) {
+              <h3>Contas atrasadas ou vencendo até {{ f.vencimentoAte | date: 'dd/MM' }}</h3>
+              <ul class="lista">
+                @for (conta of f.contasPendentes; track conta.id) {
+                  <li>
+                    <a
+                      [routerLink]="
+                        conta.tipo === 'RECEBER' ? '/financeiro/a-receber' : '/financeiro/a-pagar'
+                      "
+                    >
+                      {{ conta.cliente ?? conta.fornecedor ?? conta.descricao }}
+                    </a>
+                    <span class="meta">
+                      {{ conta.tipo === 'RECEBER' ? 'A receber' : 'A pagar' }} ·
+                      {{ conta.descricao }} · {{ conta.saldo | currency }} ·
+                      <span [class.atrasado]="conta.atrasada">
+                        @if (conta.atrasada) {
+                          <mat-icon aria-hidden="true">schedule</mat-icon>
+                        }
+                        {{ quando(d.hoje, conta.vencimento) }}
+                      </span>
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      }
+    }
+  }
+}

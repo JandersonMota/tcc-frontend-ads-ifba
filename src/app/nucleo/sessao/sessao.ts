@@ -3,7 +3,10 @@ import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material
 import { Router } from '@angular/router';
 import { Api } from '../../api/api';
 import { renovar } from '../../api/fn/autenticacao/renovar';
+import { sair } from '../../api/fn/autenticacao/sair';
+import { consultarPerfil } from '../../api/fn/perfil/consultar-perfil';
 import { LoginResponse } from '../../api/models/login-response';
+import { PerfilResponse } from '../../api/models/perfil-response';
 import { lerProblema } from '../http/problema';
 
 interface DadosSessao {
@@ -30,6 +33,8 @@ export class Sessao {
   private readonly avisos = inject(MatSnackBar);
 
   private readonly dados = signal<DadosSessao | null>(lerGuardada());
+  /** Quem está logado (nome, permissões); carregado pela casca da área autenticada. */
+  readonly perfil = signal<PerfilResponse | null>(null);
   /** Houve clique ou tecla desde a última renovação. Requisições não contam: atualizações automáticas não podem manter a sessão viva. */
   private ativa = false;
   /** Falso depois que a API recusou renovar por ter atingido a duração máxima (12 h). */
@@ -59,9 +64,27 @@ export class Sessao {
     this.guardar(resposta);
   }
 
+  async carregarPerfil(): Promise<PerfilResponse> {
+    const perfil = this.perfil() ?? (await this.api.invoke(consultarPerfil));
+    this.perfil.set(perfil);
+    return perfil;
+  }
+
+  pode(permissao: string): boolean {
+    return this.perfil()?.permissoes.includes(permissao) ?? false;
+  }
+
+  /** "Sair": revoga o token na API (se ela responder) e encerra a sessão local. */
+  async sair(): Promise<void> {
+    await this.api.invoke(sair).catch(() => undefined);
+    this.encerrar();
+    await this.router.navigate(['/entrar'], { queryParams: { motivo: 'saiu' } });
+  }
+
   encerrar(): void {
     sessionStorage.removeItem(CHAVE);
     this.dados.set(null);
+    this.perfil.set(null);
     this.limparTemporizadores();
     this.aviso?.dismiss();
   }
