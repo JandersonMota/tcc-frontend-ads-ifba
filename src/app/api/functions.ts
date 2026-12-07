@@ -83,6 +83,8 @@ export type { CadastrarEscritorio$Params as CadastrarEscritorio$Params } from '.
 export { cadastrarEscritorio as cadastrarEscritorio } from './fn/autenticacao/cadastrar-escritorio';
 export type { Entrar$Params as Entrar$Params } from './fn/autenticacao/entrar';
 export { entrar as entrar } from './fn/autenticacao/entrar';
+export type { Renovar$Params as Renovar$Params } from './fn/autenticacao/renovar';
+export { renovar as renovar } from './fn/autenticacao/renovar';
 export type { Sair$Params as Sair$Params } from './fn/autenticacao/sair';
 export { sair as sair } from './fn/autenticacao/sair';
 export type { ListarCliente$Params as ListarCliente$Params } from './fn/clientes/listar-cliente';
