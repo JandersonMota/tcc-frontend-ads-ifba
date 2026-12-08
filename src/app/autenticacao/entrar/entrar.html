@@ -1,0 +1,82 @@
+<main class="cartao">
+  <p class="marca">Juridora</p>
+  <h1>Entrar</h1>
+  <p class="apoio">Use o e-mail e a senha da sua conta no escritório.</p>
+
+  @if (aviso(); as texto) {
+    <div class="aviso" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ texto }}</span>
+    </div>
+  }
+
+  @if (!aviso() && motivos[motivo() ?? '']; as texto) {
+    <div class="informacao" role="status">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ texto }}</span>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>E-mail</mat-label>
+      <input
+        matInput
+        type="email"
+        formControlName="email"
+        autocomplete="username"
+        inputmode="email"
+        spellcheck="false"
+      />
+      @if (form.controls.email.hasError('required')) {
+        <mat-error>Informe o seu e-mail.</mat-error>
+      } @else {
+        <mat-error>Informe um e-mail válido, como nome&#64;escritorio.adv.br.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Senha</mat-label>
+      <input
+        #campoSenha
+        matInput
+        [type]="senhaVisivel() ? 'text' : 'password'"
+        formControlName="senha"
+        autocomplete="current-password"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        aria-label="Mostrar senha"
+        [attr.aria-pressed]="senhaVisivel()"
+        (click)="senhaVisivel.set(!senhaVisivel())"
+      >
+        <mat-icon aria-hidden="true">{{
+          senhaVisivel() ? 'visibility_off' : 'visibility'
+        }}</mat-icon>
+      </button>
+      <mat-error>Informe a sua senha.</mat-error>
+    </mat-form-field>
+
+    <button
+      mat-flat-button
+      class="enviar"
+      type="submit"
+      [disabled]="aguardar() > 0"
+      [disabledInteractive]="true"
+    >
+      @if (aguardar() > 0) {
+        Tente de novo em {{ aguardar() | contagem }}
+      } @else if (enviando()) {
+        Entrando…
+      } @else {
+        Entrar
+      }
+    </button>
+  </form>
+
+  <p class="alternativa">
+    Ainda não tem conta? <a routerLink="/criar-conta">Criar conta do escritório</a>
+  </p>
+</main>

@@ -4,6 +4,7 @@ Interface web do **Juridora**, sistema de gestão jurídica SaaS multi-tenant pa
 
 - Backend (API REST): [`tcc-backend-ads-ifba`](https://github.com/JandersonMota/tcc-backend-ads-ifba)
 - Documentação do MVP: [`tcc-ads-ifba`](https://github.com/JandersonMota/tcc-ads-ifba) (`doc-mvp/`)
+- Documentação de UX/UI do frontend: [`docs/ux-ui/`](docs/ux-ui/README.md)
 
 ## Tecnologias
 
