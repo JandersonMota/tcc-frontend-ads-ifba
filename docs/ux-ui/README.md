@@ -20,6 +20,7 @@ Cada decisão cita o princípio que a sustenta, para ser defensável na banca e 
 | [07 – Conteúdo e microcopy](07-conteudo-e-microcopy.md) | Voz, rótulos dos valores da API, catálogo de mensagens de erro | Todos |
 | [08 – Validação e métricas](08-validacao-e-metricas.md) | Hipóteses, testes de usabilidade, métricas HEART e SUS | Produto e banca |
 | [09 – Implementação no Angular](09-implementacao-angular.md) | Como os padrões viram código (Material 3, rotas, guards, interceptors) | Desenvolvimento |
+| [10 – Inventário de telas](10-inventario-de-telas.md) | Todas as telas, criadas e a criar: rota, permissão, endpoints, estados, situação e ordem de construção | Desenvolvimento e acompanhamento |
 
 ## Os cinco princípios do Juridora
 

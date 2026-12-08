@@ -27,7 +27,7 @@ O texto vem de `mensagem` (API). A tabela acima é o padrão esperado de redaç�
 
 ## 2. Meu perfil
 
-**API:** `GET /api/perfil` (nome, e-mail, permissões, `proprietario`) e `GET /api/usuarios/{id}/permissoes` (do grupo, concedidas, revogadas e efetivas).
+**API:** `GET /api/perfil` (nome, e-mail, permissões efetivas, `proprietario`). O detalhe por origem (do grupo, concedidas, revogadas) vem de `GET /api/usuarios/{id}/permissoes`, que é **só do proprietário**; por isso a tela usa `perfil.permissoes` para todos.
 
 ```
 Meu perfil
