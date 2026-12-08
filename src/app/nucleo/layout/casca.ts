@@ -30,6 +30,11 @@ import { Sessao } from '../sessao/sessao';
             >Clientes</a
           >
         }
+        @if (sessao.pode('PROCESSO_VISUALIZAR')) {
+          <a routerLink="/processos" routerLinkActive="ativa" ariaCurrentWhenActive="page"
+            >Processos</a
+          >
+        }
       </nav>
       <span class="espaco"></span>
       @if (sessao.perfil(); as perfil) {
