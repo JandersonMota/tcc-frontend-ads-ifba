@@ -57,7 +57,7 @@ Cobertura das histórias de usuário com interface (HU05 a HU35): **HU05, HU06, 
 | T05 | Página não encontrada | `/**` | — | Autenticado | ✅ PR #9 | — |
 | T06 | Sem acesso | `/sem-acesso` (**proposta**) | HU11 | Autenticado | ⬜ | [04 §8](04-padroes-de-interacao.md#8-permissões-na-interface) |
 | T07 | Agenda | `/agenda` | HU27 | `PROCESSO_VISUALIZAR` | ⬜ | [painel §2](05-telas/painel.md#2-agenda) |
-| T08 | Lista de clientes | `/clientes` | HU13 | `CLIENTE_VISUALIZAR` | ✅ sem PR | [clientes §1](05-telas/clientes.md#1-lista) |
+| T08 | Lista de clientes | `/clientes` | HU13 | `CLIENTE_VISUALIZAR` | ✅ PR #10 | [clientes §1](05-telas/clientes.md#1-lista) |
 | T09 | Novo cliente | `/clientes/novo` | HU13 | `CLIENTE_CRIAR` | ⬜ | [clientes §2](05-telas/clientes.md#2-novo--editar-cliente) |
 | T10 | Editar cliente | `/clientes/:id/editar` | HU13 | `CLIENTE_EDITAR` | ⬜ | [clientes §2](05-telas/clientes.md#2-novo--editar-cliente) |
 | T11 | Ficha do cliente | `/clientes/:id` | HU13, HU17, HU33 | `CLIENTE_VISUALIZAR` | ⬜ | [clientes §3](05-telas/clientes.md#3-ficha-do-cliente) |
@@ -225,6 +225,7 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 | Rota / HU | `/clientes` (🔒) · "Clientes · Juridora" · HU13 |
 | Permissão | `CLIENTE_VISUALIZAR` (403 → "Você não tem acesso aos clientes"); [+ Novo cliente] com `CLIENTE_CRIAR`; Editar, Desativar e Reativar com `CLIENTE_EDITAR`; Excluir com `CLIENTE_EXCLUIR`. Sem nenhuma das duas, o botão ⋮ não aparece |
 | Código | `src/app/clientes/lista-de-clientes/` (`.ts`, `.html`, `.scss`, `.spec.ts`) |
+| PR | #10 |
 | API | `listarCliente` (`busca`, `situacao`, `page`, `size`; ordem padrão por nome); `desativarCliente`, `reativarCliente`, `excluirCliente`; `consultarEscritorio` + `listarCliente(situacao=TODOS, size=1)` uma vez, para o uso do plano |
 | Filtros na URL | `?busca=&situacao=DESATIVADO\|TODOS&page=&size=10\|50` (padrão: Ativos, página 0, 20 por página). Voltar no navegador restaura a lista |
 | Colunas | Nome (ícone PF/PJ com rótulo "Pessoa física"/"Pessoa jurídica" + link para a ficha), CPF/CNPJ formatado, telefone principal (link `tel:`), Situação (só fora do filtro Ativos), ⋮ |
