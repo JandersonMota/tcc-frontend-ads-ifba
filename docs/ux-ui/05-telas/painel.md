@@ -49,7 +49,7 @@ Contas vencendo ou atrasadas: João Souza · R$ 2.000 · venceu há 3 dias …
 - **② e ③ vêm antes dos indicadores,** porque para Lucas e Rafael "o que é para hoje" importa mais que totais (persona P3: "Me diga o que é para hoje").
 - **Todo indicador é clicável** e abre a lista com o filtro equivalente (jornada da Helena: "Indicadores clicáveis levando às listas"). Exemplo: "6 suspensos" → `/processos?status=SUSPENSO`.
 - **Número com contexto:** "142 **ativos**" e não só "142"; e o período sempre visível no bloco financeiro ("dezembro"). Número sem referência não informa.
-- **O seletor de período** (mês atual por padrão; mês anterior; personalizado) afeta **só o financeiro**, e por isso fica no título desse bloco, não no topo da página (Norman: mapeamento).
+- **O seletor de período** (mês atual por padrão; mês anterior; o personalizado fica para depois) afeta **só o financeiro**, e por isso fica no título desse bloco, não no topo da página (Norman: mapeamento).
 - **Valores negativos** (saldo) têm sinal "−" **e** cor de erro; a cor nunca é o único sinal.
 - **Saudação curta e útil** (data por extenso). Sem texto de marketing (Krug: corte metade das palavras).
 
@@ -57,20 +57,28 @@ Contas vencendo ou atrasadas: João Souza · R$ 2.000 · venceu há 3 dias …
 
 | Estado | Comportamento |
 |---|---|
-| Primeiro acesso (tudo zerado) | No lugar de ① a ⑤, aparece **"Primeiros passos"**: ☐ Convide sua equipe · ☐ Cadastre um cliente · ☐ Cadastre um processo · ☐ Crie e delegue uma atividade. Cada item é um link; os concluídos aparecem marcados (dado real do painel). Botão "Dispensar" |
-| Parcial (alguns dados) | Primeiros passos reduzidos a uma linha recolhível no topo, até completar |
+| Primeiro acesso (tudo zerado) | No lugar de ① a ⑤, aparece **"Primeiros passos"**: ☐ Cadastre um cliente · ☐ Cadastre um processo · ☐ Crie e delegue uma atividade, com "0 de 3 concluídos". Cada item é um link; os concluídos aparecem marcados, a partir de dados reais do painel (clientes ativos, processos ativos, atividades pendentes). Botão "Dispensar", lembrado por usuário no navegador. "Convide sua equipe" ficou de fora: o painel não informa quantos usuários há, e um item que nunca se marca confunde |
+| Parcial (alguns dados) | O cartão de primeiros passos fica no topo, acima de ① a ⑤, até completar ou ser dispensado |
+| Sem `DASHBOARD_VISUALIZAR` (403) | "Você não tem acesso ao painel. Fale com o proprietário do escritório." |
 | Carregando | *Skeleton* com o mesmo formato dos blocos (evita deslocamento de layout) |
 | Erro | `jd-estado`: "Não foi possível carregar o painel." [Tentar de novo] |
 
+### Blocos e o que a API entrega
+
+- **③ Agenda no painel:** a API devolve **só a contagem** dos prazos processuais (vencidos e próximos) e a **lista** das próximas audiências. O bloco mostra "Prazos processuais: N vencidos · M nos próximos dias" e a lista de audiências; a lista de prazos fica na Agenda.
+- **② Minhas atividades:** as 5 primeiras pendentes do usuário (por prazo e prioridade), com prioridade (ícone + texto) e prazo relativo ("venceu há 3 dias", "vence amanhã"), calculado a partir de `hoje` do servidor.
+- **⑤ Contas:** as primeiras atrasadas ou vencendo até `vencimentoAte`, com cliente ou fornecedor, saldo e vencimento relativo.
+- **Links para seções ainda não construídas** levam à página "Página não encontrada", com [Voltar ao painel].
+
 ### Responsivo
 
-No celular, a ordem é ① → ② → ③ → ④ → ⑤, em uma coluna. Os indicadores de ④ e ⑤ viram uma faixa com rolagem horizontal e indicação visual de que há mais.
+No celular, a ordem é ① → ② → ③ → ④ → ⑤, em uma coluna. Os indicadores de ④ e ⑤ quebram em linhas (uma ou duas colunas), em vez de uma faixa com rolagem horizontal: assim nenhum número fica escondido fora da tela.
 
 ## 2. Agenda
 
 **Objetivo:** "O que vence esta semana?" (Carla e Rafael) em todos os processos.
 
-**API:** o painel traz os prazos vencidos e os dos próximos 7 dias, e as próximas audiências (`agenda`). Para um período maior, seria preciso consultar prazos e audiências processo a processo, o que **não é viável**. Por isso, no MVP, **a agenda mostra a janela do painel** (vencidos + 7 dias) e deixa isso explícito no subtítulo.
+**API:** o painel traz as próximas audiências (`agenda.audiencias.lista`), mas dos prazos processuais **só a contagem** (`agenda.prazos`). Os prazos só são listados por processo (`GET /api/processos/{id}/prazos`), e consultar processo a processo **não é viável**. Por isso a lista de prazos abaixo depende da lacuna registrada no fim desta seção. Até lá, a agenda mostra as audiências da janela do painel (até 7 dias) e a contagem dos prazos, e deixa isso explícito no subtítulo.
 
 ```
 Agenda · vencidos e próximos 7 dias
@@ -88,7 +96,7 @@ SEG 09/12
 - **Tipos diferenciados por forma** (● prazo, ◆ audiência) **e** por texto, não só por cor.
 - **Ação rápida "Cumprir"** inline para prazo pendente, sem abrir o processo, com [Desfazer] no snack-bar (chama `reabrir`).
 
-**Lacuna (registrada em [02 §5](../02-arquitetura-da-informacao.md#5-lacunas-da-api-que-afetam-a-experiência)):** uma consulta de prazos e audiências do escritório por período (ex.: `GET /api/agenda?de=&ate=`) permitiria visão de mês e calendário.
+**Lacuna (registrada em [02 §5](../02-arquitetura-da-informacao.md#5-lacunas-da-api-que-afetam-a-experiência)):** uma consulta de prazos e audiências do escritório por período (ex.: `GET /api/agenda?de=&ate=`). Sem ela, a agenda não lista prazos de todos os processos; com ela, também teria visão de mês e calendário.
 
 ## 3. Como validar
 

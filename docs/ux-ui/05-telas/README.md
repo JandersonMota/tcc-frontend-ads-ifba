@@ -15,6 +15,8 @@ Cada arquivo descreve uma área do sistema no mesmo formato: **objetivo e person
 
 ## Prioridade de construção
 
+A situação de cada tela (criada ou a criar), com rota, permissão e endpoints, está no [inventário de telas](../10-inventario-de-telas.md).
+
 A ordem segue o fluxo de ativação ([01 §3](../01-estrategia-e-usuarios.md#3-jornada-principal-ativação)) e o roadmap do backend:
 
 1. **Fundação:** layout (cabeçalho, menu, trilha), tratamento de erros, sessão, *guards* de permissão, `jd-badge`, `jd-estado`.

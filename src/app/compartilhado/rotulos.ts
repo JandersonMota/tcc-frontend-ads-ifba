@@ -1,0 +1,25 @@
+/** Valores da API → texto da interface (docs/ux-ui/07 §3) e família de cor (03 §5). */
+
+export type Familia = 'neutro' | 'informacao' | 'sucesso' | 'alerta' | 'erro';
+
+export const PRIORIDADE: Record<string, { rotulo: string; familia: Familia; icone: string }> = {
+  ALTA: { rotulo: 'Alta', familia: 'erro', icone: 'keyboard_double_arrow_up' },
+  MEDIA: { rotulo: 'Média', familia: 'alerta', icone: 'drag_handle' },
+  BAIXA: { rotulo: 'Baixa', familia: 'neutro', icone: 'keyboard_double_arrow_down' },
+};
+
+export const TIPO_AUDIENCIA: Record<string, string> = {
+  CONCILIACAO: 'Conciliação',
+  MEDIACAO: 'Mediação',
+  INSTRUCAO: 'Instrução',
+  JULGAMENTO: 'Julgamento',
+  INSTRUCAO_E_JULGAMENTO: 'Instrução e julgamento',
+  UNA: 'Una',
+  JUSTIFICACAO: 'Justificação',
+  OUTRA: 'Outra',
+};
+
+/** Rótulo de um valor; um valor novo da API aparece como veio, em vez de sumir. */
+export function rotulo(mapa: Record<string, string>, valor: string): string {
+  return mapa[valor] ?? valor;
+}

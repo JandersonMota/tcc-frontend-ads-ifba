@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { autenticadoGuard } from './nucleo/sessao/autenticado.guard';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'painel' },
   {
     path: 'entrar',
     title: 'Entrar · Juridora',
@@ -14,10 +13,21 @@ export const routes: Routes = [
     loadComponent: () => import('./autenticacao/criar-conta/criar-conta').then((m) => m.CriarConta),
   },
   {
-    path: 'painel',
-    title: 'Painel · Juridora',
+    path: '',
     canActivate: [autenticadoGuard],
-    loadComponent: () => import('./painel/painel').then((m) => m.Painel),
+    loadComponent: () => import('./nucleo/layout/casca').then((m) => m.Casca),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'painel' },
+      {
+        path: 'painel',
+        title: 'Painel · Juridora',
+        loadComponent: () => import('./painel/painel').then((m) => m.Painel),
+      },
+      {
+        path: '**',
+        title: 'Página não encontrada · Juridora',
+        loadComponent: () => import('./nucleo/layout/nao-encontrada').then((m) => m.NaoEncontrada),
+      },
+    ],
   },
-  { path: '**', redirectTo: 'painel' },
 ];
