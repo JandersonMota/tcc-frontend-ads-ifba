@@ -30,6 +30,14 @@ export const routes: Routes = [
           import('./clientes/lista-de-clientes/lista-de-clientes').then((m) => m.ListaDeClientes),
       },
       {
+        path: 'processos',
+        title: 'Processos · Juridora',
+        loadComponent: () =>
+          import('./processos/lista-de-processos/lista-de-processos').then(
+            (m) => m.ListaDeProcessos,
+          ),
+      },
+      {
         path: '**',
         title: 'Página não encontrada · Juridora',
         loadComponent: () => import('./nucleo/layout/nao-encontrada').then((m) => m.NaoEncontrada),

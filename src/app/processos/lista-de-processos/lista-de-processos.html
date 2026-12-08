@@ -1,0 +1,182 @@
+<header class="topo">
+  <h1>Processos</h1>
+  @if (sessao.pode('PROCESSO_CRIAR')) {
+    <a mat-flat-button routerLink="/processos/novo">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Novo processo
+    </a>
+  }
+</header>
+
+@if (estado() === 'sem-permissao') {
+  <div class="estado">
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    <p>Você não tem acesso aos processos. Fale com o proprietário do escritório.</p>
+  </div>
+} @else {
+  @if (pertoDoLimite(); as limite) {
+    <p class="faixa-limite" role="status">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      Você usou {{ limite.total }} de {{ limite.limite }} processos do plano. Ao chegar ao limite,
+      ainda será possível consultar, editar e mudar o status.
+    </p>
+  }
+
+  <div class="filtros">
+    <mat-form-field class="busca" subscriptSizing="dynamic">
+      <mat-label>Buscar por número, classe, assunto ou cliente</mat-label>
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+      <input matInput type="search" [formControl]="campoBusca" autocomplete="off" />
+    </mat-form-field>
+    <mat-button-toggle-group
+      aria-label="Status"
+      [value]="status()"
+      (change)="mudarStatus($event.value)"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="TODOS">Todos</mat-button-toggle>
+      <mat-button-toggle value="ATIVO">Ativos</mat-button-toggle>
+      <mat-button-toggle value="SUSPENSO">Suspensos</mat-button-toggle>
+      <mat-button-toggle value="DESATIVADO">Desativados</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  @if (estado() === 'erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar os processos.</p>
+      <button mat-stroked-button type="button" (click)="recarregar()">Tentar de novo</button>
+    </div>
+  } @else if (resultado(); as r) {
+    <p class="total" aria-live="polite">
+      {{ r.page.totalElements }} {{ r.page.totalElements === 1 ? 'processo' : 'processos' }}
+    </p>
+    <div class="carregando">
+      @if (estado() === 'carregando') {
+        <mat-progress-bar mode="indeterminate" aria-label="Atualizando a lista" />
+      }
+    </div>
+
+    @if (r.page.totalElements === 0) {
+      @if (nadaCadastrado() && !busca()) {
+        <div class="estado">
+          <mat-icon aria-hidden="true">gavel</mat-icon>
+          <p>Nenhum processo cadastrado ainda.</p>
+          @if (sessao.pode('PROCESSO_CRIAR')) {
+            <a mat-flat-button routerLink="/processos/novo">Cadastrar o primeiro processo</a>
+          }
+        </div>
+      } @else {
+        <div class="estado">
+          <mat-icon aria-hidden="true">search_off</mat-icon>
+          <p>
+            @if (busca()) {
+              Nenhum processo encontrado para “{{ busca() }}”.
+            } @else if (status() === 'TODOS') {
+              Nenhum processo.
+            } @else {
+              Nenhum processo {{ rotulos[status()].rotulo.toLowerCase() }}.
+            }
+          </p>
+          <button mat-stroked-button type="button" (click)="limparFiltros()">Limpar filtros</button>
+        </div>
+      }
+    } @else {
+      <div class="tabela">
+        <table
+          mat-table
+          [dataSource]="r.content"
+          matSort
+          [matSortActive]="sort()?.active ?? ''"
+          [matSortDirection]="sort()?.direction ?? ''"
+          (matSortChange)="ordenar($event)"
+        >
+          <caption class="oculto">
+            Processos
+          </caption>
+          <ng-container matColumnDef="numeroCnj">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Número</th>
+            <td mat-cell *matCellDef="let p" class="numero">
+              <a class="principal" [routerLink]="['/processos', p.id]">{{ p.numeroCnj }}</a>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="clientes">
+            <th mat-header-cell *matHeaderCellDef>Clientes</th>
+            <td mat-cell *matCellDef="let p">
+              @let c = clientes(p);
+              @for (cliente of c.visiveis; track cliente.id; let ultimo = $last) {
+                <a [routerLink]="['/clientes', cliente.id]">{{ cliente.nome }}</a>{{
+                  ultimo ? '' : ', '
+                }}
+              }
+              @if (c.outros) {
+                <span
+                  class="mais"
+                  [title]="c.nomesOutros"
+                  [attr.aria-label]="'e mais ' + c.nomesOutros"
+                >
+                  +{{ c.outros }}
+                </span>
+              }
+              @if (!p.clientes.length) {
+                <span class="vazio">—</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="classe">
+            <th mat-header-cell *matHeaderCellDef>Classe / assunto</th>
+            <td mat-cell *matCellDef="let p">
+              @let texto = classeEAssunto(p);
+              @if (texto) {
+                <span class="classe" [title]="texto">{{ texto }}</span>
+              } @else {
+                <span class="vazio">—</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="tribunal">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Tribunal</th>
+            <td mat-cell *matCellDef="let p">{{ p.tribunal }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let p">
+              @let s = rotulos[p.status];
+              <span [class]="'badge ' + (s?.familia ?? 'neutro')">
+                <mat-icon aria-hidden="true">{{ s?.icone ?? 'help' }}</mat-icon>
+                {{ s?.rotulo ?? p.status }}
+              </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="dataDistribuicao">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Distribuição</th>
+            <td mat-cell *matCellDef="let p" class="numero">
+              @if (p.dataDistribuicao) {
+                {{ p.dataDistribuicao | date: 'dd/MM/yyyy' : 'UTC' }}
+              } @else {
+                <span class="vazio">—</span>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+          <tr mat-row *matRowDef="let p; columns: colunas" (click)="abrir(p, $event)"></tr>
+        </table>
+      </div>
+      <mat-paginator
+        [length]="r.page.totalElements"
+        [pageIndex]="r.page.number"
+        [pageSize]="r.page.size"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="paginar($event)"
+        aria-label="Páginas de processos"
+      />
+    }
+  } @else {
+    <div class="esqueleto" aria-busy="true">
+      <span class="oculto">Carregando os processos…</span>
+      @for (linha of [1, 2, 3, 4, 5]; track linha) {
+        <div></div>
+      }
+    </div>
+  }
+}

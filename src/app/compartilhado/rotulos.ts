@@ -8,6 +8,13 @@ export const PRIORIDADE: Record<string, { rotulo: string; familia: Familia; icon
   BAIXA: { rotulo: 'Baixa', familia: 'neutro', icone: 'keyboard_double_arrow_down' },
 };
 
+export const STATUS_PROCESSO: Record<string, { rotulo: string; familia: Familia; icone: string }> =
+  {
+    ATIVO: { rotulo: 'Ativo', familia: 'sucesso', icone: 'check_circle' },
+    SUSPENSO: { rotulo: 'Suspenso', familia: 'alerta', icone: 'pause_circle' },
+    DESATIVADO: { rotulo: 'Desativado', familia: 'neutro', icone: 'block' },
+  };
+
 export const TIPO_AUDIENCIA: Record<string, string> = {
   CONCILIACAO: 'Conciliação',
   MEDIACAO: 'Mediação',
