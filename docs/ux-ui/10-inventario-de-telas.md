@@ -22,12 +22,12 @@ Este documento é o **índice de acompanhamento**: a especificação de UX de ca
 
 | Situação | Telas | Quais |
 |---|---|---|
-| ✅ Criadas | 4 | Entrar, Criar conta, Painel, Página não encontrada |
-| 🟨 Criadas em parte | 1 | Casca da área autenticada (falta menu lateral, busca global e sino) |
-| ⬜ A criar | 34 | Agenda, 4 de clientes, 4 de processos, 4 de atividades, 11 do financeiro, notificações, perfil, 7 de configurações e a página "sem acesso" |
-| 🧩 Diálogos a criar | 14 | Confirmação, limite do plano, delegar, bloquear, parte do processo, prazo, audiência, registrar pagamento, parcelar, estorno, trocar grupo, atalhos de teclado e outros listados em [§6.8](#68-diálogos-e-painéis-compartilhados) |
+| ✅ Criadas | 5 | Entrar, Criar conta, Painel, Página não encontrada, Lista de clientes |
+| 🟨 Criadas em parte | 1 | Casca da área autenticada (seções no cabeçalho; falta menu lateral, busca global e sino) |
+| ⬜ A criar | 33 | Agenda, 3 de clientes, 4 de processos, 4 de atividades, 11 do financeiro, notificações, perfil, 7 de configurações e a página "sem acesso" |
+| 🧩 Diálogos | 14 (1 criado) | Confirmação (✅), limite do plano, delegar, bloquear, parte do processo, prazo, audiência, registrar pagamento, parcelar, estorno, trocar grupo, atalhos de teclado e outros listados em [§6.8](#68-diálogos-e-painéis-compartilhados) |
 
-Cobertura das histórias de usuário com interface (HU05 a HU35): **HU05, HU06, HU07 e HU26 têm tela**. As demais estão em [§6](#6-telas-a-criar). HU01 a HU04 e HU11 são de infraestrutura e segurança e não têm tela própria (a HU11 aparece em todas, ao esconder o que a pessoa não pode fazer).
+Cobertura das histórias de usuário com interface (HU05 a HU35): **HU05, HU06, HU07 e HU26 têm tela; HU13 tem a lista**. As demais estão em [§6](#6-telas-a-criar). HU01 a HU04 e HU11 são de infraestrutura e segurança e não têm tela própria (a HU11 aparece em todas, ao esconder o que a pessoa não pode fazer).
 
 ## 2. Legenda e convenções
 
@@ -57,7 +57,7 @@ Cobertura das histórias de usuário com interface (HU05 a HU35): **HU05, HU06, 
 | T05 | Página não encontrada | `/**` | — | Autenticado | ✅ PR #9 | — |
 | T06 | Sem acesso | `/sem-acesso` (**proposta**) | HU11 | Autenticado | ⬜ | [04 §8](04-padroes-de-interacao.md#8-permissões-na-interface) |
 | T07 | Agenda | `/agenda` | HU27 | `PROCESSO_VISUALIZAR` | ⬜ | [painel §2](05-telas/painel.md#2-agenda) |
-| T08 | Lista de clientes | `/clientes` | HU13 | `CLIENTE_VISUALIZAR` | ⬜ | [clientes §1](05-telas/clientes.md#1-lista) |
+| T08 | Lista de clientes | `/clientes` | HU13 | `CLIENTE_VISUALIZAR` | ✅ sem PR | [clientes §1](05-telas/clientes.md#1-lista) |
 | T09 | Novo cliente | `/clientes/novo` | HU13 | `CLIENTE_CRIAR` | ⬜ | [clientes §2](05-telas/clientes.md#2-novo--editar-cliente) |
 | T10 | Editar cliente | `/clientes/:id/editar` | HU13 | `CLIENTE_EDITAR` | ⬜ | [clientes §2](05-telas/clientes.md#2-novo--editar-cliente) |
 | T11 | Ficha do cliente | `/clientes/:id` | HU13, HU17, HU33 | `CLIENTE_VISUALIZAR` | ⬜ | [clientes §3](05-telas/clientes.md#3-ficha-do-cliente) |
@@ -100,10 +100,10 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 | Sessão e renovação | Token, renovação deslizante, aviso de expiração, perfil, sair | ✅ | `nucleo/sessao/sessao.ts` ([04 §7](04-padroes-de-interacao.md#7-sessão-e-autenticação)) |
 | Guard de autenticação | Sem sessão → `/entrar?voltar=` | ✅ | `nucleo/sessao/autenticado.guard.ts` |
 | Interceptor de autenticação | `Authorization: Bearer`; 401 → encerra a sessão | ✅ | `nucleo/http/autenticacao.interceptor.ts` |
-| Leitura de Problem Details | Código `/problemas/<codigo>`, `campos`, `Retry-After` | ✅ | `nucleo/http/problema.ts` (`lerProblema`) |
+| Leitura de Problem Details | Código `/problemas/<codigo>`, `campos`, `Retry-After` | ✅ | `nucleo/http/problema.ts` (`lerProblema`). Também lê o corpo que chega como texto: as operações sem resposta de sucesso (`DELETE`, `/desativar`) são geradas com `responseType: 'text'` |
 | Rótulos de enums | Valor da API → texto e família de cor | 🟨 | `compartilhado/rotulos.ts` tem prioridade e tipo de audiência. Faltam os demais de [07 §3](07-conteudo-e-microcopy.md#3-rótulos-dos-valores-da-api) e o teste que falha quando a API traz um valor novo ([09 §5](09-implementacao-angular.md#5-testes)) |
 | Casca: cabeçalho e menu do usuário | Marca, nome, e-mail, Sair, "Pular para o conteúdo" | ✅ | `nucleo/layout/casca.ts` |
-| Casca: menu lateral | Navegação entre seções, só com as que a pessoa pode ver | ⬜ | Entra junto com a 2ª seção (Clientes). Itens conforme [02 §2](02-arquitetura-da-informacao.md#2-navegação) |
+| Casca: menu lateral | Navegação entre seções, só com as que a pessoa pode ver | 🟨 | Por enquanto, links Painel e Clientes no cabeçalho (`aria-current` na seção atual; Clientes só com `CLIENTE_VISUALIZAR`). Trocar pelo menu lateral a partir de 4 seções. Itens conforme [02 §2](02-arquitetura-da-informacao.md#2-navegação) |
 | Casca: busca global | "Cadê o processo do João?": clientes + processos em paralelo | ⬜ | `listarCliente` e `listarProcesso` com `busca`; atalho `/` ([06 §3](06-acessibilidade.md#3-atalhos-de-teclado-para-usuários-frequentes)) |
 | Casca: sino de notificações | Contador de não lidas | ⬜ | `contarNaoLidas` a cada 60 s e ao voltar à aba ([09 §2](09-implementacao-angular.md#2-mapeamento-padrão--mecanismo)) |
 | Casca: trilha (breadcrumb) | "Clientes › Ana Souza" nas fichas | ⬜ | Junto das fichas |
@@ -114,13 +114,14 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 | Rascunho de formulário | Texto longo sobrevive ao fim da sessão | ⬜ | Diretiva `jdRascunho` ([09 §2](09-implementacao-angular.md#2-mapeamento-padrão--mecanismo)); entra com atividades e movimentações |
 | Sair sem salvar | Confirmação ao deixar formulário alterado | ⬜ | `CanDeactivateFn` |
 | Título da página | `Página · Juridora` | 🟨 | Hoje é o `title` de cada rota. Falta a `TitleStrategy` com seção (`Ana Souza · Clientes · Juridora`) |
-| `jd-badge` | Status com texto, cor e ícone | ⬜ | O painel tem um badge local de prioridade; extrair quando a 2ª tela precisar ([09 §3](09-implementacao-angular.md#3-componentes-compartilhados-contratos)) |
-| `jd-estado` | Vazio, sem resultados, erro, sem permissão, não encontrado | ⬜ | O painel tem estados locais; extrair com as listas |
-| `jd-confirmacao` | Diálogo de ação destrutiva | ⬜ | Primeira necessidade: excluir cliente |
+| `jd-badge` | Status com texto, cor e ícone | ⬜ | O painel (prioridade) e a lista de clientes (Ativo/Desativado) têm badges locais; extrair na próxima lista com status ([09 §3](09-implementacao-angular.md#3-componentes-compartilhados-contratos)) |
+| `jd-estado` | Vazio, sem resultados, erro, sem permissão, não encontrado | ⬜ | O painel e a lista de clientes têm estados locais com o mesmo visual (`.estado`); extrair na próxima lista |
+| `jd-confirmacao` | Diálogo de ação destrutiva | ✅ | `compartilhado/confirmacao.ts`: `confirmar(dialog, { titulo, consequencia, rotuloConfirmar, alternativa? })` devolve `'confirmar' \| 'alternativa' \| undefined`. Foco inicial em Cancelar, `role="alertdialog"` |
+| Paginador em português | "Itens por página", "1–20 de 87" | ✅ | `compartilhado/paginador.ts`. Fica nos `providers` de cada lista, não no `app.config`: lá o paginador entraria no carregamento inicial (+200 kB) |
 | `jd-linha-tempo` | Movimentações, histórico, auditoria | ⬜ | Ficha do processo |
 | `jd-upload` | Documentos de cliente, processo, atividade e contrato | ⬜ | Primeira necessidade: ficha do cliente |
 | `jd-seletor-entidade` | Autocomplete de cliente, processo ou usuário | ⬜ | Primeira necessidade: novo processo |
-| Formatos e máscaras | CPF/CNPJ, CNJ, telefone, CEP, moeda, data relativa | 🟨 | Data relativa (`quando`) existe no painel; mover para `compartilhado/formatos/` quando for reutilizada |
+| Formatos e máscaras | CPF/CNPJ, CNJ, telefone, CEP, moeda, data relativa | 🟨 | `compartilhado/formatos.ts`: CPF/CNPJ e telefone (funções e pipes `documento` e `telefone`, com teste). Data relativa (`quando`) está no painel. Faltam CNJ, CEP e as máscaras de digitação |
 
 ## 5. Telas criadas
 
@@ -172,10 +173,10 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 | HU | HU07 (Sair) |
 | Código | `src/app/nucleo/layout/casca.ts` |
 | API | `consultarPerfil` (`GET /api/perfil`, guardado em `Sessao.perfil`); `sair` (`POST /api/autenticacao/sair`) |
-| Conteúdo | Link "Pular para o conteúdo"; cabeçalho fixo com a marca (link para o painel) e o menu do usuário (nome; e-mail; Sair); `<main id="conteudo">` com largura máxima de 1.200 px |
+| Conteúdo | Link "Pular para o conteúdo"; cabeçalho fixo com a marca (link para o painel), as seções (Painel, Clientes) e o menu do usuário (nome; e-mail; Sair); `<main id="conteudo">` com largura máxima de 1.200 px |
 | PR | #9 |
 
-**Pendências:** menu lateral, busca global, sino de notificações e trilha ([§4](#4-fundação-o-que-toda-tela-usa)). No menu do usuário falta "Meu perfil" (T32).
+**Pendências:** menu lateral (hoje as seções ficam no cabeçalho), busca global, sino de notificações e trilha ([§4](#4-fundação-o-que-toda-tela-usa)). No menu do usuário falta "Meu perfil" (T32).
 
 ### T04 – Painel ✅
 
@@ -217,6 +218,53 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 
 **Pendências:** quando todas as seções existirem, trocar o texto para só "O endereço não existe." e usar o `jd-estado` (tipo `nao-encontrado`).
 
+### T08 – Lista de clientes ✅
+
+| Item | Detalhe |
+|---|---|
+| Rota / HU | `/clientes` (🔒) · "Clientes · Juridora" · HU13 |
+| Permissão | `CLIENTE_VISUALIZAR` (403 → "Você não tem acesso aos clientes"); [+ Novo cliente] com `CLIENTE_CRIAR`; Editar, Desativar e Reativar com `CLIENTE_EDITAR`; Excluir com `CLIENTE_EXCLUIR`. Sem nenhuma das duas, o botão ⋮ não aparece |
+| Código | `src/app/clientes/lista-de-clientes/` (`.ts`, `.html`, `.scss`, `.spec.ts`) |
+| API | `listarCliente` (`busca`, `situacao`, `page`, `size`; ordem padrão por nome); `desativarCliente`, `reativarCliente`, `excluirCliente`; `consultarEscritorio` + `listarCliente(situacao=TODOS, size=1)` uma vez, para o uso do plano |
+| Filtros na URL | `?busca=&situacao=DESATIVADO\|TODOS&page=&size=10\|50` (padrão: Ativos, página 0, 20 por página). Voltar no navegador restaura a lista |
+| Colunas | Nome (ícone PF/PJ com rótulo "Pessoa física"/"Pessoa jurídica" + link para a ficha), CPF/CNPJ formatado, telefone principal (link `tel:`), Situação (só fora do filtro Ativos), ⋮ |
+| Busca | Campo "Buscar por nome, CPF ou CNPJ", aplicada 300 ms depois da digitação, sem botão |
+| Situação | `mat-button-toggle` Ativos · Desativados · Todos |
+
+**Comportamento:**
+- A linha inteira abre a ficha; o link do nome faz o mesmo pelo teclado.
+- **Desativar** e **Reativar** são diretos, sem diálogo, com aviso "Cliente desativado. [Desfazer]".
+- **Excluir** abre a confirmação "Excluir o cliente Ana Souza?", que oferece [Desativar] como saída mais segura (só para cliente ativo).
+- Se o backend recusar a exclusão (422: processos, contratos, contas ou honorários), aparece a mensagem da API com [Desativar].
+- **Faixa do plano** a partir de 80% (família Informação): "Você usou 42 de 50 clientes do plano…".
+- Ao refiltrar, a tabela atual continua na tela com uma barra de progresso; respostas antigas que chegam depois de um filtro mais novo são descartadas.
+
+**Estados:**
+- carregando (5 linhas cinza com `aria-busy`);
+- vazio (só quando o escritório não tem nenhum cliente, ativo ou desativado), com [Cadastrar o primeiro cliente];
+- sem resultados ("Nenhum cliente encontrado para “joão”." / "Nenhum cliente desativado."), com [Limpar filtros] e [Cadastrar cliente “joão”] (`/clientes/novo?nome=`);
+- erro com [Tentar de novo], mantendo os filtros;
+- 403.
+
+**Testes:** `lista-de-clientes.spec.ts` (8):
+- formatação e colunas;
+- ações escondidas sem permissão;
+- vazio;
+- sem resultados com busca;
+- faixa do plano;
+- 403;
+- desativar com desfazer;
+- exclusão recusada oferecendo desativar.
+
+`formatos.spec.ts` (2) testa CPF/CNPJ e telefone.
+
+**Pendências:**
+- Os destinos ainda não existem e abrem T05: a ficha, o novo cliente e a edição.
+- Ordenar pela coluna Nome (a API aceita `sort=nome|tipo|documento`).
+- No limite do plano, o diálogo D02 ao clicar em [+ Novo cliente].
+- [Ver processos] na exclusão recusada, que depende da lista de processos filtrada por cliente.
+- Não foi conferida no navegador nem com leitor de tela.
+
 ## 6. Telas a criar
 
 Cada ficha traz o mínimo para construir a tela sem voltar ao backend: rota, permissões, endpoints, campos obrigatórios, estados e dependências. O **porquê** de cada decisão está na especificação linkada.
@@ -243,18 +291,7 @@ Cada ficha traz o mínimo para construir a tela sem voltar ao backend: rota, per
 
 ### 6.2 Clientes
 
-#### T08 – Lista de clientes ⬜
-
-| Item | Detalhe |
-|---|---|
-| Rota / HU | `/clientes` · HU13 |
-| Permissão | `CLIENTE_VISUALIZAR`; [+ Novo cliente] com `CLIENTE_CRIAR`; ações da linha com `CLIENTE_EDITAR` / `CLIENTE_EXCLUIR` |
-| API | `listarCliente` (`busca`, `situacao=ATIVO\|DESATIVADO\|TODOS`, `page`, `size`, `sort`); `desativarCliente`, `reativarCliente`, `excluirCliente` |
-| Colunas | Nome (+ ícone PF/PJ com rótulo), CPF/CNPJ formatado, telefone principal (`tel:` no celular), situação (só quando o filtro inclui desativados), ações ⋮ |
-| Filtros na URL | `?busca=&situacao=&page=` (padrão: Ativos) |
-| Estados | Vazio com [Cadastrar o primeiro cliente]; sem resultados com "Limpar filtros" e "Cadastrar cliente 'termo'"; carregando; erro |
-| Regras | Excluir cliente em processo → 422 `cliente-vinculado-a-processo` → oferecer [Desativar] · [Ver processos]. Faixa de limite do plano a partir de 80% ([04 §9](04-padroes-de-interacao.md#9-limites-do-plano-rn09)) |
-| Depende de | Menu lateral, `jd-estado`, `jd-badge`, `jd-confirmacao`, diretiva `*jdSePode`, `consultarEscritorio` (limites) |
+A lista (T08) já foi criada: ver [§5](#t08--lista-de-clientes-).
 
 #### T09 / T10 – Novo e editar cliente ⬜
 

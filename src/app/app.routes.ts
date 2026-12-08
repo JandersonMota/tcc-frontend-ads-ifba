@@ -24,6 +24,12 @@ export const routes: Routes = [
         loadComponent: () => import('./painel/painel').then((m) => m.Painel),
       },
       {
+        path: 'clientes',
+        title: 'Clientes · Juridora',
+        loadComponent: () =>
+          import('./clientes/lista-de-clientes/lista-de-clientes').then((m) => m.ListaDeClientes),
+      },
+      {
         path: '**',
         title: 'Página não encontrada · Juridora',
         loadComponent: () => import('./nucleo/layout/nao-encontrada').then((m) => m.NaoEncontrada),

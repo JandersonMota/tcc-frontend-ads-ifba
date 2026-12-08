@@ -2,20 +2,35 @@ import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Sessao } from '../sessao/sessao';
 
 /**
- * Casca da área autenticada (docs/ux-ui/02 §2): cabeçalho com a marca e o menu do usuário.
- * shortcut: sem menu lateral, busca global e sino; entram quando houver as telas de cada seção.
+ * Casca da área autenticada (docs/ux-ui/02 §2): cabeçalho com a marca, as seções e o menu do usuário.
+ * shortcut: seções no cabeçalho em vez do menu lateral, e sem busca global e sino; trocar quando houver 4+ seções.
  */
 @Component({
   selector: 'app-casca',
-  imports: [RouterOutlet, RouterLink, MatButtonModule, MatIconModule, MatMenuModule],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
+  ],
   template: `
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <header class="cabecalho">
       <a class="marca" routerLink="/painel">Juridora</a>
+      <nav aria-label="Seções">
+        <a routerLink="/painel" routerLinkActive="ativa" ariaCurrentWhenActive="page">Painel</a>
+        @if (sessao.pode('CLIENTE_VISUALIZAR')) {
+          <a routerLink="/clientes" routerLinkActive="ativa" ariaCurrentWhenActive="page"
+            >Clientes</a
+          >
+        }
+      </nav>
       <span class="espaco"></span>
       @if (sessao.perfil(); as perfil) {
         <button mat-button [matMenuTriggerFor]="menuUsuario" class="usuario">
@@ -53,6 +68,25 @@ import { Sessao } from '../sessao/sessao';
       font-size: 1.25rem;
       font-weight: 600;
       text-decoration: none;
+    }
+    nav {
+      display: flex;
+      gap: 4px;
+      margin-left: 16px;
+    }
+    nav a {
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--jd-texto-secundario);
+      text-decoration: none;
+    }
+    nav a:hover {
+      background: var(--jd-fundo);
+    }
+    nav a.ativa {
+      color: var(--jd-primaria);
+      font-weight: 600;
+      background: var(--jd-info-fundo);
     }
     .espaco {
       flex: 1;
