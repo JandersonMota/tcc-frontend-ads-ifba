@@ -28,6 +28,11 @@ import { Sessao } from '../sessao/sessao';
         @if (sessao.pode('PROCESSO_VISUALIZAR')) {
           <a routerLink="/agenda" routerLinkActive="ativa" ariaCurrentWhenActive="page">Agenda</a>
         }
+        @if (sessao.pode('ATIVIDADE_VISUALIZAR')) {
+          <a routerLink="/atividades" routerLinkActive="ativa" ariaCurrentWhenActive="page"
+            >Atividades</a
+          >
+        }
         @if (sessao.pode('CLIENTE_VISUALIZAR')) {
           <a routerLink="/clientes" routerLinkActive="ativa" ariaCurrentWhenActive="page"
             >Clientes</a

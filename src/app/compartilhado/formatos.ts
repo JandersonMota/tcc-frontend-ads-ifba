@@ -53,3 +53,9 @@ export function quando(hoje: string, data: string): string {
   const [, m, d] = data.split('-');
   return `vence em ${d}/${m}`;
 }
+
+/** "aaaa-mm-dd" + n dias, sem fuso. */
+export function somarDias(dia: string, dias: number): string {
+  const [a, m, d] = dia.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
+}

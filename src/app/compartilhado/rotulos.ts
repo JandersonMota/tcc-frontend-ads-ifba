@@ -39,3 +39,13 @@ export const ESTADO_CIVIL: Record<string, string> = {
 export function rotulo(mapa: Record<string, string>, valor: string): string {
   return mapa[valor] ?? valor;
 }
+
+export const STATUS_ATIVIDADE: Record<string, { rotulo: string; familia: Familia; icone: string }> =
+  {
+    A_FAZER: { rotulo: 'A fazer', familia: 'neutro', icone: 'radio_button_unchecked' },
+    EM_ANDAMENTO: { rotulo: 'Em andamento', familia: 'informacao', icone: 'pending' },
+    REFAZER: { rotulo: 'Refazer', familia: 'alerta', icone: 'replay' },
+    BLOQUEADA: { rotulo: 'Bloqueada', familia: 'erro', icone: 'block' },
+    CONCLUIDA: { rotulo: 'Concluída', familia: 'sucesso', icone: 'check_circle' },
+    CANCELADA: { rotulo: 'Cancelada', familia: 'neutro', icone: 'cancel' },
+  };
