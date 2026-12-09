@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { NovaAtividade } from './atividades/nova-atividade/nova-atividade';
 import type { NovoCliente } from './clientes/novo-cliente/novo-cliente';
 import type { NovoProcesso } from './processos/novo-processo/novo-processo';
 import { autenticadoGuard } from './nucleo/sessao/autenticado.guard';
@@ -37,6 +38,13 @@ export const routes: Routes = [
           import('./atividades/lista-de-atividades/lista-de-atividades').then(
             (m) => m.ListaDeAtividades,
           ),
+      },
+      {
+        path: 'atividades/nova',
+        title: 'Nova atividade · Juridora',
+        loadComponent: () =>
+          import('./atividades/nova-atividade/nova-atividade').then((m) => m.NovaAtividade),
+        canDeactivate: [(tela: NovaAtividade) => tela.podeSair()],
       },
       {
         path: 'clientes',

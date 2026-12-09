@@ -1,0 +1,148 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/atividades">Atividades</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page">Nova atividade</span>
+</nav>
+<h1>Nova atividade</h1>
+
+@if (semPermissao()) {
+  <div class="estado">
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    <p>Você não tem permissão para criar atividades. Fale com o proprietário do escritório.</p>
+    <a mat-stroked-button routerLink="/atividades">Voltar às atividades</a>
+  </div>
+} @else {
+  @if (aviso(); as texto) {
+    <div class="aviso" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ texto }}</span>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Título</mat-label>
+      <input matInput formControlName="titulo" placeholder="Protocolar contestação" />
+      <mat-error>{{ erro('titulo') }}</mat-error>
+    </mat-form-field>
+
+    <div class="linha">
+      <mat-form-field appearance="outline" class="prazo">
+        <mat-label>Prazo (opcional)</mat-label>
+        <input matInput type="date" formControlName="prazo" />
+      </mat-form-field>
+      <fieldset class="prioridade">
+        <legend>Prioridade</legend>
+        <mat-button-toggle-group formControlName="prioridade" hideSingleSelectionIndicator>
+          <mat-button-toggle value="BAIXA">Baixa</mat-button-toggle>
+          <mat-button-toggle value="MEDIA">Média</mat-button-toggle>
+          <mat-button-toggle value="ALTA">Alta</mat-button-toggle>
+        </mat-button-toggle-group>
+      </fieldset>
+    </div>
+
+    @if (processoEscolhido(); as p) {
+      <div class="escolhido">
+        <span class="rotulo">Processo</span>
+        <span class="numero">{{ p.nome }}</span>
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Tirar o processo"
+          (click)="tirarProcesso()"
+        >
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Processo (opcional)</mat-label>
+        <input
+          matInput
+          [formControl]="buscaProcesso"
+          [matAutocomplete]="processos"
+          placeholder="Buscar por número, classe ou cliente"
+          autocomplete="off"
+        />
+        <mat-autocomplete
+          #processos="matAutocomplete"
+          (optionSelected)="escolherProcesso($event.option.value)"
+        >
+          @for (p of sugestoesProcesso(); track p.id) {
+            <mat-option [value]="p">
+              <span class="numero">{{ p.numeroCnj }}</span>
+              @if (p.clientes.length) {
+                <span class="secundario">
+                  · {{ p.clientes[0].nome
+                  }}{{ p.clientes.length > 1 ? ' +' + (p.clientes.length - 1) : '' }}</span
+                >
+              }
+            </mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+    }
+
+    @if (clienteEscolhido(); as c) {
+      <div class="escolhido">
+        <span class="rotulo">Cliente</span>
+        <span>{{ c.nome }}</span>
+        @if (clienteSugerido()) {
+          <span class="secundario">(o cliente do processo)</span>
+        }
+        <button mat-icon-button type="button" aria-label="Tirar o cliente" (click)="tirarCliente()">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Cliente (opcional)</mat-label>
+        <input
+          matInput
+          [formControl]="buscaCliente"
+          [matAutocomplete]="clientes"
+          placeholder="Buscar por nome ou CPF/CNPJ"
+          autocomplete="off"
+        />
+        <mat-autocomplete
+          #clientes="matAutocomplete"
+          (optionSelected)="escolherCliente($event.option.value)"
+        >
+          @for (c of sugestoesCliente(); track c.id) {
+            <mat-option [value]="c">
+              {{ c.nome }} <span class="secundario">· {{ c.documento | documento }}</span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>Só clientes ativos.</mat-hint>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline" class="tipo">
+      <mat-label>Tipo (opcional)</mat-label>
+      <input matInput formControlName="tipo" placeholder="Petição, diligência, reunião…" />
+      <mat-error>{{ erro('tipo') }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descrição (opcional)</mat-label>
+      <textarea matInput formControlName="descricao" rows="5"></textarea>
+      <mat-hint align="end"
+        >{{ form.controls.descricao.value.length }} / {{ MAXIMO_DESCRICAO }}</mat-hint
+      >
+      <mat-error>{{ erro('descricao') }}</mat-error>
+    </mat-form-field>
+
+    <p class="responsavel">
+      <mat-icon aria-hidden="true">person</mat-icon>
+      Responsável: você. Para passar a outra pessoa, delegue depois de criar.
+    </p>
+
+    <div class="acoes">
+      <a mat-button routerLink="/atividades">Cancelar</a>
+      <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
+        {{ enviando() ? 'Criando…' : 'Criar atividade' }}
+      </button>
+    </div>
+  </form>
+}
