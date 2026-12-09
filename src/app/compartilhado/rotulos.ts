@@ -26,6 +26,15 @@ export const TIPO_AUDIENCIA: Record<string, string> = {
   OUTRA: 'Outra',
 };
 
+export const ESTADO_CIVIL: Record<string, string> = {
+  SOLTEIRO: 'Solteiro(a)',
+  CASADO: 'Casado(a)',
+  SEPARADO: 'Separado(a)',
+  DIVORCIADO: 'Divorciado(a)',
+  VIUVO: 'Viúvo(a)',
+  UNIAO_ESTAVEL: 'União estável',
+};
+
 /** Rótulo de um valor; um valor novo da API aparece como veio, em vez de sumir. */
 export function rotulo(mapa: Record<string, string>, valor: string): string {
   return mapa[valor] ?? valor;
