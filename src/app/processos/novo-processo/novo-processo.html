@@ -1,15 +1,38 @@
 <nav class="trilha" aria-label="Trilha">
   <a routerLink="/processos">Processos</a>
   <mat-icon aria-hidden="true">chevron_right</mat-icon>
-  <span aria-current="page">Novo processo</span>
+  @if (editando()) {
+    <a class="numero" [routerLink]="['/processos', id()]">{{ numeroOriginal() || 'Processo' }}</a>
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    <span aria-current="page">Editar</span>
+  } @else {
+    <span aria-current="page">Novo processo</span>
+  }
 </nav>
-<h1>Novo processo</h1>
+<h1>{{ editando() ? 'Editar processo' : 'Novo processo' }}</h1>
 
 @if (semPermissao()) {
   <div class="estado">
     <mat-icon aria-hidden="true">lock</mat-icon>
-    <p>Você não tem permissão para cadastrar processos. Fale com o proprietário do escritório.</p>
+    <p>
+      Você não tem permissão para {{ editando() ? 'editar' : 'cadastrar' }} processos. Fale com o
+      proprietário do escritório.
+    </p>
     <a mat-stroked-button routerLink="/processos">Voltar aos processos</a>
+  </div>
+} @else if (carregamento() === 'carregando') {
+  <p class="estado" role="status">Carregando o processo…</p>
+} @else if (carregamento() === 'nao-encontrado') {
+  <div class="estado">
+    <mat-icon aria-hidden="true">search_off</mat-icon>
+    <p>Este processo não existe ou foi excluído.</p>
+    <a mat-stroked-button routerLink="/processos">Voltar aos processos</a>
+  </div>
+} @else if (carregamento() === 'erro') {
+  <div class="estado" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>Não foi possível carregar o processo.</p>
+    <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
   </div>
 } @else {
   @if (aviso(); as texto) {
@@ -112,7 +135,7 @@
           </mat-option>
         }
       </mat-autocomplete>
-      <mat-hint>Só clientes ativos.</mat-hint>
+      <mat-hint>Só clientes ativos podem ser acrescentados.</mat-hint>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
@@ -127,9 +150,13 @@
     </mat-form-field>
 
     <div class="acoes">
-      <a mat-button routerLink="/processos">Cancelar</a>
+      <a mat-button [routerLink]="editando() ? ['/processos', id()] : '/processos'">Cancelar</a>
       <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
-        {{ enviando() ? 'Cadastrando…' : 'Cadastrar processo' }}
+        @if (editando()) {
+          {{ enviando() ? 'Salvando…' : 'Salvar alterações' }}
+        } @else {
+          {{ enviando() ? 'Cadastrando…' : 'Cadastrar processo' }}
+        }
       </button>
     </div>
   </form>

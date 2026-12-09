@@ -23,6 +23,9 @@ import { buscarCliente } from '../../api/fn/clientes/buscar-cliente';
 import { listarCliente } from '../../api/fn/clientes/listar-cliente';
 import { definirAdvogados } from '../../api/fn/envolvidos-do-processo/definir-advogados';
 import { definirClientes } from '../../api/fn/envolvidos-do-processo/definir-clientes';
+import { listarEnvolvidos } from '../../api/fn/envolvidos-do-processo/listar-envolvidos';
+import { alterarProcesso } from '../../api/fn/processos/alterar-processo';
+import { buscarProcesso } from '../../api/fn/processos/buscar-processo';
 import { cadastrarProcesso } from '../../api/fn/processos/cadastrar-processo';
 import { listarUsuario } from '../../api/fn/usuarios/listar-usuario';
 import { ClienteResponse } from '../../api/models/cliente-response';
@@ -61,7 +64,7 @@ const formatarValor = (texto: string) =>
 /** Data local de hoje como "aaaa-mm-dd", o formato do <input type="date">. */
 const hoje = () => new Date().toLocaleDateString('sv-SE');
 
-/** Novo processo (HU14, HU15), especificado em docs/ux-ui/05-telas/processos.md §2. Limites iguais aos do ProcessoRequest. */
+/** Novo e editar processo (HU14, HU15), especificados em docs/ux-ui/05-telas/processos.md §2. Com `:id` na rota, edita. Limites iguais aos do ProcessoRequest. */
 @Component({
   selector: 'app-novo-processo',
   imports: [
@@ -115,9 +118,18 @@ export class NovoProcesso implements OnInit {
   /** Quem pode ser advogado: os usuários ativos, ou só a própria pessoa sem USUARIO_VISUALIZAR. */
   readonly usuarios = signal<Pessoa[]>([]);
 
+  /** :id de /processos/:id/editar; ausente no cadastro. */
+  readonly id = input<string>();
+  readonly editando = computed(() => !!this.id());
+
   readonly semPermissao = computed(
-    () => this.sessao.perfil() !== null && !this.sessao.pode('PROCESSO_CRIAR'),
+    () =>
+      this.sessao.perfil() !== null &&
+      !this.sessao.pode(this.editando() ? 'PROCESSO_EDITAR' : 'PROCESSO_CRIAR'),
   );
+  readonly carregamento = signal<'carregando' | 'pronto' | 'erro' | 'nao-encontrado'>('pronto');
+  /** Número que o processo tinha ao abrir a edição, para a trilha. */
+  readonly numeroOriginal = signal('');
   readonly enviando = signal(false);
   readonly aviso = signal<string | null>(null);
   /** CNJ recusado por já existir (409), para o link "Abrir processo". */
@@ -143,11 +155,45 @@ export class NovoProcesso implements OnInit {
     const perfil = this.sessao.perfil();
     if (perfil) {
       this.usuarios.set([{ id: perfil.id, nome: perfil.nome }]);
-      this.form.controls.advogadoIds.setValue([perfil.id]);
+      if (!this.editando()) this.form.controls.advogadoIds.setValue([perfil.id]);
     }
     if (this.sessao.pode('USUARIO_VISUALIZAR')) void this.carregarUsuarios();
-    const id = this.cliente();
-    if (id) void this.preSelecionarCliente(id);
+    if (this.editando()) {
+      void this.carregar();
+      return;
+    }
+    const cliente = this.cliente();
+    if (cliente) void this.preSelecionarCliente(cliente);
+  }
+
+  /** Edição: o processo e os envolvidos atuais no formulário, sem marcá-lo como alterado. */
+  async carregar(): Promise<void> {
+    const id = this.id()!;
+    this.carregamento.set('carregando');
+    try {
+      const [p, envolvidos] = await Promise.all([
+        this.api.invoke(buscarProcesso, { id }),
+        this.api.invoke(listarEnvolvidos, { id }),
+      ]);
+      this.numeroOriginal.set(p.numeroCnj);
+      this.form.patchValue({
+        numeroCnj: formatarCnj(p.numeroCnj),
+        classe: p.classe ?? '',
+        assunto: p.assunto ?? '',
+        vara: p.vara ?? '',
+        comarca: p.comarca ?? '',
+        dataDistribuicao: p.dataDistribuicao ?? '',
+        valorCausa: p.valorCausa === null ? '' : formatarValor(String(p.valorCausa)),
+        advogadoIds: envolvidos.advogados.map((a) => a.id),
+      });
+      // Quem já está no processo continua, mesmo desativado: entra nas opções.
+      this.juntarUsuarios(envolvidos.advogados);
+      this.clientes.set(envolvidos.clientes.map((c) => ({ id: c.id, nome: c.nome })));
+      this.form.markAsPristine();
+      this.carregamento.set('pronto');
+    } catch (erro) {
+      this.carregamento.set(lerProblema(erro).status === 404 ? 'nao-encontrado' : 'erro');
+    }
   }
 
   erro(caminho: string): string {
@@ -194,13 +240,17 @@ export class NovoProcesso implements OnInit {
     this.enviando.set(true);
     this.aviso.set(null);
     try {
-      const processo = await this.api.invoke(cadastrarProcesso, { body: this.corpo() });
+      const id = this.id();
+      const processo = id
+        ? await this.api.invoke(alterarProcesso, { id, body: this.corpo() })
+        : await this.api.invoke(cadastrarProcesso, { body: this.corpo() });
       this.salvo = true;
       const falhas = await this.vincular(processo.id);
+      const feito = id ? 'Alterações salvas' : 'Processo cadastrado';
       this.avisos.open(
         falhas.length
-          ? `Processo cadastrado, mas não foi possível vincular ${falhas.join(' e ')}.`
-          : 'Processo cadastrado.',
+          ? `${feito}, mas não foi possível vincular ${falhas.join(' e ')}. Tente de novo em Editar.`
+          : `${feito}.`,
         undefined,
         { duration: falhas.length ? 10000 : 5000 },
       );
@@ -220,20 +270,29 @@ export class NovoProcesso implements OnInit {
   async podeSair(): Promise<boolean> {
     if (this.salvo || !(this.form.dirty || this.clientesAlterados)) return true;
     const resposta = await confirmar(this.dialog, {
-      titulo: 'Sair sem cadastrar o processo?',
-      consequencia: 'O que você preencheu será perdido.',
+      titulo: this.editando() ? 'Sair sem salvar as alterações?' : 'Sair sem cadastrar o processo?',
+      consequencia: this.editando()
+        ? 'As alterações feitas serão perdidas.'
+        : 'O que você preencheu será perdido.',
       rotuloConfirmar: 'Sair sem salvar',
     });
     return resposta === 'confirmar';
   }
 
-  /** Clientes e advogados vão em chamadas separadas, depois do 201; o processo fica criado mesmo se falharem. */
+  /**
+   * Clientes e advogados vão em chamadas separadas, depois do 201/200; o processo fica salvo mesmo
+   * se falharem. No cadastro, só se houver algum; na edição, só se mudou (a lista vazia desvincula todos).
+   */
   private async vincular(id: string): Promise<string[]> {
     const clienteIds = this.clientes().map((c) => c.id);
     const advogadoIds = this.form.controls.advogadoIds.value;
+    const enviarClientes = this.editando() ? this.clientesAlterados : clienteIds.length > 0;
+    const enviarAdvogados = this.editando()
+      ? this.form.controls.advogadoIds.dirty
+      : advogadoIds.length > 0;
     const [clientes, advogados] = await Promise.allSettled([
-      clienteIds.length && this.api.invoke(definirClientes, { id, body: { clienteIds } }),
-      advogadoIds.length && this.api.invoke(definirAdvogados, { id, body: { advogadoIds } }),
+      enviarClientes && this.api.invoke(definirClientes, { id, body: { clienteIds } }),
+      enviarAdvogados && this.api.invoke(definirAdvogados, { id, body: { advogadoIds } }),
     ]);
     return [
       ...(clientes.status === 'rejected' ? ['os clientes'] : []),
@@ -270,11 +329,21 @@ export class NovoProcesso implements OnInit {
     try {
       // shortcut: uma página de 200 usuários; paginar se um escritório passar disso.
       const pagina = await this.api.invoke(listarUsuario, { size: 200, sort: ['nome'] });
-      const ativos = pagina.content.filter((u) => u.ativo);
-      if (ativos.length) this.usuarios.set(ativos.map((u) => ({ id: u.id, nome: u.nome })));
+      this.juntarUsuarios(pagina.content.filter((u) => u.ativo));
     } catch {
-      // Fica só a própria pessoa como opção.
+      // Ficam só a própria pessoa e os advogados atuais como opção.
     }
+  }
+
+  /** Acrescenta às opções de advogado quem ainda não está nelas, em ordem de nome. */
+  private juntarUsuarios(novos: Pessoa[]): void {
+    this.usuarios.update((atuais) => {
+      const ids = new Set(atuais.map((u) => u.id));
+      return [
+        ...atuais,
+        ...novos.filter((u) => !ids.has(u.id)).map(({ id, nome }) => ({ id, nome })),
+      ].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    });
   }
 
   /** Não futura, nem anterior ao ano do número (o backend recusa os dois). */
@@ -321,7 +390,9 @@ export class NovoProcesso implements OnInit {
           'Só excluir processos sem uso libera vaga; desativar não libera.',
       );
     } else if (problema.status === 403) {
-      this.aviso.set('Você não tem permissão para cadastrar processos.');
+      this.aviso.set(
+        `Você não tem permissão para ${this.editando() ? 'editar' : 'cadastrar'} processos.`,
+      );
     } else {
       this.aviso.set(
         problema.status === 0 || problema.status >= 500
