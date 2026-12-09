@@ -14,7 +14,7 @@ describe('NovoCliente', { timeout: 15_000 }, () => {
   let http: HttpTestingController;
   let dialogo: { open: ReturnType<typeof vi.fn> };
 
-  function abrir(nome?: string) {
+  function abrir(nome?: string, id?: string) {
     dialogo = { open: vi.fn(() => ({ afterClosed: () => of(undefined) })) };
     TestBed.configureTestingModule({
       providers: [
@@ -25,9 +25,12 @@ describe('NovoCliente', { timeout: 15_000 }, () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    TestBed.inject(Sessao).perfil.set({ permissoes: ['CLIENTE_CRIAR'] } as never);
+    TestBed.inject(Sessao).perfil.set({
+      permissoes: [id ? 'CLIENTE_EDITAR' : 'CLIENTE_CRIAR'],
+    } as never);
     const fixture = TestBed.createComponent(NovoCliente);
     if (nome) fixture.componentRef.setInput('nome', nome);
+    if (id) fixture.componentRef.setInput('id', id);
     fixture.detectChanges();
     const tela = fixture.componentInstance;
     const texto = () => {
@@ -129,6 +132,74 @@ describe('NovoCliente', { timeout: 15_000 }, () => {
   it('chega com o nome da busca (?nome=)', async () => {
     const { tela } = abrir('joão');
     expect(tela.form.controls.nome.value).toBe('joão');
+  });
+
+  describe('editar', () => {
+    const cliente = {
+      id: 'c1',
+      tipo: 'PF',
+      nome: 'Ana Souza',
+      documento: '52998224725',
+      telefones: ['71999998888', '7133334444'],
+      email: null,
+      nacionalidade: 'brasileira',
+      estadoCivil: 'CASADO',
+      profissao: null,
+      endereco: {
+        cep: '40000000',
+        uf: 'BA',
+        logradouro: null,
+        numero: null,
+        complemento: null,
+        bairro: null,
+        cidade: null,
+      },
+      ativo: true,
+      cadastradoEm: '2026-01-01T00:00:00Z',
+    };
+
+    it('carrega o cliente pontuado, sem marcar como alterado, e salva com PUT', async () => {
+      const { tela, texto } = abrir(undefined, 'c1');
+      expect(texto()).toContain('Carregando o cliente');
+      http.expectOne({ method: 'GET', url: '/api/clientes/c1' }).flush(cliente);
+      await esperar();
+      expect(texto()).toContain('Editar cliente');
+      expect(texto()).toContain('Salvar alterações');
+      expect(tela.form.getRawValue()).toMatchObject({
+        documento: '529.982.247-25',
+        telefones: ['(71) 99999-8888', '(71) 3333-4444'],
+        qualificacao: { nacionalidade: 'brasileira', estadoCivil: 'CASADO' },
+        endereco: { cep: '40000-000', uf: 'BA' },
+      });
+      expect(await tela.podeSair()).toBe(true);
+
+      const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      tela.form.controls.nome.setValue('Ana Souza Lima');
+      const feito = tela.enviar();
+      const pedido = http.expectOne({ method: 'PUT', url: '/api/clientes/c1' });
+      expect(pedido.request.body).toMatchObject({
+        nome: 'Ana Souza Lima',
+        documento: '52998224725',
+        telefones: ['71999998888', '7133334444'],
+        estadoCivil: 'CASADO',
+        endereco: { cep: '40000000', uf: 'BA' },
+      });
+      pedido.flush({ ...cliente, nome: 'Ana Souza Lima' });
+      await feito;
+      expect(navegar).toHaveBeenCalledWith(['/clientes'], {
+        queryParams: { busca: '52998224725' },
+      });
+    });
+
+    it('cliente inexistente (404) mostra o aviso em vez do formulário', async () => {
+      const { texto } = abrir(undefined, 'xx');
+      http
+        .expectOne('/api/clientes/xx')
+        .flush({ type: '/problemas/nao-encontrado' }, { status: 404, statusText: 'x' });
+      await esperar();
+      expect(texto()).toContain('Este cliente não existe ou foi excluído.');
+      expect(texto()).not.toContain('Salvar alterações');
+    });
   });
 
   it('só pergunta antes de sair quando há algo preenchido', async () => {
