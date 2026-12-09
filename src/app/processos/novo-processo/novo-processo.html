@@ -1,0 +1,136 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/processos">Processos</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page">Novo processo</span>
+</nav>
+<h1>Novo processo</h1>
+
+@if (semPermissao()) {
+  <div class="estado">
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    <p>Você não tem permissão para cadastrar processos. Fale com o proprietário do escritório.</p>
+    <a mat-stroked-button routerLink="/processos">Voltar aos processos</a>
+  </div>
+} @else {
+  @if (aviso(); as texto) {
+    <div class="aviso" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ texto }}</span>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <mat-form-field appearance="outline" class="curto">
+      <mat-label>Número CNJ</mat-label>
+      <input
+        matInput
+        formControlName="numeroCnj"
+        inputmode="numeric"
+        autocomplete="off"
+        spellcheck="false"
+        (blur)="formatar('numeroCnj', formatarCnj)"
+      />
+      <mat-hint>20 dígitos, com ou sem pontuação.</mat-hint>
+      <mat-error>
+        {{ erro('numeroCnj') }}
+        @if (form.controls.numeroCnj.hasError('jaCadastrado')) {
+          <a routerLink="/processos" [queryParams]="{ busca: cnjExistente(), status: 'TODOS' }"
+            >Abrir processo</a
+          >
+        }
+      </mat-error>
+    </mat-form-field>
+
+    <fieldset>
+      <legend>Dados do processo (opcional)</legend>
+      <div class="grade">
+        <mat-form-field appearance="outline" class="largo">
+          <mat-label>Classe</mat-label>
+          <input matInput formControlName="classe" placeholder="Procedimento comum cível" />
+          <mat-error>{{ erro('classe') }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="largo">
+          <mat-label>Assunto</mat-label>
+          <input matInput formControlName="assunto" placeholder="Indenização por dano moral" />
+          <mat-error>{{ erro('assunto') }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Vara</mat-label>
+          <input matInput formControlName="vara" placeholder="1ª Vara Cível" />
+          <mat-error>{{ erro('vara') }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Comarca</mat-label>
+          <input matInput formControlName="comarca" />
+          <mat-error>{{ erro('comarca') }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Distribuído em</mat-label>
+          <input matInput type="date" formControlName="dataDistribuicao" [max]="HOJE" />
+          <mat-error>{{ erro('dataDistribuicao') }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Valor da causa</mat-label>
+          <input
+            matInput
+            formControlName="valorCausa"
+            inputmode="decimal"
+            autocomplete="off"
+            (blur)="formatar('valorCausa', formatarValor)"
+          />
+          <mat-error>{{ erro('valorCausa') }}</mat-error>
+        </mat-form-field>
+      </div>
+    </fieldset>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Clientes do processo (opcional)</mat-label>
+      <mat-chip-grid #grade aria-label="Clientes selecionados">
+        @for (c of clientes(); track c.id) {
+          <mat-chip-row (removed)="removerCliente(c)">
+            {{ c.nome }}
+            <button matChipRemove type="button" [attr.aria-label]="'Remover ' + c.nome">
+              <mat-icon aria-hidden="true">cancel</mat-icon>
+            </button>
+          </mat-chip-row>
+        }
+        <input
+          placeholder="Buscar cliente por nome ou CPF/CNPJ"
+          [formControl]="buscaCliente"
+          [matChipInputFor]="grade"
+          [matAutocomplete]="sugestoesClientes"
+          autocomplete="off"
+        />
+      </mat-chip-grid>
+      <mat-autocomplete
+        #sugestoesClientes="matAutocomplete"
+        (optionSelected)="adicionarCliente($event.option.value)"
+      >
+        @for (c of sugestoes(); track c.id) {
+          <mat-option [value]="c">
+            {{ c.nome }} <span class="secundario">· {{ c.documento | documento }}</span>
+          </mat-option>
+        }
+      </mat-autocomplete>
+      <mat-hint>Só clientes ativos.</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Advogados responsáveis (opcional)</mat-label>
+      <mat-select formControlName="advogadoIds" multiple>
+        @for (u of usuarios(); track u.id) {
+          <mat-option [value]="u.id">
+            {{ u.nome }}{{ u.id === sessao.perfil()?.id ? ' (você)' : '' }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="acoes">
+      <a mat-button routerLink="/processos">Cancelar</a>
+      <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
+        {{ enviando() ? 'Cadastrando…' : 'Cadastrar processo' }}
+      </button>
+    </div>
+  </form>
+}

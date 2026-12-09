@@ -28,3 +28,11 @@ export class DocumentoPipe implements PipeTransform {
 export class TelefonePipe implements PipeTransform {
   transform = formatarTelefone;
 }
+
+/** 20 dígitos → "0001234-91.2026.8.05.0001"; outro formato sai como veio. */
+export function formatarCnj(valor: string): string {
+  const d = valor.replace(/\D/g, '');
+  return d.length === 20
+    ? d.replace(/(\d{7})(\d{2})(\d{4})(\d)(\d{2})(\d{4})/, '$1-$2.$3.$4.$5.$6')
+    : valor;
+}
