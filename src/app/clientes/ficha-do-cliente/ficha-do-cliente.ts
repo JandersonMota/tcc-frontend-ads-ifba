@@ -12,16 +12,11 @@ import { buscarCliente } from '../../api/fn/clientes/buscar-cliente';
 import { desativarCliente } from '../../api/fn/clientes/desativar-cliente';
 import { excluirCliente } from '../../api/fn/clientes/excluir-cliente';
 import { reativarCliente } from '../../api/fn/clientes/reativar-cliente';
-import { anexarDocumentosDoCliente } from '../../api/fn/documentos/anexar-documentos-do-cliente';
-import { baixarDocumentosDoCliente } from '../../api/fn/documentos/baixar-documentos-do-cliente';
-import { excluirDocumentosDoCliente } from '../../api/fn/documentos/excluir-documentos-do-cliente';
-import { listarDocumentosDoCliente } from '../../api/fn/documentos/listar-documentos-do-cliente';
 import { listarProcessosDoCliente } from '../../api/fn/processos/listar-processos-do-cliente';
 import { ClienteResponse } from '../../api/models/cliente-response';
-import { PagedModelDocumentoResponse } from '../../api/models/paged-model-documento-response';
 import { PagedModelProcessoResponse } from '../../api/models/paged-model-processo-response';
-import { DocumentoResponse } from '../../api/models/documento-response';
 import { confirmar } from '../../compartilhado/confirmacao';
+import { Documentos } from '../../compartilhado/documentos/documentos';
 import { DocumentoPipe, TelefonePipe } from '../../compartilhado/formatos';
 import { ESTADO_CIVIL, STATUS_PROCESSO, rotulo } from '../../compartilhado/rotulos';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
@@ -31,7 +26,7 @@ type Estado = 'carregando' | 'pronto' | 'erro' | 'nao-encontrado' | 'sem-permiss
 type Aba = 'dados' | 'processos' | 'documentos';
 
 const ABAS: Aba[] = ['dados', 'processos', 'documentos'];
-// shortcut: só a 1ª página de processos e documentos; paginar quando um cliente passar disso.
+// shortcut: só a 1ª página de processos; paginar quando um cliente passar disso.
 const TAMANHO = 50;
 
 /**
@@ -49,6 +44,7 @@ const TAMANHO = 50;
     MatTabsModule,
     DocumentoPipe,
     TelefonePipe,
+    Documentos,
   ],
   templateUrl: './ficha-do-cliente.html',
   styleUrl: './ficha-do-cliente.scss',
@@ -69,10 +65,8 @@ export class FichaDoCliente {
   readonly estado = signal<Estado>('carregando');
   readonly cliente = signal<ClienteResponse | null>(null);
   readonly processos = signal<PagedModelProcessoResponse | null>(null);
-  readonly documentos = signal<PagedModelDocumentoResponse | null>(null);
   readonly erroProcessos = signal(false);
-  readonly erroDocumentos = signal(false);
-  readonly anexando = signal(false);
+  readonly totalDocumentos = signal<number | null>(null);
 
   readonly estadoCivil = (valor: string) => rotulo(ESTADO_CIVIL, valor);
   readonly STATUS_PROCESSO = STATUS_PROCESSO;
@@ -96,9 +90,8 @@ export class FichaDoCliente {
       );
       return;
     }
-    // As abas carregam juntas para mostrar as contagens; o erro de uma não derruba a ficha.
+    // O erro da aba não derruba a ficha. Os documentos se carregam sozinhos (app-documentos).
     void this.carregarProcessos();
-    void this.carregarDocumentos();
   }
 
   async carregarProcessos(): Promise<void> {
@@ -109,21 +102,6 @@ export class FichaDoCliente {
       );
     } catch {
       this.erroProcessos.set(true);
-    }
-  }
-
-  async carregarDocumentos(): Promise<void> {
-    this.erroDocumentos.set(false);
-    try {
-      this.documentos.set(
-        await this.api.invoke(listarDocumentosDoCliente, {
-          id: this.id(),
-          size: TAMANHO,
-          sort: ['anexadoEm,desc'],
-        }),
-      );
-    } catch {
-      this.erroDocumentos.set(true);
     }
   }
 
@@ -184,70 +162,6 @@ export class FichaDoCliente {
         this.avisar(mensagemDeErro(problema.status, problema.detail));
       }
     }
-  }
-
-  async anexar(entrada: HTMLInputElement): Promise<void> {
-    const arquivo = entrada.files?.[0];
-    entrada.value = ''; // permite escolher o mesmo arquivo de novo
-    if (!arquivo || this.anexando()) return;
-    this.anexando.set(true);
-    try {
-      await this.api.invoke(anexarDocumentosDoCliente, {
-        id: this.id(),
-        body: { arquivo },
-      });
-      this.avisos.open(`${arquivo.name} anexado.`, undefined, { duration: 5000 });
-      await this.carregarDocumentos();
-    } catch (erro) {
-      const problema = lerProblema(erro);
-      this.avisar(mensagemDeErro(problema.status, problema.detail));
-    } finally {
-      this.anexando.set(false);
-    }
-  }
-
-  async baixar(documento: DocumentoResponse): Promise<void> {
-    try {
-      const conteudo = await this.api.invoke(baixarDocumentosDoCliente, {
-        id: this.id(),
-        documentoId: documento.id,
-      });
-      const url = URL.createObjectURL(conteudo);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = documento.nomeArquivo;
-      link.click();
-      URL.revokeObjectURL(url);
-    } catch (erro) {
-      const problema = lerProblema(erro);
-      this.avisar(mensagemDeErro(problema.status, problema.detail));
-    }
-  }
-
-  async excluirDocumento(documento: DocumentoResponse): Promise<void> {
-    const resposta = await confirmar(this.dialog, {
-      titulo: `Excluir ${documento.nomeArquivo}?`,
-      consequencia: 'O arquivo será apagado de vez. Isso não pode ser desfeito.',
-      rotuloConfirmar: 'Excluir documento',
-    });
-    if (resposta !== 'confirmar') return;
-    try {
-      await this.api.invoke(excluirDocumentosDoCliente, {
-        id: this.id(),
-        documentoId: documento.id,
-      });
-      this.avisos.open('Documento excluído.', undefined, { duration: 5000 });
-      await this.carregarDocumentos();
-    } catch (erro) {
-      const problema = lerProblema(erro);
-      this.avisar(mensagemDeErro(problema.status, problema.detail));
-    }
-  }
-
-  tamanho(bytes: number): string {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-    return `${(bytes / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
   }
 
   /** Desativa ou reativa e recarrega o cabeçalho; em caso de erro, avisa e devolve false. */

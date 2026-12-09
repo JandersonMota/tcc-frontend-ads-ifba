@@ -54,6 +54,7 @@ describe('FichaDoCliente', { timeout: 15_000 }, () => {
     fixture.detectChanges();
     http.expectOne({ method: 'GET', url: '/api/clientes/c1' }).flush(dados);
     await esperar();
+    fixture.detectChanges(); // desenha as abas: app-documentos pede a lista
     http
       .expectOne((r) => r.url === '/api/clientes/c1/processos')
       .flush(pagina([{ id: 'p1', numeroCnj: '0000001-02.2026.8.05.0001', status: 'ATIVO' }]));
@@ -99,20 +100,6 @@ describe('FichaDoCliente', { timeout: 15_000 }, () => {
     const texto = (fixture.nativeElement as HTMLElement).textContent;
     expect(texto).toContain('Este cliente não existe ou foi excluído.');
     expect(texto).toContain('Voltar para a lista');
-  });
-
-  it('anexa o arquivo escolhido e recarrega os documentos', async () => {
-    const { tela } = await abrir();
-    const arquivo = new File(['x'], 'rg.pdf', { type: 'application/pdf' });
-    const entrada = { files: [arquivo], value: 'C:\\rg.pdf' } as unknown as HTMLInputElement;
-    const feito = tela.anexar(entrada);
-    const pedido = http.expectOne({ method: 'POST', url: '/api/clientes/c1/documentos' });
-    expect((pedido.request.body as FormData).get('arquivo')).toBeInstanceOf(File);
-    pedido.flush({ id: 'd1' });
-    await esperar();
-    http.expectOne((r) => r.url === '/api/clientes/c1/documentos').flush(pagina([]));
-    await feito;
-    expect(entrada.value).toBe('');
   });
 
   it('excluir confirmado apaga e volta à lista', async () => {

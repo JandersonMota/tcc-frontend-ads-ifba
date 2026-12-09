@@ -6,7 +6,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PainelResponse } from '../api/models/painel-response';
-import { Painel, mesAnterior, quando } from './painel';
+import { quando } from '../compartilhado/formatos';
+import { Painel, mesAnterior } from './painel';
 
 registerLocaleData(localePt);
 

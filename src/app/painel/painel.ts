@@ -7,6 +7,7 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../api/api';
 import { consultarPainel } from '../api/fn/painel/consultar-painel';
 import { PainelResponse } from '../api/models/painel-response';
+import { quando } from '../compartilhado/formatos';
 import { PRIORIDADE, TIPO_AUDIENCIA, rotulo } from '../compartilhado/rotulos';
 import { lerProblema } from '../nucleo/http/problema';
 import { Sessao } from '../nucleo/sessao/sessao';
@@ -140,23 +141,6 @@ function moeda(valor: number): string {
     currency: 'BRL',
     maximumFractionDigits: 0,
   });
-}
-
-function diaUtc(data: string): number {
-  const [a, m, d] = data.slice(0, 10).split('-').map(Number);
-  return Date.UTC(a, m - 1, d);
-}
-
-/** Data relativa a hoje (do servidor), como as pessoas falam: "vence amanhã", "venceu há 3 dias". */
-export function quando(hoje: string, data: string): string {
-  const dias = Math.round((diaUtc(data) - diaUtc(hoje)) / 86_400_000);
-  if (dias < -1) return `venceu há ${-dias} dias`;
-  if (dias === -1) return 'venceu ontem';
-  if (dias === 0) return 'vence hoje';
-  if (dias === 1) return 'vence amanhã';
-  if (dias < 7) return `vence em ${dias} dias`;
-  const [, m, d] = data.split('-');
-  return `vence em ${d}/${m}`;
 }
 
 /** Primeiro e último dia do mês anterior ao de `hoje` (AAAA-MM-DD). */

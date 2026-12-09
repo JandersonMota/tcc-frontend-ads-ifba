@@ -199,15 +199,16 @@ export class NovoProcesso implements OnInit {
       const falhas = await this.vincular(processo.id);
       this.avisos.open(
         falhas.length
-          ? `Processo cadastrado, mas não foi possível vincular ${falhas.join(' e ')}. Tente de novo na ficha do processo.`
+          ? `Processo cadastrado, mas não foi possível vincular ${falhas.join(' e ')}.`
           : 'Processo cadastrado.',
         undefined,
         { duration: falhas.length ? 10000 : 5000 },
       );
-      // shortcut: volta à lista filtrada pelo número; trocar por /processos/:id (aba Envolvidos se houve falha) quando a ficha (T15) existir.
-      await this.router.navigate(['/processos'], {
-        queryParams: { busca: processo.numeroCnj, status: 'TODOS' },
-      });
+      // Com falha no vínculo, abre direto nos envolvidos para a pessoa ver o que faltou.
+      await this.router.navigate(
+        ['/processos', processo.id],
+        falhas.length ? { queryParams: { aba: 'envolvidos' } } : {},
+      );
     } catch (erro) {
       this.tratarErro(erro);
     } finally {

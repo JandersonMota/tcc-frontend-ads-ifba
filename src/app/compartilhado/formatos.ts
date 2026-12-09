@@ -36,3 +36,20 @@ export function formatarCnj(valor: string): string {
     ? d.replace(/(\d{7})(\d{2})(\d{4})(\d)(\d{2})(\d{4})/, '$1-$2.$3.$4.$5.$6')
     : valor;
 }
+
+function diaUtc(data: string): number {
+  const [a, m, d] = data.slice(0, 10).split('-').map(Number);
+  return Date.UTC(a, m - 1, d);
+}
+
+/** Data relativa a hoje (de preferência a do servidor), como as pessoas falam: "vence amanhã", "venceu há 3 dias". */
+export function quando(hoje: string, data: string): string {
+  const dias = Math.round((diaUtc(data) - diaUtc(hoje)) / 86_400_000);
+  if (dias < -1) return `venceu há ${-dias} dias`;
+  if (dias === -1) return 'venceu ontem';
+  if (dias === 0) return 'vence hoje';
+  if (dias === 1) return 'vence amanhã';
+  if (dias < 7) return `vence em ${dias} dias`;
+  const [, m, d] = data.split('-');
+  return `vence em ${d}/${m}`;
+}

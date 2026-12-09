@@ -1,0 +1,86 @@
+@if (podeEditar()) {
+  @if (!ativo()) {
+    <p class="aviso-inativo" role="status">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      Movimentações só podem ser registradas em processos ativos.
+      <button mat-button type="button" (click)="reativar.emit()">Reativar processo</button>
+    </p>
+  } @else if (registrando()) {
+    <form [formGroup]="form" (ngSubmit)="registrar()" novalidate class="formulario">
+      <mat-form-field appearance="outline" class="data">
+        <mat-label>Data do andamento</mat-label>
+        <input matInput type="date" formControlName="data" [max]="HOJE" />
+        <mat-error>{{ erroDoCampo('data') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Descrição</mat-label>
+        <textarea matInput formControlName="descricao" rows="3"></textarea>
+        <mat-hint align="end">{{ form.controls.descricao.value.length }} / {{ MAXIMO }}</mat-hint>
+        <mat-error>{{ erroDoCampo('descricao') }}</mat-error>
+      </mat-form-field>
+      <div class="acoes">
+        <button mat-button type="button" (click)="registrando.set(false)">Cancelar</button>
+        <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
+          {{ enviando() ? 'Registrando…' : 'Registrar movimentação' }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <div class="acoes">
+      <button mat-flat-button type="button" (click)="abrirFormulario()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Registrar movimentação
+      </button>
+    </div>
+  }
+}
+
+@if (erro()) {
+  <div class="estado" role="alert">
+    <p>Não foi possível carregar as movimentações.</p>
+    <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+  </div>
+} @else if (movimentacoes(); as m) {
+  @if (m.content.length === 0) {
+    <p class="estado">Nenhuma movimentação registrada.</p>
+  } @else {
+    <ol class="linha-do-tempo">
+      @for (mov of m.content; track mov.id) {
+        <li>
+          <time class="data" [attr.datetime]="mov.data">{{
+            mov.data | date: 'dd/MM/yyyy' : 'UTC'
+          }}</time>
+          <div class="corpo">
+            <p class="descricao">{{ mov.descricao }}</p>
+            <p class="secundario">
+              registrada
+              @if (mov.registradaPor && nomes()[mov.registradaPor]; as nome) {
+                por {{ nome }}
+              }
+              em {{ mov.registradaEm | date: 'dd/MM/yyyy HH:mm' }}
+            </p>
+          </div>
+          @if (podeEditar()) {
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="
+                'Remover a movimentação de ' + (mov.data | date: 'dd/MM/yyyy' : 'UTC')
+              "
+              (click)="remover(mov)"
+            >
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          }
+        </li>
+      }
+    </ol>
+    @if (m.page.totalElements > m.content.length) {
+      <p class="secundario">
+        Mostrando as {{ m.content.length }} mais recentes de {{ m.page.totalElements }}.
+      </p>
+    }
+  }
+} @else {
+  <p class="estado" role="status">Carregando as movimentações…</p>
+}

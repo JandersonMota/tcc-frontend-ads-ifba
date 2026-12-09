@@ -1,0 +1,391 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/processos">Processos</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page" class="numero">{{ processo()?.numeroCnj ?? 'Processo' }}</span>
+</nav>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando o processo…</p>
+  }
+  @case ('nao-encontrado') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">search_off</mat-icon>
+      <p>Este processo não existe ou foi excluído.</p>
+      <a mat-stroked-button routerLink="/processos">Voltar para a lista</a>
+    </div>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso aos processos. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar o processo.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+}
+
+@if (estado() === 'pronto' && processo(); as p) {
+  @let s = STATUS_PROCESSO[p.status];
+  <header class="cabecalho">
+    <div class="titulo">
+      <h1 class="numero">{{ p.numeroCnj }}</h1>
+      @if (podeEditar() || sessao.pode('PROCESSO_EXCLUIR')) {
+        <button
+          mat-icon-button
+          type="button"
+          [matMenuTriggerFor]="menu"
+          aria-label="Mais ações para o processo"
+        >
+          <mat-icon aria-hidden="true">more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu" xPosition="before">
+          @if (podeEditar()) {
+            @if (p.status === 'ATIVO') {
+              <button mat-menu-item type="button" (click)="suspender()">
+                <mat-icon aria-hidden="true">pause_circle</mat-icon>
+                Suspender
+              </button>
+            } @else {
+              <button mat-menu-item type="button" (click)="reativar()">
+                <mat-icon aria-hidden="true">settings_backup_restore</mat-icon>
+                Reativar
+              </button>
+            }
+            @if (p.status !== 'DESATIVADO') {
+              <button mat-menu-item type="button" (click)="desativar()">
+                <mat-icon aria-hidden="true">block</mat-icon>
+                Desativar
+              </button>
+            }
+          }
+          @if (sessao.pode('PROCESSO_EXCLUIR')) {
+            <button mat-menu-item type="button" (click)="excluir()">
+              <mat-icon aria-hidden="true">delete</mat-icon>
+              Excluir
+            </button>
+          }
+        </mat-menu>
+      }
+    </div>
+    <p class="resumo">
+      @for (parte of [p.classe, p.tribunal, p.vara, p.comarca]; track $index) {
+        @if (parte) {
+          <span>{{ parte }}</span>
+        }
+      }
+      <span [class]="'badge ' + (s?.familia ?? 'neutro')">
+        <mat-icon aria-hidden="true">{{ s?.icone ?? 'help' }}</mat-icon>
+        {{ s?.rotulo ?? p.status }}
+      </span>
+    </p>
+    <p class="envolvidos">
+      <span>
+        Clientes:
+        @for (c of p.clientes; track c.id; let ultimo = $last) {
+          <a [routerLink]="['/clientes', c.id]">{{ c.nome }}</a>{{ ultimo ? '' : ', ' }}
+        } @empty {
+          <span class="secundario">nenhum</span>
+        }
+      </span>
+      @if (envolvidos(); as e) {
+        <span>
+          Advogados:
+          @for (a of e.advogados; track a.id; let ultimo = $last) {
+            {{ a.nome }}{{ ultimo ? '' : ', ' }}
+          } @empty {
+            <span class="secundario">nenhum</span>
+          }
+        </span>
+      }
+    </p>
+
+    @if (proximoPrazo() || proximaAudiencia()) {
+      <div class="proximos">
+        @if (proximoPrazo(); as prazo) {
+          <div class="proximo" [class.vencido]="prazo.vencido">
+            <mat-icon aria-hidden="true">{{ prazo.vencido ? 'error' : 'event' }}</mat-icon>
+            <span>
+              <strong>Próximo prazo:</strong> {{ prazo.descricao }} ·
+              {{ quando(HOJE, prazo.dataFim) }} ({{ prazo.dataFim | date: 'dd/MM' : 'UTC' }})
+              @if (nomes()[prazo.responsavelId]; as nome) {
+                · {{ nome }}
+              }
+            </span>
+            @if (podeEditar()) {
+              <button mat-stroked-button type="button" (click)="cumprir(prazo)">Cumprir</button>
+            }
+          </div>
+        }
+        @if (proximaAudiencia(); as audiencia) {
+          <div class="proximo">
+            <mat-icon aria-hidden="true">gavel</mat-icon>
+            <span>
+              <strong>Próxima audiência:</strong> {{ tipoAudiencia(audiencia.tipo) }} ·
+              {{ audiencia.dataHora | date: 'dd/MM HH:mm' }}
+              @if (audiencia.local && !ehLink(audiencia.local)) {
+                · {{ audiencia.local }}
+              }
+            </span>
+            @if (ehLink(audiencia.local)) {
+              <a mat-stroked-button [href]="audiencia.local" target="_blank" rel="noopener"
+                >Entrar na sala virtual</a
+              >
+            }
+          </div>
+        }
+      </div>
+    }
+  </header>
+
+  <mat-tab-group
+    [selectedIndex]="indiceAba()"
+    (selectedIndexChange)="mudarAba($event)"
+    mat-stretch-tabs="false"
+    animationDuration="0ms"
+  >
+    <mat-tab label="Resumo">
+      <dl class="aba dados">
+        <dt>Número CNJ</dt>
+        <dd class="numero">{{ p.numeroCnj }}</dd>
+        <dt>Classe</dt>
+        <dd>{{ p.classe || '—' }}</dd>
+        <dt>Assunto</dt>
+        <dd>{{ p.assunto || '—' }}</dd>
+        <dt>Tribunal</dt>
+        <dd>{{ p.tribunal }}</dd>
+        <dt>Vara</dt>
+        <dd>{{ p.vara || '—' }}</dd>
+        <dt>Comarca</dt>
+        <dd>{{ p.comarca || '—' }}</dd>
+        <dt>Distribuído em</dt>
+        <dd>{{ p.dataDistribuicao ? (p.dataDistribuicao | date: 'dd/MM/yyyy' : 'UTC') : '—' }}</dd>
+        <dt>Valor da causa</dt>
+        <dd>{{ p.valorCausa === null ? '—' : (p.valorCausa | currency: 'BRL') }}</dd>
+        <dt>Cadastrado em</dt>
+        <dd>{{ p.cadastradoEm | date: 'dd/MM/yyyy' }}</dd>
+      </dl>
+    </mat-tab>
+
+    <mat-tab label="Envolvidos">
+      <div class="aba">
+        @if (erroEnvolvidos()) {
+          <div class="estado" role="alert">
+            <p>Não foi possível carregar os envolvidos.</p>
+            <button mat-stroked-button type="button" (click)="carregarEnvolvidos()">
+              Tentar de novo
+            </button>
+          </div>
+        } @else if (envolvidos(); as e) {
+          <div class="grupos">
+            <section>
+              <h2>Clientes</h2>
+              <ul class="simples">
+                @for (c of e.clientes; track c.id) {
+                  <li>
+                    <a [routerLink]="['/clientes', c.id]">{{ c.nome }}</a>
+                    <span class="secundario numero">{{ c.documento | documento }}</span>
+                    @if (!c.ativo) {
+                      <span class="badge neutro">Desativado</span>
+                    }
+                  </li>
+                } @empty {
+                  <li class="secundario">Nenhum cliente vinculado.</li>
+                }
+              </ul>
+            </section>
+            <section>
+              <h2>Advogados responsáveis</h2>
+              <ul class="simples">
+                @for (a of e.advogados; track a.id) {
+                  <li>
+                    {{ a.nome }}
+                    @if (!a.ativo) {
+                      <span class="badge neutro">Desativado</span>
+                    }
+                  </li>
+                } @empty {
+                  <li class="secundario">Nenhum advogado vinculado.</li>
+                }
+              </ul>
+            </section>
+          </div>
+          <section>
+            <h2>Partes</h2>
+            @for (grupo of POLOS; track grupo.polo) {
+              @if (partes(grupo.polo).length) {
+                <h3>{{ grupo.rotulo }}</h3>
+                <ul class="simples">
+                  @for (parte of partes(grupo.polo); track parte.id) {
+                    <li>
+                      {{ parte.nome }}
+                      <span class="secundario">
+                        {{ parte.tipoPessoa === 'PF' ? 'Pessoa física' : 'Pessoa jurídica' }}
+                        @if (parte.documento) {
+                          · <span class="numero">{{ parte.documento | documento }}</span>
+                        }
+                      </span>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+            @if (e.partes.length === 0) {
+              <p class="secundario">Nenhuma parte cadastrada.</p>
+            }
+          </section>
+        } @else {
+          <p class="estado" role="status">Carregando os envolvidos…</p>
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Movimentações">
+      <app-movimentacoes
+        class="aba"
+        [processoId]="p.id"
+        [ativo]="ativo()"
+        [podeEditar]="podeEditar()"
+        [nomes]="nomes()"
+        (reativar)="reativar()"
+      />
+    </mat-tab>
+
+    <mat-tab label="Prazos e audiências">
+      <div class="aba">
+        <mat-button-toggle-group
+          [value]="filtroAgenda()"
+          (change)="filtroAgenda.set($event.value)"
+          hideSingleSelectionIndicator
+          aria-label="Mostrar"
+        >
+          <mat-button-toggle value="abertos">Em aberto</mat-button-toggle>
+          <mat-button-toggle value="todos">Todos</mat-button-toggle>
+        </mat-button-toggle-group>
+
+        @if (erroAgenda()) {
+          <div class="estado" role="alert">
+            <p>Não foi possível carregar os prazos e as audiências.</p>
+            <button mat-stroked-button type="button" (click)="carregarAgenda()">
+              Tentar de novo
+            </button>
+          </div>
+        } @else if (prazos() && audiencias()) {
+          <ul class="agenda">
+            @for (
+              item of compromissos();
+              track item.tipo + (item.tipo === 'prazo' ? item.prazo.id : item.audiencia.id)
+            ) {
+              <li>
+                @if (item.tipo === 'prazo') {
+                  @let prazo = item.prazo;
+                  @let prio = PRIORIDADE[prazo.prioridade];
+                  <mat-icon aria-hidden="true">event</mat-icon>
+                  <div class="corpo">
+                    <p>
+                      <strong>Prazo:</strong> {{ prazo.descricao }}
+                      @if (prazo.vencido && prazo.status === 'PENDENTE') {
+                        <span class="badge erro">
+                          <mat-icon aria-hidden="true">error</mat-icon>
+                          Vencido
+                        </span>
+                      }
+                    </p>
+                    <p class="secundario">
+                      @if (prazo.status === 'PENDENTE') {
+                        {{ quando(HOJE, prazo.dataFim) }} ·
+                      }
+                      {{ prazo.dataFim | date: 'dd/MM/yyyy' : 'UTC' }} · prioridade
+                      {{ prio?.rotulo ?? prazo.prioridade }}
+                      @if (nomes()[prazo.responsavelId]; as nome) {
+                        · {{ nome }}
+                      }
+                      @if (prazo.status !== 'PENDENTE') {
+                        · {{ prazo.status === 'CUMPRIDO' ? 'Cumprido' : 'Cancelado' }}
+                      }
+                    </p>
+                  </div>
+                  @if (podeEditar()) {
+                    <span class="botoes">
+                      @if (prazo.status === 'PENDENTE') {
+                        <button mat-stroked-button type="button" (click)="cumprir(prazo)">
+                          Cumprir
+                        </button>
+                        <button mat-button type="button" (click)="cancelar(item)">Cancelar</button>
+                      } @else {
+                        <button mat-button type="button" (click)="reabrir(item)">Reabrir</button>
+                      }
+                    </span>
+                  }
+                } @else {
+                  @let audiencia = item.audiencia;
+                  <mat-icon aria-hidden="true">gavel</mat-icon>
+                  <div class="corpo">
+                    <p><strong>Audiência:</strong> {{ tipoAudiencia(audiencia.tipo) }}</p>
+                    <p class="secundario">
+                      {{ audiencia.dataHora | date: 'dd/MM/yyyy HH:mm' }}
+                      @if (audiencia.local && !ehLink(audiencia.local)) {
+                        · {{ audiencia.local }}
+                      }
+                      @if (nomes()[audiencia.responsavelId]; as nome) {
+                        · {{ nome }}
+                      }
+                      @if (audiencia.status !== 'AGENDADA') {
+                        · {{ audiencia.status === 'REALIZADA' ? 'Realizada' : 'Cancelada' }}
+                      }
+                    </p>
+                    @if (audiencia.observacoes) {
+                      <p class="secundario">{{ audiencia.observacoes }}</p>
+                    }
+                  </div>
+                  <span class="botoes">
+                    @if (ehLink(audiencia.local) && audiencia.status === 'AGENDADA') {
+                      <a mat-button [href]="audiencia.local" target="_blank" rel="noopener"
+                        >Entrar na sala virtual</a
+                      >
+                    }
+                    @if (podeEditar()) {
+                      @if (audiencia.status === 'AGENDADA') {
+                        <button mat-stroked-button type="button" (click)="realizar(audiencia)">
+                          Marcar como realizada
+                        </button>
+                        <button mat-button type="button" (click)="cancelar(item)">Cancelar</button>
+                      } @else {
+                        <button mat-button type="button" (click)="reabrir(item)">Reabrir</button>
+                      }
+                    }
+                  </span>
+                }
+              </li>
+            } @empty {
+              <li class="estado">
+                {{
+                  filtroAgenda() === 'abertos'
+                    ? 'Nenhum prazo pendente nem audiência agendada.'
+                    : 'Nenhum prazo nem audiência.'
+                }}
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="estado" role="status">Carregando os prazos e as audiências…</p>
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab [label]="'Documentos' + (totalDocumentos() === null ? '' : ' ' + totalDocumentos())">
+      <app-documentos
+        class="aba"
+        vinculo="processo"
+        [id]="p.id"
+        [podeEditar]="podeEditar()"
+        (total)="totalDocumentos.set($event)"
+      />
+    </mat-tab>
+  </mat-tab-group>
+}
