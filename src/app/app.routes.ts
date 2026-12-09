@@ -38,6 +38,12 @@ export const routes: Routes = [
         canDeactivate: [(tela: NovoCliente) => tela.podeSair()],
       },
       {
+        path: 'clientes/:id',
+        title: 'Cliente · Juridora',
+        loadComponent: () =>
+          import('./clientes/ficha-do-cliente/ficha-do-cliente').then((m) => m.FichaDoCliente),
+      },
+      {
         path: 'clientes/:id/editar',
         title: 'Editar cliente · Juridora',
         loadComponent: () =>

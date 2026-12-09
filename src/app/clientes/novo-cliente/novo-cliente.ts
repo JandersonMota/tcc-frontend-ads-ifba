@@ -226,8 +226,7 @@ export class NovoCliente implements OnInit {
       this.avisos.open(id ? 'Alterações salvas.' : 'Cliente cadastrado.', undefined, {
         duration: 5000,
       });
-      // shortcut: volta à lista filtrada pelo documento; trocar por /clientes/:id quando a ficha (T11) existir.
-      await this.router.navigate(['/clientes'], { queryParams: { busca: cliente.documento } });
+      await this.router.navigate(['/clientes', cliente.id]);
     } catch (erro) {
       this.tratarErro(erro);
     } finally {

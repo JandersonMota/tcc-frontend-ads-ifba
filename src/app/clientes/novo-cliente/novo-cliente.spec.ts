@@ -65,9 +65,7 @@ describe('NovoCliente', { timeout: 15_000 }, () => {
     expect(pedido.request.body).not.toHaveProperty('endereco', expect.anything());
     pedido.flush({ id: 'c1', documento: '52998224725' });
     await feito;
-    expect(navegar).toHaveBeenCalledWith(['/clientes'], {
-      queryParams: { busca: '52998224725' },
-    });
+    expect(navegar).toHaveBeenCalledWith(['/clientes', 'c1']);
   });
 
   it('PJ troca os rótulos e não envia a qualificação já preenchida', async () => {
@@ -186,9 +184,7 @@ describe('NovoCliente', { timeout: 15_000 }, () => {
       });
       pedido.flush({ ...cliente, nome: 'Ana Souza Lima' });
       await feito;
-      expect(navegar).toHaveBeenCalledWith(['/clientes'], {
-        queryParams: { busca: '52998224725' },
-      });
+      expect(navegar).toHaveBeenCalledWith(['/clientes', 'c1']);
     });
 
     it('cliente inexistente (404) mostra o aviso em vez do formulário', async () => {

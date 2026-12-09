@@ -1,0 +1,157 @@
+:host {
+  display: block;
+  max-width: 960px;
+}
+.trilha {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--jd-texto-secundario);
+}
+.trilha mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.cabecalho {
+  margin: 8px 0 16px;
+}
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 4px;
+}
+.situacao {
+  margin: 0;
+  color: var(--jd-texto-secundario);
+}
+.numero {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: var(--jd-sucesso);
+}
+.badge mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.badge.desativado,
+.badge.neutro {
+  color: var(--jd-texto-secundario);
+}
+.badge.sucesso {
+  color: var(--jd-sucesso);
+}
+.badge.alerta {
+  color: var(--jd-alerta-texto);
+}
+.faixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--jd-info-fundo);
+  color: var(--jd-info-texto);
+}
+.aba {
+  padding: 16px 0;
+}
+.dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+}
+dt {
+  color: var(--jd-texto-secundario);
+}
+dd {
+  margin: 0;
+}
+address {
+  font-style: normal;
+}
+.telefones {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.telefones li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acoes-aba {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.nome-arquivo {
+  display: inline-flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.botoes {
+  margin-left: auto;
+}
+.secundario,
+.vazio {
+  color: var(--jd-texto-secundario);
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}
