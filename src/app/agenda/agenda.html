@@ -1,0 +1,149 @@
+<h1>Agenda <span class="apoio">· vencidos e próximos 7 dias</span></h1>
+
+@switch (estado()) {
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso aos processos. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar a agenda.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('carregando') {
+    @let p = progresso();
+    <div class="carregando" role="status">
+      <p>
+        @if (p.total) {
+          Consultando os processos… {{ p.feitos }} de {{ p.total }}
+        } @else {
+          Carregando os processos…
+        }
+      </p>
+      <mat-progress-bar
+        [mode]="p.total ? 'determinate' : 'indeterminate'"
+        [value]="p.total ? (100 * p.feitos) / p.total : 0"
+        aria-label="Carregando a agenda"
+      />
+    </div>
+  }
+  @case ('pronto') {
+    <div class="filtros">
+      <mat-button-toggle-group
+        [value]="filtro()"
+        (change)="filtro.set($event.value)"
+        hideSingleSelectionIndicator
+        aria-label="Mostrar"
+      >
+        <mat-button-toggle value="todos">Todos</mat-button-toggle>
+        <mat-button-toggle value="prazos">Prazos</mat-button-toggle>
+        <mat-button-toggle value="audiencias">Audiências</mat-button-toggle>
+      </mat-button-toggle-group>
+      <mat-checkbox [checked]="soOsMeus()" (change)="soOsMeus.set($event.checked)"
+        >Só os meus</mat-checkbox
+      >
+    </div>
+
+    @if (falhas()) {
+      <p class="aviso" role="alert">
+        <mat-icon aria-hidden="true">warning</mat-icon>
+        Não foi possível consultar {{ falhas() }} {{ falhas() === 1 ? 'processo' : 'processos' }}; a
+        agenda pode estar incompleta.
+        <button mat-button type="button" (click)="carregar()">Tentar de novo</button>
+      </p>
+    }
+
+    @for (grupo of grupos(); track grupo.titulo) {
+      <section class="grupo" [attr.aria-labelledby]="'dia-' + $index">
+        <h2 [id]="'dia-' + $index" [class.vencidos]="grupo.vencidos">{{ grupo.titulo }}</h2>
+        <ul>
+          @for (
+            item of grupo.itens;
+            track item.tipo + (item.tipo === 'prazo' ? item.prazo.id : item.audiencia.id)
+          ) {
+            <li>
+              @if (item.tipo === 'prazo') {
+                @let prazo = item.prazo;
+                <span class="forma prazo" aria-hidden="true">●</span>
+                <div class="corpo">
+                  <p>
+                    <strong>Prazo</strong> {{ prazo.descricao }}
+                    @if (grupo.vencidos) {
+                      <span class="badge erro">
+                        <mat-icon aria-hidden="true">error</mat-icon>
+                        {{ quando(HOJE, prazo.dataFim) }}
+                      </span>
+                    }
+                  </p>
+                  <p class="secundario">
+                    @if (grupo.vencidos) {
+                      {{ prazo.dataFim | date: 'dd/MM' : 'UTC' }} ·
+                    }
+                    <a class="numero" [routerLink]="['/processos', item.processo.id]">{{
+                      item.processo.numeroCnj
+                    }}</a>
+                    @if (nomes()[prazo.responsavelId]; as nome) {
+                      · {{ nome }}
+                    }
+                    · prioridade {{ PRIORIDADE[prazo.prioridade]?.rotulo ?? prazo.prioridade }}
+                  </p>
+                </div>
+                @if (sessao.pode('PROCESSO_EDITAR')) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [attr.aria-label]="'Cumprir o prazo ' + prazo.descricao"
+                    (click)="cumprir(item)"
+                  >
+                    Cumprir
+                  </button>
+                }
+              } @else {
+                @let audiencia = item.audiencia;
+                <span class="forma audiencia" aria-hidden="true">◆</span>
+                <div class="corpo">
+                  <p>
+                    <strong>{{ audiencia.dataHora | date: 'HH:mm' }}</strong>
+                    Audiência de {{ tipoAudiencia(audiencia.tipo).toLowerCase() }}
+                  </p>
+                  <p class="secundario">
+                    <a class="numero" [routerLink]="['/processos', item.processo.id]">{{
+                      item.processo.numeroCnj
+                    }}</a>
+                    @if (audiencia.local && !ehLink(audiencia.local)) {
+                      · {{ audiencia.local }}
+                    }
+                    @if (nomes()[audiencia.responsavelId]; as nome) {
+                      · {{ nome }}
+                    }
+                  </p>
+                </div>
+                @if (ehLink(audiencia.local)) {
+                  <a mat-stroked-button [href]="audiencia.local" target="_blank" rel="noopener"
+                    >Entrar na sala virtual</a
+                  >
+                } @else {
+                  <a
+                    mat-button
+                    [routerLink]="['/processos', item.processo.id]"
+                    [queryParams]="{ aba: 'prazos' }"
+                    >Abrir</a
+                  >
+                }
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <div class="estado">
+        <mat-icon aria-hidden="true">event_available</mat-icon>
+        <p>Nada agendado até {{ ATE | date: 'dd/MM' : 'UTC' }}.</p>
+      </div>
+    }
+  }
+}

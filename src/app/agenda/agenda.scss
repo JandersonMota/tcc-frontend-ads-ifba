@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  max-width: 960px;
+}
+h1 {
+  margin: 0 0 16px;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+.apoio {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--jd-texto-secundario);
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--jd-alerta-fundo);
+  color: var(--jd-alerta-texto);
+}
+.grupo h2 {
+  margin: 24px 0 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--jd-texto-secundario);
+}
+.grupo h2.vencidos {
+  color: var(--jd-erro-texto);
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.forma {
+  width: 16px;
+  text-align: center;
+}
+.forma.audiencia {
+  color: var(--jd-info-texto);
+}
+.corpo {
+  flex: 1 1 280px;
+}
+.corpo p {
+  margin: 0;
+}
+.numero {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.secundario {
+  color: var(--jd-texto-secundario);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  font-size: 0.875rem;
+}
+.badge mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.badge.erro {
+  color: var(--jd-erro-texto);
+}
+.carregando {
+  max-width: 480px;
+  margin: 32px auto;
+  text-align: center;
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}

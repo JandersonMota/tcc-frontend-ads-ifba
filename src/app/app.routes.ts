@@ -26,6 +26,11 @@ export const routes: Routes = [
         loadComponent: () => import('./painel/painel').then((m) => m.Painel),
       },
       {
+        path: 'agenda',
+        title: 'Agenda · Juridora',
+        loadComponent: () => import('./agenda/agenda').then((m) => m.Agenda),
+      },
+      {
         path: 'clientes',
         title: 'Clientes · Juridora',
         loadComponent: () =>
