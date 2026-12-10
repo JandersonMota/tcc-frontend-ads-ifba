@@ -19,7 +19,7 @@
         <mat-error>{{ erroDoCampo('descricao') }}</mat-error>
       </mat-form-field>
       <div class="acoes">
-        <button mat-button type="button" (click)="registrando.set(false)">Cancelar</button>
+        <button mat-button type="button" (click)="cancelar()">Cancelar</button>
         <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
           {{ enviando() ? 'Registrando…' : 'Registrar movimentação' }}
         </button>

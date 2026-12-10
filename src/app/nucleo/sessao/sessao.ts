@@ -26,6 +26,9 @@ export const ANTECEDENCIA_MS = 2 * 60_000;
  * - no fim, ou num 401, leva para /entrar guardando a rota para voltar.
  * O token fica em memória e no sessionStorage (some ao fechar a aba), nunca no localStorage.
  */
+/** Chaves dos rascunhos no sessionStorage (compartilhado/rascunho.ts); Sair apaga todos. */
+export const PREFIXO_RASCUNHO = 'rascunho:';
+
 @Injectable({ providedIn: 'root' })
 export class Sessao {
   private readonly api = inject(Api);
@@ -59,6 +62,16 @@ export class Sessao {
     return this.token() !== null;
   }
 
+  /** Quem está logado, pelo `sub` do token: separa os rascunhos de cada pessoa na mesma aba. */
+  usuarioId(): string | null {
+    try {
+      const corpo = this.dados()?.token.split('.')[1] ?? '';
+      return JSON.parse(atob(corpo.replace(/-/g, '+').replace(/_/g, '/'))).sub ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   iniciar(resposta: LoginResponse): void {
     this.renovavel = true;
     this.guardar(resposta);
@@ -77,6 +90,10 @@ export class Sessao {
   /** "Sair": revoga o token na API (se ela responder) e encerra a sessão local. */
   async sair(): Promise<void> {
     await this.api.invoke(sair).catch(() => undefined);
+    // Sair de propósito descarta os rascunhos; a sessão que expira os mantém (04 §7).
+    Object.keys(sessionStorage)
+      .filter((chave) => chave.startsWith(PREFIXO_RASCUNHO))
+      .forEach((chave) => sessionStorage.removeItem(chave));
     this.encerrar();
     await this.router.navigate(['/entrar'], { queryParams: { motivo: 'saiu' } });
   }

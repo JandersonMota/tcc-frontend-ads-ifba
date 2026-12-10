@@ -31,6 +31,7 @@ import { Sessao } from '../../nucleo/sessao/sessao';
 import { abrirDelegar, podeDelegar } from '../delegar/delegar';
 import { FEITO, INVERSA, OPERACAO, ROTULO, Transicao, acoes } from '../transicoes';
 import { tituloComNome } from '../../nucleo/layout/titulo';
+import { rascunho } from '../../compartilhado/rascunho';
 
 type Aba = 'comentarios' | 'historico' | 'documentos';
 const ABAS: Aba[] = ['comentarios', 'historico', 'documentos'];
@@ -117,6 +118,7 @@ export class DetalheDaAtividade {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(MAXIMO_COMENTARIO)],
   });
+  private readonly comentarioGuardado = rascunho(this.comentario, 'comentario');
   readonly motivo = new FormControl('', {
     nonNullable: true,
     validators: Validators.maxLength(MAXIMO_COMENTARIO - BLOQUEIO.length),
@@ -158,6 +160,7 @@ export class DetalheDaAtividade {
   });
 
   constructor() {
+    this.comentarioGuardado.restaurar();
     effect(() => {
       const id = this.id();
       untracked(() => this.carregar(id));
@@ -268,6 +271,7 @@ export class DetalheDaAtividade {
     try {
       await this.api.invoke(comentar, { id: this.id(), body: { texto } });
       this.comentario.reset();
+      this.comentarioGuardado.limpar();
       await this.carregarComentarios();
     } catch (erro) {
       this.avisarErro(erro);

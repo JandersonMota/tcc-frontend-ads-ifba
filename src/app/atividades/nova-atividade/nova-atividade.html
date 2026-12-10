@@ -150,6 +150,9 @@
     <mat-form-field appearance="outline">
       <mat-label>Descrição (opcional)</mat-label>
       <textarea matInput formControlName="descricao" rows="5"></textarea>
+      @if (guardado.salvo()) {
+        <mat-hint>Rascunho salvo ✓</mat-hint>
+      }
       <mat-hint align="end"
         >{{ form.controls.descricao.value.length }} / {{ MAXIMO_DESCRICAO }}</mat-hint
       >
