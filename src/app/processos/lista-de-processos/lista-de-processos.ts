@@ -22,6 +22,8 @@ import { PaginadorEmPortugues } from '../../compartilhado/paginador';
 import { STATUS_PROCESSO } from '../../compartilhado/rotulos';
 import { lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
+import { MatDialog } from '@angular/material/dialog';
+import { avisarLimite } from '../../compartilhado/limite-do-plano';
 
 type Status = ProcessoResponse['status'];
 type FiltroStatus = Status | 'TODOS';
@@ -58,6 +60,7 @@ export class ListaDeProcessos {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
   readonly sessao = inject(Sessao);
+  readonly dialog = inject(MatDialog);
   readonly rotulos = STATUS_PROCESSO;
   readonly colunas = ['numeroCnj', 'clientes', 'classe', 'tribunal', 'status', 'dataDistribuicao'];
 
@@ -82,6 +85,11 @@ export class ListaDeProcessos {
     const uso = this.uso();
     return uso && uso.limite > 0 && uso.total >= uso.limite * 0.8 ? uso : null;
   });
+  readonly noLimite = computed(() => {
+    const uso = this.uso();
+    return uso && uso.limite > 0 && uso.total >= uso.limite ? uso : null;
+  });
+  readonly avisarLimite = avisarLimite;
   readonly nadaCadastrado = computed(() => this.uso()?.total === 0);
 
   private pedido = 0;

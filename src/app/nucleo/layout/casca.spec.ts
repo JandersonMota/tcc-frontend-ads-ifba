@@ -1,10 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { Router, provideRouter } from '@angular/router';
 import { PerfilResponse } from '../../api/models/perfil-response';
 import { NaoLidas } from '../../notificacoes/nao-lidas';
 import { Sessao } from '../sessao/sessao';
+import { Atalhos } from './atalhos';
 import { CONFIGURACOES, Casca, SECOES, visiveis } from './casca';
 
 const perfil = (permissoes: string[], proprietario = false): PerfilResponse => ({
@@ -74,5 +76,44 @@ describe('Casca', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('atalhos: "?" mostra a lista, "g" + "c" vai para Clientes, "n" aciona o Novo da tela', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    TestBed.inject(Sessao).perfil.set(perfil(['CLIENTE_VISUALIZAR']));
+    const tela = TestBed.createComponent(Casca);
+    tela.detectChanges();
+    const casca = tela.componentInstance;
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const tecla = (key: string, alvo: EventTarget = document.body) => {
+      const evento = new KeyboardEvent('keydown', { key, cancelable: true });
+      Object.defineProperty(evento, 'target', { value: alvo });
+      casca.atalho(evento);
+      return evento;
+    };
+
+    tecla('g');
+    tecla('f'); // sem FINANCEIRO_VISUALIZAR: não vai
+    tecla('g');
+    tecla('c');
+    expect(navegar.mock.calls).toEqual([['/clientes']]);
+    tecla('c'); // sem o "g" antes, nada
+    expect(navegar).toHaveBeenCalledTimes(1);
+
+    const novo = document.createElement('button');
+    novo.dataset['atalho'] = 'n';
+    const clique = vi.fn();
+    novo.addEventListener('click', clique);
+    tela.nativeElement.querySelector('main').appendChild(novo);
+    tecla('n', document.createElement('input')); // digitando: não é atalho
+    expect(clique).not.toHaveBeenCalled();
+    tecla('n');
+    expect(clique).toHaveBeenCalledTimes(1);
+
+    const abrir = vi.spyOn(TestBed.inject(MatDialog), 'open');
+    expect(tecla('?').defaultPrevented).toBe(true);
+    expect(abrir).toHaveBeenCalledWith(Atalhos, { maxWidth: 480 });
   });
 });

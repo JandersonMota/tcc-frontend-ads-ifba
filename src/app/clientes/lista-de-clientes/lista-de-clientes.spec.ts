@@ -119,6 +119,18 @@ describe('ListaDeClientes', { timeout: 15_000 }, () => {
     expect(texto()).toContain('Você usou 42 de 50 clientes do plano.');
   });
 
+  it('no limite do plano, Novo cliente explica o limite em vez de abrir o formulário', async () => {
+    const { fixture, el } = await abrir({ totalGeral: 50 });
+    const abrirDialogo = vi.spyOn(fixture.componentInstance.dialog, 'open');
+    const novo = el.querySelector<HTMLElement>('[data-atalho="n"]')!;
+    expect(novo.tagName).toBe('BUTTON');
+    novo.click();
+    expect(abrirDialogo).toHaveBeenCalledWith(expect.anything(), {
+      data: { recurso: 'clientes', limite: 50 },
+      maxWidth: 480,
+    });
+  });
+
   it('sem CLIENTE_VISUALIZAR (403), explica em vez de mostrar erro', async () => {
     const { texto } = await abrir({ lista: null, status: 403 });
     expect(texto()).toContain('Você não tem acesso aos clientes');

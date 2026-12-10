@@ -27,6 +27,7 @@ import { DocumentoPipe, TelefonePipe } from '../../compartilhado/formatos';
 import { PaginadorEmPortugues } from '../../compartilhado/paginador';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
+import { avisarLimite } from '../../compartilhado/limite-do-plano';
 
 type Situacao = 'ATIVO' | 'DESATIVADO' | 'TODOS';
 type Estado = 'carregando' | 'pronto' | 'erro' | 'sem-permissao';
@@ -59,7 +60,7 @@ const TAMANHO_PADRAO = 20;
 export class ListaDeClientes {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
+  readonly dialog = inject(MatDialog);
   private readonly avisos = inject(MatSnackBar);
   readonly sessao = inject(Sessao);
 
@@ -88,6 +89,11 @@ export class ListaDeClientes {
     const uso = this.uso();
     return uso && uso.limite > 0 && uso.total >= uso.limite * 0.8 ? uso : null;
   });
+  readonly noLimite = computed(() => {
+    const uso = this.uso();
+    return uso && uso.limite > 0 && uso.total >= uso.limite ? uso : null;
+  });
+  readonly avisarLimite = avisarLimite;
   readonly nadaCadastrado = computed(() => this.uso()?.total === 0);
 
   private pedido = 0;

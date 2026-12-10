@@ -3,7 +3,7 @@
     <h1>Caixa</h1>
     @if (sessao.pode('FINANCEIRO_CRIAR')) {
       <div class="acoes">
-        <button mat-flat-button type="button" (click)="lancar('RECEITA')">
+        <button mat-flat-button type="button" data-atalho="n" (click)="lancar('RECEITA')">
           <mat-icon aria-hidden="true">add</mat-icon>
           Receita
         </button>

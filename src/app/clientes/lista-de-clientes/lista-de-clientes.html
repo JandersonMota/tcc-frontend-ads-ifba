@@ -1,10 +1,23 @@
 <header class="topo">
   <h1>Clientes</h1>
   @if (sessao.pode('CLIENTE_CRIAR')) {
-    <a mat-flat-button routerLink="/clientes/novo">
-      <mat-icon aria-hidden="true">add</mat-icon>
-      Novo cliente
-    </a>
+    @if (noLimite(); as uso) {
+      <!-- No limite o botão continua visível e explica o porquê (D02, docs/ux-ui/04 §9). -->
+      <button
+        mat-flat-button
+        type="button"
+        data-atalho="n"
+        (click)="avisarLimite(dialog, { recurso: 'clientes', limite: uso.limite })"
+      >
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Novo cliente
+      </button>
+    } @else {
+      <a mat-flat-button routerLink="/clientes/novo" data-atalho="n">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Novo cliente
+      </a>
+    }
   }
 </header>
 
