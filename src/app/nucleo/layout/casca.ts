@@ -46,6 +46,11 @@ import { Sessao } from '../sessao/sessao';
             >Processos</a
           >
         }
+        @if (sessao.pode('FINANCEIRO_VISUALIZAR')) {
+          <a routerLink="/financeiro" routerLinkActive="ativa" ariaCurrentWhenActive="page"
+            >Financeiro</a
+          >
+        }
       </nav>
       <span class="espaco"></span>
       <a

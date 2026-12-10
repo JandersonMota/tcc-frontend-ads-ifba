@@ -49,3 +49,18 @@ export const STATUS_ATIVIDADE: Record<string, { rotulo: string; familia: Familia
     CONCLUIDA: { rotulo: 'Concluída', familia: 'sucesso', icone: 'check_circle' },
     CANCELADA: { rotulo: 'Cancelada', familia: 'neutro', icone: 'cancel' },
   };
+
+export const STATUS_CONTA: Record<string, { rotulo: string; familia: Familia; icone: string }> = {
+  ABERTA: { rotulo: 'Aberta', familia: 'informacao', icone: 'schedule' },
+  ATRASADA: { rotulo: 'Atrasada', familia: 'erro', icone: 'warning' },
+  PAGA: { rotulo: 'Paga', familia: 'sucesso', icone: 'check_circle' },
+  CANCELADA: { rotulo: 'Cancelada', familia: 'neutro', icone: 'cancel' },
+};
+
+export const FORMA_PAGAMENTO: Record<string, string> = {
+  PIX: 'Pix',
+  BOLETO: 'Boleto',
+  CARTAO: 'Cartão',
+  DINHEIRO: 'Dinheiro',
+  TRANSFERENCIA: 'Transferência',
+};

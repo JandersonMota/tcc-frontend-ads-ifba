@@ -59,3 +59,20 @@ export function somarDias(dia: string, dias: number): string {
   const [a, m, d] = dia.split('-').map(Number);
   return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
 }
+
+/** "50.000,00", "R$ 50000" ou "50000.5" → número; null se não for um valor em reais. */
+export function lerValor(texto: string): number | null {
+  let t = texto.replace(/R\$|\s/g, '');
+  if (!t) return null;
+  // Com vírgula, ela é o decimal e os pontos são milhar; sem vírgula, o ponto só é decimal se tiver até 2 casas.
+  t = t.includes(',')
+    ? t.replace(/\./g, '').replace(',', '.')
+    : /^\d+\.\d{1,2}$/.test(t)
+      ? t
+      : t.replace(/\./g, '');
+  return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : null;
+}
+
+/** 1234.5 → "R$ 1.234,50". */
+export const moeda = (valor: number) =>
+  valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

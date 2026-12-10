@@ -32,7 +32,7 @@ import { ClienteResponse } from '../../api/models/cliente-response';
 import { ProcessoRequest } from '../../api/models/processo-request';
 import { confirmar } from '../../compartilhado/confirmacao';
 import { aplicarErrosNoFormulario } from '../../compartilhado/erros-de-formulario';
-import { DocumentoPipe, formatarCnj } from '../../compartilhado/formatos';
+import { DocumentoPipe, formatarCnj, lerValor } from '../../compartilhado/formatos';
 import { cnjValidator } from '../../compartilhado/validadores';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
@@ -40,19 +40,6 @@ import { Sessao } from '../../nucleo/sessao/sessao';
 interface Pessoa {
   id: string;
   nome: string;
-}
-
-/** "50.000,00", "R$ 50000" ou "50000.5" → número; null se não for um valor em reais. */
-export function lerValor(texto: string): number | null {
-  let t = texto.replace(/R\$|\s/g, '');
-  if (!t) return null;
-  // Com vírgula, ela é o decimal e os pontos são milhar; sem vírgula, o ponto só é decimal se tiver até 2 casas.
-  t = t.includes(',')
-    ? t.replace(/\./g, '').replace(',', '.')
-    : /^\d+\.\d{1,2}$/.test(t)
-      ? t
-      : t.replace(/\./g, '');
-  return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : null;
 }
 
 const valorValidator: ValidatorFn = (c) =>

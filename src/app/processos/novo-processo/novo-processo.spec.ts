@@ -6,7 +6,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { Sessao } from '../../nucleo/sessao/sessao';
-import { NovoProcesso, lerValor } from './novo-processo';
+import { lerValor } from '../../compartilhado/formatos';
+import { NovoProcesso } from './novo-processo';
 
 const esperar = () => new Promise((r) => setTimeout(r));
 const CNJ = '0001234-91.2026.8.05.0001';
