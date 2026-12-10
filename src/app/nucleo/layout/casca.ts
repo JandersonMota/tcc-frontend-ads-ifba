@@ -1,13 +1,16 @@
 import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { NaoLidas } from '../../notificacoes/nao-lidas';
 import { Sessao } from '../sessao/sessao';
 
 /**
- * Casca da área autenticada (docs/ux-ui/02 §2): cabeçalho com a marca, as seções e o menu do usuário.
- * shortcut: seções no cabeçalho em vez do menu lateral, e sem busca global e sino; trocar quando houver 4+ seções.
+ * Casca da área autenticada (docs/ux-ui/02 §2): cabeçalho com a marca, as seções, o sino e o menu do usuário.
+ * shortcut: seções no cabeçalho em vez do menu lateral, e sem busca global; trocar quando houver 4+ seções.
  */
 @Component({
   selector: 'app-casca',
@@ -45,6 +48,23 @@ import { Sessao } from '../sessao/sessao';
         }
       </nav>
       <span class="espaco"></span>
+      <a
+        mat-icon-button
+        class="sino"
+        routerLink="/notificacoes"
+        [attr.aria-label]="
+          naoLidas.total() ? 'Notificações, ' + naoLidas.total() + ' não lidas' : 'Notificações'
+        "
+      >
+        <mat-icon aria-hidden="true">{{
+          naoLidas.total() ? 'notifications_active' : 'notifications_none'
+        }}</mat-icon>
+        @if (naoLidas.total()) {
+          <span class="contagem" aria-hidden="true">{{
+            naoLidas.total() > 99 ? '99+' : naoLidas.total()
+          }}</span>
+        }
+      </a>
       @if (sessao.perfil(); as perfil) {
         <button mat-button [matMenuTriggerFor]="menuUsuario" class="usuario">
           <mat-icon aria-hidden="true">account_circle</mat-icon>
@@ -104,6 +124,24 @@ import { Sessao } from '../sessao/sessao';
     .espaco {
       flex: 1;
     }
+    .sino {
+      position: relative;
+      color: var(--jd-texto);
+    }
+    .contagem {
+      position: absolute;
+      top: 4px;
+      right: 2px;
+      min-width: 18px;
+      padding: 0 4px;
+      border-radius: 9px;
+      background: var(--jd-erro);
+      color: #fff;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      line-height: 18px;
+      text-align: center;
+    }
     .usuario {
       color: var(--jd-texto);
     }
@@ -132,8 +170,17 @@ import { Sessao } from '../sessao/sessao';
 })
 export class Casca {
   readonly sessao = inject(Sessao);
+  readonly naoLidas = inject(NaoLidas);
 
   constructor() {
+    // A contagem do sino se atualiza a cada navegação (sem polling).
+    void this.naoLidas.atualizar();
+    inject(Router)
+      .events.pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => void this.naoLidas.atualizar());
     // Sem perfil, o cabeçalho só não mostra o nome; cada tela trata o próprio erro.
     this.sessao.carregarPerfil().catch(() => undefined);
   }
