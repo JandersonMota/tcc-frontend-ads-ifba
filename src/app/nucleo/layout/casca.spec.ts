@@ -1,8 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PerfilResponse } from '../../api/models/perfil-response';
+import { NaoLidas } from '../../notificacoes/nao-lidas';
 import { Sessao } from '../sessao/sessao';
 import { CONFIGURACOES, Casca, SECOES, visiveis } from './casca';
 
@@ -49,5 +50,29 @@ describe('Casca', () => {
       '/configuracoes/auditoria',
     ]);
     expect(tela.nativeElement.querySelector('.barra-inferior')).toBeNull();
+  });
+
+  it('atualiza o sino a cada 60 s e ao voltar à aba', async () => {
+    vi.useFakeTimers();
+    try {
+      TestBed.configureTestingModule({
+        providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      });
+      const http = TestBed.inject(HttpTestingController);
+      TestBed.inject(Sessao).perfil.set(perfil([]));
+      TestBed.createComponent(Casca);
+      const contagem = (r: { url: string }) => r.url.endsWith('/api/notificacoes/contagem');
+      http.expectOne(contagem).flush({ naoLidas: 0 });
+
+      await vi.advanceTimersByTimeAsync(60_000);
+      http.expectOne(contagem).flush({ naoLidas: 2 });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(TestBed.inject(NaoLidas).total()).toBe(2);
+
+      document.dispatchEvent(new Event('visibilitychange'));
+      http.expectOne(contagem).flush({ naoLidas: 3 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
