@@ -1,0 +1,62 @@
+@if (sessao.pode('ATIVIDADE_CRIAR')) {
+  <a mat-stroked-button routerLink="/atividades/nova" [queryParams]="{ processo: id() }">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    Nova atividade neste processo
+  </a>
+}
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando as atividades…</p>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <p>Não foi possível carregar as atividades.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    @let g = grupos();
+    @if (!g.abertas.length && !g.fechadas.length) {
+      <p class="estado">Nenhuma atividade neste processo.</p>
+    } @else if (!g.abertas.length) {
+      <p class="secundario">Nenhuma atividade em aberto.</p>
+    }
+    <ng-template #linha let-a>
+      <li>
+        <a class="titulo" [routerLink]="['/atividades', a.id]">{{ a.titulo }}</a>
+        <span class="detalhes secundario">
+          {{ STATUS[a.status]?.rotulo ?? a.status }} · {{ responsavel(a) }}
+          @if (a.prazo && a.status !== 'CONCLUIDA' && a.status !== 'CANCELADA') {
+            ·
+            <span [class.atrasado]="a.prazo.slice(0, 10) < HOJE">{{
+              quando(HOJE, a.prazo.slice(0, 10))
+            }}</span>
+          }
+        </span>
+        @let p = PRIORIDADE[a.prioridade];
+        @if (a.prioridade === 'ALTA') {
+          <span class="badge erro">
+            <mat-icon aria-hidden="true">{{ p?.icone }}</mat-icon>
+            {{ p?.rotulo }}
+          </span>
+        }
+      </li>
+    </ng-template>
+    <ul class="lista">
+      @for (a of g.abertas; track a.id) {
+        <ng-container *ngTemplateOutlet="linha; context: { $implicit: a }" />
+      }
+    </ul>
+    @if (g.fechadas.length) {
+      <details>
+        <summary>Concluídas e canceladas ({{ g.fechadas.length }})</summary>
+        <ul class="lista">
+          @for (a of g.fechadas; track a.id) {
+            <ng-container *ngTemplateOutlet="linha; context: { $implicit: a }" />
+          }
+        </ul>
+      </details>
+    }
+  }
+}

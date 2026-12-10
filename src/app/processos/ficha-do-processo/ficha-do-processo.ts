@@ -38,15 +38,25 @@ import { PRIORIDADE, STATUS_PROCESSO, TIPO_AUDIENCIA, rotulo } from '../../compa
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { FinanceiroDoVinculo } from '../../financeiro/financeiro-do-vinculo/financeiro-do-vinculo';
 import { Sessao } from '../../nucleo/sessao/sessao';
+import { AtividadesDoProcesso } from './atividades-do-processo';
 import { Movimentacoes } from './movimentacoes';
 
 type Estado = 'carregando' | 'pronto' | 'erro' | 'nao-encontrado' | 'sem-permissao';
-type Aba = 'resumo' | 'envolvidos' | 'movimentacoes' | 'prazos' | 'financeiro' | 'documentos';
+type Aba =
+  'resumo' | 'envolvidos' | 'movimentacoes' | 'prazos' | 'atividades' | 'financeiro' | 'documentos';
 export type Compromisso =
   | { tipo: 'prazo'; data: string; prazo: PrazoResponse }
   | { tipo: 'audiencia'; data: string; audiencia: AudienciaResponse };
 
-const ABAS: Aba[] = ['resumo', 'envolvidos', 'movimentacoes', 'prazos', 'financeiro', 'documentos'];
+const ABAS: Aba[] = [
+  'resumo',
+  'envolvidos',
+  'movimentacoes',
+  'prazos',
+  'atividades',
+  'financeiro',
+  'documentos',
+];
 const hoje = () => new Date().toLocaleDateString('sv-SE');
 
 /** Prazos e audiências numa lista só: vencidos no topo, depois por data. */
@@ -57,7 +67,7 @@ export function ordenarCompromissos(itens: Compromisso[]): Compromisso[] {
 
 /**
  * Ficha do processo (HU15, HU16, HU27), especificada em docs/ux-ui/05-telas/processos.md §3.
- * A aba vive na URL (?aba=). Faltam as abas Atividades e Financeiro.
+ * A aba vive na URL (?aba=).
  */
 @Component({
   selector: 'app-ficha-do-processo',
@@ -71,6 +81,7 @@ export function ordenarCompromissos(itens: Compromisso[]): Compromisso[] {
     MatMenuModule,
     MatTabsModule,
     DocumentoPipe,
+    AtividadesDoProcesso,
     Documentos,
     FinanceiroDoVinculo,
     Movimentacoes,
@@ -89,9 +100,13 @@ export class FichaDoProcesso {
   readonly aba = input<Aba, string | undefined>('resumo', {
     transform: (v) => (ABAS.includes(v as Aba) ? (v as Aba) : 'resumo'),
   });
-  /** A aba Financeiro só existe para quem vê o financeiro. */
+  /** As abas Atividades e Financeiro só existem para quem vê essas seções. */
   readonly abas = computed(() =>
-    ABAS.filter((a) => a !== 'financeiro' || this.sessao.pode('FINANCEIRO_VISUALIZAR')),
+    ABAS.filter(
+      (a) =>
+        (a !== 'financeiro' || this.sessao.pode('FINANCEIRO_VISUALIZAR')) &&
+        (a !== 'atividades' || this.sessao.pode('ATIVIDADE_VISUALIZAR')),
+    ),
   );
   readonly indiceAba = computed(() => Math.max(0, this.abas().indexOf(this.aba())));
 

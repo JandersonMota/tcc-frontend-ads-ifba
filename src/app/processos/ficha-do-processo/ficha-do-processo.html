@@ -447,6 +447,14 @@
       </div>
     </mat-tab>
 
+    @if (sessao.pode('ATIVIDADE_VISUALIZAR')) {
+      <mat-tab label="Atividades">
+        <ng-template matTabContent>
+          <app-atividades-do-processo class="aba" [id]="p.id" />
+        </ng-template>
+      </mat-tab>
+    }
+
     @if (sessao.pode('FINANCEIRO_VISUALIZAR')) {
       <mat-tab label="Financeiro">
         <app-financeiro-do-vinculo
