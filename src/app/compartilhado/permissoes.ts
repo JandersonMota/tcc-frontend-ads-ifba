@@ -1,5 +1,5 @@
 /** Áreas e ações em linguagem natural, na ordem do catálogo do backend (Permissao.java). */
-const AREAS: [string, [string, string][]][] = [
+export const AREAS: [string, [string, string][]][] = [
   ['Painel', [['DASHBOARD_VISUALIZAR', 'ver']]],
   [
     'Clientes',
