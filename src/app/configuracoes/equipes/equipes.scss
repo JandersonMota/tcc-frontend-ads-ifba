@@ -1,0 +1,64 @@
+:host {
+  display: block;
+  max-width: 800px;
+}
+.topo,
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.secundario {
+  margin: 4px 0;
+  color: var(--jd-texto-secundario);
+}
+.lista {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lista li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.membros {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.avatares {
+  display: flex;
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -6px;
+  border: 2px solid var(--jd-superficie);
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background: var(--jd-divisoria);
+}
+.avatar:first-child {
+  margin-left: 0;
+}
+.estado {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--jd-texto-secundario);
+}
