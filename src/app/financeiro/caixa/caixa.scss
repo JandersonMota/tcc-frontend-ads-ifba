@@ -1,0 +1,63 @@
+@use '../honorarios/honorarios.scss';
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 16px 0;
+}
+.mes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mes strong {
+  min-width: 10ch;
+  text-align: center;
+  text-transform: capitalize;
+}
+.entrada {
+  color: var(--jd-sucesso);
+}
+.saida {
+  color: var(--jd-erro-texto);
+}
+// Lado a lado no desktop; uma embaixo da outra no celular.
+.colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0 32px;
+}
+.lancamentos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lancamentos li {
+  display: grid;
+  grid-template-columns: auto 1fr auto 40px;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.corpo {
+  display: flex;
+  flex-direction: column;
+}
+.corpo .secundario {
+  font-size: 0.875rem;
+}
+.origem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.origem mat-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
