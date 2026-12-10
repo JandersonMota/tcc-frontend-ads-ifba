@@ -82,6 +82,10 @@ import { Sessao } from '../sessao/sessao';
             <mat-icon aria-hidden="true">person</mat-icon>
             Meu perfil
           </a>
+          <a mat-menu-item routerLink="/configuracoes/escritorio">
+            <mat-icon aria-hidden="true">business</mat-icon>
+            Escritório
+          </a>
           <button mat-menu-item (click)="sessao.sair()">
             <mat-icon aria-hidden="true">logout</mat-icon>
             Sair
