@@ -84,6 +84,10 @@ export class DetalheDaConta {
     const c = this.conta();
     return c && 'clienteId' in c ? c.clienteId : null;
   });
+  readonly honorarioId = computed(() => {
+    const c = this.conta();
+    return c && 'honorarioId' in c ? c.honorarioId : null;
+  });
   readonly fornecedor = computed(() => {
     const c = this.conta();
     return c && 'fornecedor' in c ? c.fornecedor : null;

@@ -1,0 +1,87 @@
+<app-abas-do-financeiro>
+  <header class="topo">
+    <h1>Honorários</h1>
+    @if (sessao.pode('FINANCEIRO_CRIAR')) {
+      <a mat-flat-button routerLink="/financeiro/honorarios/novo">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Novo honorário
+      </a>
+    }
+  </header>
+  <p class="secundario">
+    O honorário diz quanto cobrar por um processo. As cobranças viram contas a receber.
+  </p>
+
+  @if (estado() === 'sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso ao financeiro. Fale com o proprietário do escritório.</p>
+    </div>
+  } @else {
+    <mat-button-toggle-group
+      aria-label="Tipo"
+      [value]="tipo() ?? 'TODOS'"
+      (change)="filtrar($event.value)"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="TODOS">Todos</mat-button-toggle>
+      @for (t of tipos; track t[0]) {
+        <mat-button-toggle [value]="t[0]">{{ t[1] }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    @if (estado() === 'erro') {
+      <div class="estado" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>Não foi possível carregar os honorários.</p>
+        <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+      </div>
+    } @else if (honorarios(); as lista) {
+      <p class="total" aria-live="polite">
+        {{ total() }} {{ total() === 1 ? 'honorário' : 'honorários' }}
+      </p>
+      @if (lista.length) {
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Descrição</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Processo</th>
+                <th scope="col">Tipo</th>
+                <th scope="col" class="num">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (h of lista; track h.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/financeiro/honorarios', h.id]">{{ h.descricao }}</a>
+                  </td>
+                  <td>{{ clientes()[h.clienteId] ?? 'Cliente' }}</td>
+                  <td class="numero">{{ processos()[h.processoId] ?? 'Processo' }}</td>
+                  <td>{{ TIPO[h.tipo] ?? h.tipo }}</td>
+                  <td class="num">{{ moeda(h.valor) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="estado">
+          <mat-icon aria-hidden="true">request_quote</mat-icon>
+          <p>
+            {{ tipo() ? 'Nenhum honorário deste tipo.' : 'Nenhum honorário registrado ainda.' }}
+          </p>
+          @if (!tipo() && sessao.pode('FINANCEIRO_CRIAR')) {
+            <a mat-flat-button routerLink="/financeiro/honorarios/novo"
+              >Registrar o primeiro honorário</a
+            >
+          }
+        </div>
+      }
+    } @else {
+      <p class="estado" role="status">Carregando os honorários…</p>
+    }
+  }
+</app-abas-do-financeiro>

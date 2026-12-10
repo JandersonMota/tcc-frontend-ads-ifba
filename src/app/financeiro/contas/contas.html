@@ -1,23 +1,4 @@
-<nav mat-tab-nav-bar [tabPanel]="painel" aria-label="Financeiro" mat-stretch-tabs="false">
-  <a
-    mat-tab-link
-    routerLink="/financeiro/a-receber"
-    routerLinkActive
-    #r="routerLinkActive"
-    [active]="r.isActive"
-    >A receber</a
-  >
-  <a
-    mat-tab-link
-    routerLink="/financeiro/a-pagar"
-    routerLinkActive
-    #p="routerLinkActive"
-    [active]="p.isActive"
-    >A pagar</a
-  >
-</nav>
-
-<mat-tab-nav-panel #painel>
+<app-abas-do-financeiro>
   <header class="topo">
     <h1>{{ receber() ? 'Contas a receber' : 'Contas a pagar' }}</h1>
     @if (sessao.pode('FINANCEIRO_CRIAR')) {
@@ -235,4 +216,4 @@
       <p class="estado" role="status">Carregando as contas…</p>
     }
   }
-</mat-tab-nav-panel>
+</app-abas-do-financeiro>

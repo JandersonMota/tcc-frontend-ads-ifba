@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { NovoHonorario } from './financeiro/honorarios/novo-honorario';
 import type { NovaConta } from './financeiro/nova-conta/nova-conta';
 import type { NovaAtividade } from './atividades/nova-atividade/nova-atividade';
 import type { NovoCliente } from './clientes/novo-cliente/novo-cliente';
@@ -23,6 +24,31 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
       { path: 'financeiro', redirectTo: 'financeiro/a-receber', pathMatch: 'full' },
+      {
+        path: 'financeiro/honorarios',
+        title: 'Honorários · Juridora',
+        loadComponent: () => import('./financeiro/honorarios/honorarios').then((m) => m.Honorarios),
+      },
+      {
+        path: 'financeiro/honorarios/novo',
+        title: 'Novo honorário · Juridora',
+        loadComponent: () =>
+          import('./financeiro/honorarios/novo-honorario').then((m) => m.NovoHonorario),
+        canDeactivate: [(tela: NovoHonorario) => tela.podeSair()],
+      },
+      {
+        path: 'financeiro/honorarios/:id',
+        title: 'Honorário · Juridora',
+        loadComponent: () =>
+          import('./financeiro/honorarios/ficha-do-honorario').then((m) => m.FichaDoHonorario),
+      },
+      {
+        path: 'financeiro/honorarios/:id/editar',
+        title: 'Editar honorário · Juridora',
+        loadComponent: () =>
+          import('./financeiro/honorarios/novo-honorario').then((m) => m.NovoHonorario),
+        canDeactivate: [(tela: NovoHonorario) => tela.podeSair()],
+      },
       ...(['receber', 'pagar'] as const).flatMap((tipo) => [
         {
           path: `financeiro/a-${tipo}/nova`,

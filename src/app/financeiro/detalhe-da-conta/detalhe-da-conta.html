@@ -97,7 +97,10 @@
   <dl class="dados">
     @if (honorario(); as h) {
       <dt>Honorário</dt>
-      <dd>{{ h.descricao }} · {{ moeda(h.valor) }}</dd>
+      <dd>
+        <a [routerLink]="['/financeiro/honorarios', honorarioId()]">{{ h.descricao }}</a> ·
+        {{ moeda(h.valor) }}
+      </dd>
     }
     <dt>Categoria</dt>
     <dd>{{ categoria() ?? (c.categoriaId ? '—' : 'Sem categoria') }}</dd>

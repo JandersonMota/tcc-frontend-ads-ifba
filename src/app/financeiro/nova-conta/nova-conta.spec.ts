@@ -51,7 +51,7 @@ describe('NovaConta', { timeout: 15_000 }, () => {
   }
 
   async function escolherClienteComHonorario(tela: NovaConta) {
-    tela.escolherCliente({ id: 'c1', nome: 'Ana Souza' });
+    void tela.escolherCliente({ id: 'c1', nome: 'Ana Souza' });
     http.expectOne((r) => r.url === '/api/financeiro/honorarios').flush(pagina([honorario]));
     await esperar();
   }
