@@ -44,7 +44,11 @@
           Reabrir
         </button>
       }
-      @if ((pode && c.status === 'VIGENTE') || sessao.pode('FINANCEIRO_EXCLUIR')) {
+      @if (
+        (pode && c.status === 'VIGENTE') ||
+        sessao.pode('FINANCEIRO_EXCLUIR') ||
+        sessao.pode('AUDITORIA_VISUALIZAR')
+      ) {
         <button mat-icon-button type="button" aria-label="Mais ações" [matMenuTriggerFor]="menu">
           <mat-icon aria-hidden="true">more_vert</mat-icon>
         </button>
@@ -64,6 +68,15 @@
             >
               Excluir{{ honorarios()?.length ? ' (tem honorários)' : '' }}
             </button>
+          }
+          @if (sessao.pode('AUDITORIA_VISUALIZAR')) {
+            <a
+              mat-menu-item
+              routerLink="/configuracoes/auditoria"
+              [queryParams]="{ entidade: 'CONTRATO', entidadeId: c.id }"
+            >
+              Ver histórico de alterações
+            </a>
           }
         </mat-menu>
       }
