@@ -224,7 +224,15 @@
             </section>
           </div>
           <section>
-            <h2>Partes</h2>
+            <div class="topo-agenda">
+              <h2>Partes</h2>
+              @if (podeEditar()) {
+                <button mat-stroked-button type="button" (click)="adicionarParte()">
+                  <mat-icon aria-hidden="true">add</mat-icon>
+                  Adicionar parte
+                </button>
+              }
+            </div>
             @for (grupo of POLOS; track grupo.polo) {
               @if (partes(grupo.polo).length) {
                 <h3>{{ grupo.rotulo }}</h3>
@@ -238,6 +246,26 @@
                           · <span class="numero">{{ parte.documento | documento }}</span>
                         }
                       </span>
+                      @if (podeEditar()) {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          [matMenuTriggerFor]="menuParte"
+                          [attr.aria-label]="'Ações para a parte ' + parte.nome"
+                        >
+                          <mat-icon aria-hidden="true">more_vert</mat-icon>
+                        </button>
+                        <mat-menu #menuParte="matMenu" xPosition="before">
+                          <button mat-menu-item type="button" (click)="editarParte(parte)">
+                            <mat-icon aria-hidden="true">edit</mat-icon>
+                            Editar
+                          </button>
+                          <button mat-menu-item type="button" (click)="removerParte(parte)">
+                            <mat-icon aria-hidden="true">delete</mat-icon>
+                            Remover
+                          </button>
+                        </mat-menu>
+                      }
                     </li>
                   }
                 </ul>
