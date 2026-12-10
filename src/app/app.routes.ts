@@ -4,6 +4,7 @@ import type { NovoHonorario } from './financeiro/honorarios/novo-honorario';
 import type { NovaConta } from './financeiro/nova-conta/nova-conta';
 import type { NovaAtividade } from './atividades/nova-atividade/nova-atividade';
 import type { NovoCliente } from './clientes/novo-cliente/novo-cliente';
+import type { NovoUsuario } from './configuracoes/usuarios/novo-usuario';
 import type { NovoProcesso } from './processos/novo-processo/novo-processo';
 import { autenticadoGuard } from './nucleo/sessao/autenticado.guard';
 
@@ -132,6 +133,31 @@ export const routes: Routes = [
         title: 'Escritório · Juridora',
         loadComponent: () =>
           import('./configuracoes/escritorio/escritorio').then((m) => m.Escritorio),
+      },
+      {
+        path: 'configuracoes/usuarios',
+        title: 'Usuários · Juridora',
+        loadComponent: () => import('./configuracoes/usuarios/usuarios').then((m) => m.Usuarios),
+      },
+      {
+        path: 'configuracoes/usuarios/novo',
+        title: 'Novo usuário · Juridora',
+        loadComponent: () =>
+          import('./configuracoes/usuarios/novo-usuario').then((m) => m.NovoUsuario),
+        canDeactivate: [(tela: NovoUsuario) => tela.podeSair()],
+      },
+      {
+        path: 'configuracoes/usuarios/:id',
+        title: 'Usuário · Juridora',
+        loadComponent: () =>
+          import('./configuracoes/usuarios/ficha-do-usuario').then((m) => m.FichaDoUsuario),
+      },
+      {
+        path: 'configuracoes/usuarios/:id/editar',
+        title: 'Editar usuário · Juridora',
+        loadComponent: () =>
+          import('./configuracoes/usuarios/novo-usuario').then((m) => m.NovoUsuario),
+        canDeactivate: [(tela: NovoUsuario) => tela.podeSair()],
       },
       {
         path: 'perfil',

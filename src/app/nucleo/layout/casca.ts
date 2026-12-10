@@ -86,6 +86,12 @@ import { Sessao } from '../sessao/sessao';
             <mat-icon aria-hidden="true">business</mat-icon>
             Escritório
           </a>
+          @if (sessao.pode('USUARIO_VISUALIZAR')) {
+            <a mat-menu-item routerLink="/configuracoes/usuarios">
+              <mat-icon aria-hidden="true">group</mat-icon>
+              Usuários
+            </a>
+          }
           <button mat-menu-item (click)="sessao.sair()">
             <mat-icon aria-hidden="true">logout</mat-icon>
             Sair
