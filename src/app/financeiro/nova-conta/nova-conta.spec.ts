@@ -81,7 +81,7 @@ describe('NovaConta', { timeout: 15_000 }, () => {
     });
     pedido.flush({ id: 'k1' });
     await feito;
-    expect(navegar).toHaveBeenCalledWith(['/financeiro/a-pagar']);
+    expect(navegar).toHaveBeenCalledWith(['/financeiro/a-pagar', 'k1']);
   });
 
   it('a receber: pede o cliente antes de enviar', async () => {
