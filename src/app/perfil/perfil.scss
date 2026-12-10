@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  max-width: 720px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+h2 {
+  margin: 32px 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.quem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+}
+.quem span {
+  color: var(--jd-texto-secundario);
+}
+.quem span::before {
+  content: '·';
+  margin-right: 12px;
+}
+.dica {
+  margin: 8px 0 0;
+  color: var(--jd-texto-secundario);
+}
+.permissoes {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 0;
+}
+dt {
+  font-weight: 600;
+}
+dd {
+  margin: 0;
+}
+.sem-acesso {
+  color: var(--jd-texto-secundario);
+  font-style: italic;
+}
+button {
+  margin-top: 32px;
+}
+.estado {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--jd-texto-secundario);
+}
