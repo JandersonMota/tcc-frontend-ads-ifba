@@ -1,15 +1,38 @@
 <nav class="trilha" aria-label="Trilha">
   <a routerLink="/atividades">Atividades</a>
   <mat-icon aria-hidden="true">chevron_right</mat-icon>
-  <span aria-current="page">Nova atividade</span>
+  @if (id(); as id) {
+    <a [routerLink]="['/atividades', id]">{{ tituloOriginal() || 'Atividade' }}</a>
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    <span aria-current="page">Editar</span>
+  } @else {
+    <span aria-current="page">Nova atividade</span>
+  }
 </nav>
-<h1>Nova atividade</h1>
+<h1>{{ id() ? 'Editar atividade' : 'Nova atividade' }}</h1>
 
 @if (semPermissao()) {
   <div class="estado">
     <mat-icon aria-hidden="true">lock</mat-icon>
-    <p>Você não tem permissão para criar atividades. Fale com o proprietário do escritório.</p>
+    <p>
+      Você não tem permissão para {{ id() ? 'editar' : 'criar' }} atividades. Fale com o
+      proprietário do escritório.
+    </p>
     <a mat-stroked-button routerLink="/atividades">Voltar às atividades</a>
+  </div>
+} @else if (estado() === 'carregando') {
+  <p class="estado" role="status">Carregando a atividade…</p>
+} @else if (estado() === 'nao-encontrado') {
+  <div class="estado">
+    <mat-icon aria-hidden="true">search_off</mat-icon>
+    <p>Esta atividade não existe ou foi excluída.</p>
+    <a mat-stroked-button routerLink="/atividades">Voltar às atividades</a>
+  </div>
+} @else if (estado() === 'erro') {
+  <div class="estado" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>Não foi possível carregar a atividade.</p>
+    <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
   </div>
 } @else {
   @if (aviso(); as texto) {
@@ -133,15 +156,21 @@
       <mat-error>{{ erro('descricao') }}</mat-error>
     </mat-form-field>
 
-    <p class="responsavel">
-      <mat-icon aria-hidden="true">person</mat-icon>
-      Responsável: você. Para passar a outra pessoa, delegue depois de criar.
-    </p>
+    @if (!id()) {
+      <p class="responsavel">
+        <mat-icon aria-hidden="true">person</mat-icon>
+        Responsável: você. Para passar a outra pessoa, delegue depois de criar.
+      </p>
+    }
 
     <div class="acoes">
-      <a mat-button routerLink="/atividades">Cancelar</a>
+      <a mat-button [routerLink]="id() ? ['/atividades', id()] : '/atividades'">Cancelar</a>
       <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
-        {{ enviando() ? 'Criando…' : 'Criar atividade' }}
+        @if (id()) {
+          {{ enviando() ? 'Salvando…' : 'Salvar alterações' }}
+        } @else {
+          {{ enviando() ? 'Criando…' : 'Criar atividade' }}
+        }
       </button>
     </div>
   </form>

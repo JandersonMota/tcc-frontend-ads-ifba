@@ -17,6 +17,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { debounceTime } from 'rxjs';
 import { Api } from '../../api/api';
+import { alterarAtividade } from '../../api/fn/atividades/alterar-atividade';
+import { buscarAtividade } from '../../api/fn/atividades/buscar-atividade';
 import { criarAtividade } from '../../api/fn/atividades/criar-atividade';
 import { buscarCliente } from '../../api/fn/clientes/buscar-cliente';
 import { listarCliente } from '../../api/fn/clientes/listar-cliente';
@@ -37,7 +39,7 @@ interface Vinculo {
 }
 const MAXIMO_DESCRICAO = 5000;
 
-/** Nova atividade (HU18), especificada em docs/ux-ui/05-telas/atividades.md §4. Limites iguais aos do AtividadeRequest. */
+/** Nova atividade e, com `id`, editar atividade (HU18), especificadas em docs/ux-ui/05-telas/atividades.md §4. Limites iguais aos do AtividadeRequest. */
 @Component({
   selector: 'app-nova-atividade',
   imports: [
@@ -63,6 +65,8 @@ export class NovaAtividade implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   readonly sessao = inject(Sessao);
 
+  /** Da rota /atividades/:id/editar: com ele, a tela edita em vez de criar. */
+  readonly id = input<string>();
   /** ?processo= e ?cliente=, vindos da ficha do processo ou do cliente. */
   readonly processo = input<string>();
   readonly cliente = input<string>();
@@ -86,8 +90,13 @@ export class NovaAtividade implements OnInit {
   readonly clienteSugerido = signal(false);
 
   readonly semPermissao = computed(
-    () => this.sessao.perfil() !== null && !this.sessao.pode('ATIVIDADE_CRIAR'),
+    () =>
+      this.sessao.perfil() !== null &&
+      !this.sessao.pode(this.id() ? 'ATIVIDADE_EDITAR' : 'ATIVIDADE_CRIAR'),
   );
+  /** Só importa ao editar: a atividade é carregada antes de mostrar o formulário. */
+  readonly estado = signal<'carregando' | 'pronto' | 'erro' | 'nao-encontrado'>('pronto');
+  readonly tituloOriginal = signal('');
   readonly enviando = signal(false);
   readonly aviso = signal<string | null>(null);
   readonly MAXIMO_DESCRICAO = MAXIMO_DESCRICAO;
@@ -104,6 +113,11 @@ export class NovaAtividade implements OnInit {
   }
 
   ngOnInit(): void {
+    const id = this.id();
+    if (id) {
+      void this.carregar(id);
+      return;
+    }
     const processo = this.processo();
     const cliente = this.cliente();
     if (processo)
@@ -116,6 +130,45 @@ export class NovaAtividade implements OnInit {
         .invoke(buscarCliente, { id: cliente })
         .then((c) => c.ativo && this.clienteEscolhido.set({ id: c.id, nome: c.nome }))
         .catch(() => undefined);
+  }
+
+  async carregar(id = this.id()!): Promise<void> {
+    this.estado.set('carregando');
+    try {
+      const a = await this.api.invoke(buscarAtividade, { id });
+      this.form.reset({
+        titulo: a.titulo,
+        prazo: a.prazo?.slice(0, 10) ?? '',
+        prioridade: a.prioridade,
+        tipo: a.tipo ?? '',
+        descricao: a.descricao ?? '',
+      });
+      this.tituloOriginal.set(a.titulo);
+      this.estado.set('pronto');
+      // Sem o nome, o vínculo aparece com o aviso no lugar; salvar o mantém.
+      const [processo, cliente] = await Promise.allSettled([
+        a.processoId ? this.api.invoke(buscarProcesso, { id: a.processoId }) : null,
+        a.clienteId ? this.api.invoke(buscarCliente, { id: a.clienteId }) : null,
+      ]);
+      if (a.processoId)
+        this.processoEscolhido.set({
+          id: a.processoId,
+          nome:
+            processo.status === 'fulfilled' && processo.value
+              ? processo.value.numeroCnj
+              : 'Processo vinculado',
+        });
+      if (a.clienteId)
+        this.clienteEscolhido.set({
+          id: a.clienteId,
+          nome:
+            cliente.status === 'fulfilled' && cliente.value
+              ? cliente.value.nome
+              : 'Cliente vinculado',
+        });
+    } catch (erro) {
+      this.estado.set(lerProblema(erro).status === 404 ? 'nao-encontrado' : 'erro');
+    }
   }
 
   erro(campo: string): string {
@@ -167,10 +220,15 @@ export class NovaAtividade implements OnInit {
     this.enviando.set(true);
     this.aviso.set(null);
     try {
-      const criada = await this.api.invoke(criarAtividade, { body: this.corpo() });
+      const id = this.id();
+      const salva = id
+        ? await this.api.invoke(alterarAtividade, { id, body: this.corpo() })
+        : await this.api.invoke(criarAtividade, { body: this.corpo() });
       this.salvo = true;
-      this.avisos.open('Atividade criada.', undefined, { duration: 5000 });
-      await this.router.navigate(['/atividades', criada.id]);
+      this.avisos.open(id ? 'Alterações salvas.' : 'Atividade criada.', undefined, {
+        duration: 5000,
+      });
+      await this.router.navigate(['/atividades', salva.id]);
     } catch (erro) {
       this.tratarErro(erro);
     } finally {
@@ -182,7 +240,7 @@ export class NovaAtividade implements OnInit {
   async podeSair(): Promise<boolean> {
     if (this.salvo || !(this.form.dirty || this.vinculosAlterados)) return true;
     const resposta = await confirmar(this.dialog, {
-      titulo: 'Sair sem criar a atividade?',
+      titulo: this.id() ? 'Sair sem salvar as alterações?' : 'Sair sem criar a atividade?',
       consequencia: 'O que você preencheu será perdido.',
       rotuloConfirmar: 'Sair sem salvar',
     });
@@ -239,7 +297,7 @@ export class NovaAtividade implements OnInit {
     ) {
       this.focarPrimeiroInvalido();
     } else if (problema.status === 403) {
-      this.aviso.set('Você não tem permissão para criar atividades.');
+      this.aviso.set(`Você não tem permissão para ${this.id() ? 'editar' : 'criar'} atividades.`);
     } else {
       // Inclui o cliente desativado ou o processo desativado entre a escolha e o envio.
       this.aviso.set(
