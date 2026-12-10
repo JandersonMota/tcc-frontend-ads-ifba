@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { NovaConta } from './financeiro/nova-conta/nova-conta';
 import type { NovaAtividade } from './atividades/nova-atividade/nova-atividade';
 import type { NovoCliente } from './clientes/novo-cliente/novo-cliente';
 import type { NovoProcesso } from './processos/novo-processo/novo-processo';
@@ -22,6 +23,24 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
       { path: 'financeiro', redirectTo: 'financeiro/a-receber', pathMatch: 'full' },
+      ...(['receber', 'pagar'] as const).flatMap((tipo) => [
+        {
+          path: `financeiro/a-${tipo}/nova`,
+          title: `Nova conta a ${tipo} · Juridora`,
+          data: { tipo },
+          loadComponent: () =>
+            import('./financeiro/nova-conta/nova-conta').then((m) => m.NovaConta),
+          canDeactivate: [(tela: NovaConta) => tela.podeSair()],
+        },
+        {
+          path: `financeiro/a-${tipo}/:id/editar`,
+          title: `Editar conta a ${tipo} · Juridora`,
+          data: { tipo },
+          loadComponent: () =>
+            import('./financeiro/nova-conta/nova-conta').then((m) => m.NovaConta),
+          canDeactivate: [(tela: NovaConta) => tela.podeSair()],
+        },
+      ]),
       {
         path: 'financeiro/a-receber',
         title: 'Contas a receber · Juridora',

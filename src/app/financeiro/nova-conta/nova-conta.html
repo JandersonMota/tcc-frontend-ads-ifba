@@ -1,0 +1,219 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/financeiro">Financeiro</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <a [routerLink]="lista()">{{ receber() ? 'A receber' : 'A pagar' }}</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page">{{ id() ? 'Editar' : 'Nova' }}</span>
+</nav>
+<h1>{{ id() ? (soClassificacao() ? 'Classificar' : 'Editar') : 'Nova' }} {{ rotulo() }}</h1>
+
+@if (semPermissao()) {
+  <div class="estado">
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    <p>
+      Você não tem permissão para {{ id() ? 'editar' : 'registrar' }} contas. Fale com o
+      proprietário do escritório.
+    </p>
+    <a mat-stroked-button [routerLink]="lista()">Voltar às contas</a>
+  </div>
+} @else if (estado() === 'carregando') {
+  <p class="estado" role="status">Carregando a conta…</p>
+} @else if (estado() === 'nao-encontrado') {
+  <div class="estado">
+    <mat-icon aria-hidden="true">search_off</mat-icon>
+    <p>Esta conta não existe ou foi excluída.</p>
+    <a mat-stroked-button [routerLink]="lista()">Voltar às contas</a>
+  </div>
+} @else if (estado() === 'erro') {
+  <div class="estado" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>Não foi possível carregar a conta.</p>
+    <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+  </div>
+} @else {
+  @if (aviso(); as texto) {
+    <div class="aviso" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ texto }}</span>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    @if (soClassificacao()) {
+      @if (conta(); as c) {
+        <p class="dica">
+          Esta conta está {{ c.status === 'PAGA' ? 'paga' : 'cancelada' }}: só a categoria e o
+          centro de custo podem mudar. Eles passam também às
+          {{ receber() ? 'receitas' : 'despesas' }} já geradas pelos pagamentos.
+        </p>
+        <p class="resumo">
+          <strong>{{ c.descricao }}</strong> · {{ moeda(c.valor) }}
+        </p>
+      }
+    } @else {
+      @if (receber()) {
+        @if (clienteEscolhido(); as c) {
+          <div class="escolhido">
+            <span class="rotulo">Cliente</span>
+            <span>{{ c.nome }}</span>
+            @if (parcela()) {
+              <span class="secundario">(a parcela mantém o cliente)</span>
+            } @else {
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Trocar o cliente"
+                (click)="tirarCliente()"
+              >
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            }
+          </div>
+        } @else {
+          <mat-form-field appearance="outline">
+            <mat-label>Cliente</mat-label>
+            <input
+              matInput
+              aria-label="Buscar cliente"
+              [formControl]="buscaCliente"
+              [matAutocomplete]="clientes"
+              placeholder="Buscar por nome ou CPF/CNPJ"
+              autocomplete="off"
+            />
+            <mat-autocomplete
+              #clientes="matAutocomplete"
+              (optionSelected)="escolherCliente($event.option.value)"
+            >
+              @for (c of sugestoes(); track c.id) {
+                <mat-option [value]="c">
+                  {{ c.nome }} <span class="secundario">· {{ c.documento | documento }}</span>
+                </mat-option>
+              }
+            </mat-autocomplete>
+            <mat-hint>Só clientes ativos.</mat-hint>
+          </mat-form-field>
+        }
+
+        @if (clienteEscolhido() && honorarios().length) {
+          <mat-form-field appearance="outline">
+            <mat-label>Honorário (opcional)</mat-label>
+            <mat-select formControlName="honorario">
+              <mat-option value="">Nenhum (cobrança avulsa)</mat-option>
+              @for (h of honorarios(); track h.id) {
+                <mat-option [value]="h.id">{{ h.descricao }} · {{ moeda(h.valor) }}</mat-option>
+              }
+            </mat-select>
+            @if (parcela()) {
+              <mat-hint>A parcela mantém o honorário.</mat-hint>
+            } @else if (honorarioEscolhido(); as h) {
+              <mat-hint>
+                {{
+                  'Honorário de ' +
+                    moeda(h.valor) +
+                    (disponivel() === null
+                      ? '.'
+                      : ': ' + moeda(disponivel()!) + ' ainda não cobrados.')
+                }}
+              </mat-hint>
+            }
+          </mat-form-field>
+        }
+      } @else {
+        <mat-form-field appearance="outline">
+          <mat-label>Fornecedor</mat-label>
+          <input matInput formControlName="fornecedor" />
+          <mat-error>{{ erro('fornecedor') }}</mat-error>
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descrição</mat-label>
+        <input
+          matInput
+          formControlName="descricao"
+          [placeholder]="receber() ? 'Honorários, consulta…' : 'Aluguel, custas…'"
+        />
+        <mat-error>{{ erro('descricao') }}</mat-error>
+      </mat-form-field>
+
+      <div class="linha">
+        <mat-form-field appearance="outline">
+          <mat-label>Valor</mat-label>
+          <span matTextPrefix>R$&nbsp;</span>
+          <input
+            matInput
+            class="valor"
+            formControlName="valor"
+            inputmode="decimal"
+            autocomplete="off"
+          />
+          <mat-error>{{ erro('valor') }}</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Vencimento</mat-label>
+          <input matInput type="date" formControlName="vencimento" />
+          <mat-error>{{ erro('vencimento') }}</mat-error>
+        </mat-form-field>
+      </div>
+    }
+
+    <div class="linha">
+      <mat-form-field appearance="outline">
+        <mat-label>Categoria (opcional)</mat-label>
+        <mat-select formControlName="categoria">
+          <mat-option value="">Sem categoria</mat-option>
+          @for (c of categorias(); track c.id) {
+            <mat-option [value]="c.id">{{ c.nome }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>De {{ receber() ? 'receita' : 'despesa' }}.</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Centro de custo (opcional)</mat-label>
+        <mat-select formControlName="centroCusto">
+          <mat-option value="">Sem centro de custo</mat-option>
+          @for (c of centros(); track c.id) {
+            <mat-option [value]="c.id">{{ c.nome }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (criandoCategoria()) {
+      <div class="nova-categoria">
+        <mat-form-field appearance="outline">
+          <mat-label>Nova categoria de {{ receber() ? 'receita' : 'despesa' }}</mat-label>
+          <input
+            matInput
+            [formControl]="novaCategoria"
+            (keydown.enter)="$event.preventDefault(); criarCategoria()"
+          />
+          <mat-error>{{
+            novaCategoria.getError('servidor') ??
+              (novaCategoria.hasError('maxlength') ? 'Use até 100 caracteres.' : 'Informe o nome.')
+          }}</mat-error>
+        </mat-form-field>
+        <button mat-button type="button" (click)="criandoCategoria.set(false)">Cancelar</button>
+        <button mat-stroked-button type="button" (click)="criarCategoria()">Criar</button>
+      </div>
+    } @else if (sessao.pode('FINANCEIRO_CRIAR')) {
+      <button class="link" mat-button type="button" (click)="criandoCategoria.set(true)">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Nova categoria
+      </button>
+    }
+
+    <div class="acoes">
+      <a mat-button [routerLink]="lista()">Cancelar</a>
+      <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
+        @if (enviando()) {
+          Salvando…
+        } @else if (id()) {
+          {{ soClassificacao() ? 'Salvar classificação' : 'Salvar alterações' }}
+        } @else {
+          Registrar {{ rotulo() }}
+        }
+      </button>
+    </div>
+  </form>
+}

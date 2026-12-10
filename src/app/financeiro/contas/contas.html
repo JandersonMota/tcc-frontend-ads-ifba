@@ -20,6 +20,15 @@
 <mat-tab-nav-panel #painel>
   <header class="topo">
     <h1>{{ receber() ? 'Contas a receber' : 'Contas a pagar' }}</h1>
+    @if (sessao.pode('FINANCEIRO_CRIAR')) {
+      <a
+        mat-flat-button
+        [routerLink]="[receber() ? '/financeiro/a-receber/nova' : '/financeiro/a-pagar/nova']"
+      >
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Nova conta a {{ receber() ? 'receber' : 'pagar' }}
+      </a>
+    }
   </header>
 
   @if (estado() === 'sem-permissao') {
@@ -136,9 +145,10 @@
                         {{ receber() ? 'Registrar recebimento' : 'Registrar pagamento' }}
                       </button>
                     }
-                    @let podeCancelar = emAberto(c) && sessao.pode('FINANCEIRO_EDITAR');
+                    @let podeEditar = sessao.pode('FINANCEIRO_EDITAR');
+                    @let podeCancelar = emAberto(c) && podeEditar;
                     @let podeExcluir = c.valorPago === 0 && sessao.pode('FINANCEIRO_EXCLUIR');
-                    @if (podeCancelar || podeExcluir) {
+                    @if (podeEditar || podeExcluir) {
                       <button
                         mat-icon-button
                         type="button"
@@ -148,6 +158,19 @@
                         <mat-icon aria-hidden="true">more_vert</mat-icon>
                       </button>
                       <mat-menu #menu="matMenu" xPosition="before">
+                        @if (podeEditar) {
+                          <a
+                            mat-menu-item
+                            [routerLink]="[
+                              receber() ? '/financeiro/a-receber' : '/financeiro/a-pagar',
+                              c.id,
+                              'editar',
+                            ]"
+                          >
+                            <mat-icon aria-hidden="true">edit</mat-icon>
+                            {{ emAberto(c) ? 'Editar' : 'Classificar' }}
+                          </a>
+                        }
                         @if (podeCancelar) {
                           <button mat-menu-item type="button" (click)="cancelar(c)">
                             <mat-icon aria-hidden="true">cancel</mat-icon>
