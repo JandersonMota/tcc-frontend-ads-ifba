@@ -1,0 +1,165 @@
+<div class="topo">
+  <h1>Grupos e permissões</h1>
+  @if (estado() === 'pronto' && proprietario()) {
+    <button mat-flat-button type="button" (click)="novo()">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Novo grupo
+    </button>
+  }
+</div>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando os grupos…</p>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso aos grupos. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar os grupos.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    @if (!proprietario()) {
+      <ul class="somente-leitura">
+        @for (g of grupos(); track g.id) {
+          <li>
+            {{ g.nome }}
+            @if (g.padrao) {
+              <span class="secundario">(padrão)</span>
+            }
+          </li>
+        }
+      </ul>
+      <p class="secundario">
+        Só o proprietário do escritório vê e altera as permissões dos grupos.
+      </p>
+    } @else {
+      <div class="lista" role="group" aria-label="Grupos">
+        @for (g of grupos(); track g.id) {
+          <button
+            mat-stroked-button
+            type="button"
+            [class.atual]="g.id === grupo()?.id"
+            [attr.aria-pressed]="g.id === grupo()?.id"
+            (click)="escolher(g.id)"
+          >
+            @if (ehDoProprietario(g)) {
+              <mat-icon aria-hidden="true">lock</mat-icon>
+            }
+            {{ g.nome }}
+            @if (g.padrao) {
+              <span class="secundario">(padrão)</span>
+            }
+          </button>
+        }
+      </div>
+
+      @if (erro()) {
+        <p class="alerta" role="alert">{{ erro() }}</p>
+      }
+
+      @if (grupo(); as g) {
+        <section aria-labelledby="titulo-grupo">
+          <div class="topo">
+            <h2 id="titulo-grupo">Grupo: {{ g.nome }}</h2>
+            @if (!protegido()) {
+              <div>
+                <button mat-button type="button" (click)="renomear()">
+                  <mat-icon aria-hidden="true">edit</mat-icon>
+                  Renomear
+                </button>
+                <button mat-button type="button" (click)="excluir()">
+                  <mat-icon aria-hidden="true">delete</mat-icon>
+                  Excluir
+                </button>
+              </div>
+            }
+          </div>
+          @if (protegido()) {
+            <p class="faixa">
+              <mat-icon aria-hidden="true">lock</mat-icon>
+              O grupo do proprietário tem todas as permissões e não pode ser alterado.
+            </p>
+          }
+
+          <table class="matriz">
+            <thead>
+              <tr>
+                <th scope="col">Recurso</th>
+                @for (c of COLUNAS; track c[0]) {
+                  <th scope="col">{{ c[1] }}</th>
+                }
+                <th scope="col">Outras</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of MATRIZ; track l.recurso) {
+                <tr>
+                  <th scope="row">{{ l.recurso }}</th>
+                  @for (c of COLUNAS; track c[0]) {
+                    <td>
+                      @if (l[c[0]]; as codigo) {
+                        <mat-checkbox
+                          [checked]="marcadas().has(codigo)"
+                          [disabled]="protegido()"
+                          [aria-label]="l.recurso + ': ' + c[1].toLowerCase()"
+                          (change)="alternar(l, codigo, $event.checked)"
+                        />
+                      }
+                    </td>
+                  }
+                  <td>
+                    @for (o of l.outras; track o[0]) {
+                      <mat-checkbox
+                        [checked]="marcadas().has(o[0])"
+                        [disabled]="protegido()"
+                        [aria-label]="l.recurso + ': ' + o[1].toLowerCase()"
+                        (change)="alternar(l, o[0], $event.checked)"
+                        >{{ o[1] }}</mat-checkbox
+                      >
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="secundario">
+            Para criar, editar, excluir ou fazer as outras ações, é preciso poder ver: o Ver é
+            marcado junto, e desmarcar o Ver desmarca a linha.
+          </p>
+
+          @if (!protegido()) {
+            <div class="rodape">
+              <span aria-live="polite">
+                @if (alteracoes()) {
+                  {{ alteracoes() }}
+                  {{ alteracoes() === 1 ? 'alteração não salva' : 'alterações não salvas' }} · Afeta
+                  {{ afetados() }} {{ afetados() === 1 ? 'usuário' : 'usuários' }}, a partir do
+                  próximo login.
+                }
+              </span>
+              <button mat-button type="button" [disabled]="!alteracoes()" (click)="descartar()">
+                Descartar
+              </button>
+              <button
+                mat-flat-button
+                type="button"
+                [disabled]="!alteracoes() || salvando()"
+                (click)="salvar()"
+              >
+                {{ salvando() ? 'Salvando…' : 'Salvar alterações' }}
+              </button>
+            </div>
+          }
+        </section>
+      }
+    }
+  }
+}

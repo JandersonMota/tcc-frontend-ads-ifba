@@ -92,6 +92,12 @@ import { Sessao } from '../sessao/sessao';
               Usuários
             </a>
           }
+          @if (sessao.pode('USUARIO_GERENCIAR')) {
+            <a mat-menu-item routerLink="/configuracoes/grupos">
+              <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+              Grupos e permissões
+            </a>
+          }
           <button mat-menu-item (click)="sessao.sair()">
             <mat-icon aria-hidden="true">logout</mat-icon>
             Sair
