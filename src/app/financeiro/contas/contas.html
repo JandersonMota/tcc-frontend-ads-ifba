@@ -3,6 +3,13 @@
     <h1>{{ receber() ? 'Contas a receber' : 'Contas a pagar' }}</h1>
     @if (sessao.pode('FINANCEIRO_CRIAR')) {
       <a
+        mat-stroked-button
+        class="parcelar"
+        [routerLink]="[receber() ? '/financeiro/a-receber/nova' : '/financeiro/a-pagar/nova']"
+        [queryParams]="{ parcelar: 2 }"
+        >Parcelar</a
+      >
+      <a
         mat-flat-button
         [routerLink]="[receber() ? '/financeiro/a-receber/nova' : '/financeiro/a-pagar/nova']"
       >
