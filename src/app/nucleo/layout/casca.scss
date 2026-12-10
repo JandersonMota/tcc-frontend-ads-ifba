@@ -1,0 +1,130 @@
+.cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 16px;
+  background: var(--jd-superficie);
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.marca {
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.espaco {
+  flex: 1;
+}
+.abrir-menu,
+.sino,
+.usuario {
+  color: var(--jd-texto);
+}
+.sino {
+  position: relative;
+}
+.contagem {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--jd-erro);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.email {
+  font-size: 0.875rem;
+}
+.pular {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 4;
+  padding: 8px 16px;
+  background: var(--jd-superficie);
+}
+.pular:focus {
+  top: 8px;
+}
+.corpo {
+  background: transparent;
+}
+.lateral {
+  width: 232px;
+  padding: 8px;
+  border-right: 1px solid var(--jd-divisoria);
+  background: var(--jd-superficie);
+}
+.lateral ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lateral a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--jd-texto-secundario);
+  text-decoration: none;
+}
+.lateral a:hover,
+.barra-inferior a:hover {
+  background: var(--jd-fundo);
+}
+.lateral a.ativa,
+.barra-inferior a.ativa {
+  color: var(--jd-primaria);
+  font-weight: 600;
+  background: var(--jd-info-fundo);
+}
+.lateral h2 {
+  margin: 16px 12px 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--jd-divisoria);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--jd-texto-secundario);
+}
+main {
+  display: block;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  outline: none;
+}
+main.com-barra {
+  padding-bottom: 88px;
+}
+.barra-inferior {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  border-top: 1px solid var(--jd-divisoria);
+  background: var(--jd-superficie);
+}
+.barra-inferior a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 0.75rem;
+  color: var(--jd-texto-secundario);
+  text-decoration: none;
+}
