@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { NovoContrato } from './financeiro/contratos/novo-contrato';
 import type { NovoHonorario } from './financeiro/honorarios/novo-honorario';
 import type { NovaConta } from './financeiro/nova-conta/nova-conta';
 import type { NovaAtividade } from './atividades/nova-atividade/nova-atividade';
@@ -24,6 +25,31 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
       { path: 'financeiro', redirectTo: 'financeiro/a-receber', pathMatch: 'full' },
+      {
+        path: 'financeiro/contratos',
+        title: 'Contratos · Juridora',
+        loadComponent: () => import('./financeiro/contratos/contratos').then((m) => m.Contratos),
+      },
+      {
+        path: 'financeiro/contratos/novo',
+        title: 'Novo contrato · Juridora',
+        loadComponent: () =>
+          import('./financeiro/contratos/novo-contrato').then((m) => m.NovoContrato),
+        canDeactivate: [(tela: NovoContrato) => tela.podeSair()],
+      },
+      {
+        path: 'financeiro/contratos/:id',
+        title: 'Contrato · Juridora',
+        loadComponent: () =>
+          import('./financeiro/contratos/ficha-do-contrato').then((m) => m.FichaDoContrato),
+      },
+      {
+        path: 'financeiro/contratos/:id/editar',
+        title: 'Editar contrato · Juridora',
+        loadComponent: () =>
+          import('./financeiro/contratos/novo-contrato').then((m) => m.NovoContrato),
+        canDeactivate: [(tela: NovoContrato) => tela.podeSair()],
+      },
       {
         path: 'financeiro/honorarios',
         title: 'Honorários · Juridora',

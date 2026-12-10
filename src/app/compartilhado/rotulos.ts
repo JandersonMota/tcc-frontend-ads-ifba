@@ -70,3 +70,11 @@ export const TIPO_HONORARIO: Record<string, string> = {
   PARCELADO: 'Parcelado',
   POR_ETAPA: 'Por etapa',
 };
+
+export const STATUS_CONTRATO: Record<string, { rotulo: string; familia: Familia; icone: string }> =
+  {
+    VIGENTE: { rotulo: 'Vigente', familia: 'sucesso', icone: 'check_circle' },
+    VENCIDO: { rotulo: 'Vencido', familia: 'erro', icone: 'warning' },
+    ENCERRADO: { rotulo: 'Encerrado', familia: 'neutro', icone: 'task_alt' },
+    CANCELADO: { rotulo: 'Cancelado', familia: 'neutro', icone: 'cancel' },
+  };

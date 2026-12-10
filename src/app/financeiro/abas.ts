@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-/** Abas locais do financeiro (financeiro.md §2). Contratos, Caixa e Relatórios entram quando existirem. */
+/** Abas locais do financeiro (financeiro.md §2). Caixa e Relatórios entram quando existirem. */
 @Component({
   selector: 'app-abas-do-financeiro',
   imports: [MatTabsModule, RouterLink, RouterLinkActive],
@@ -27,5 +27,6 @@ export class AbasDoFinanceiro {
     { link: '/financeiro/a-receber', rotulo: 'A receber' },
     { link: '/financeiro/a-pagar', rotulo: 'A pagar' },
     { link: '/financeiro/honorarios', rotulo: 'Honorários' },
+    { link: '/financeiro/contratos', rotulo: 'Contratos' },
   ];
 }

@@ -17,6 +17,10 @@ import { excluirDocumentosDoCliente } from '../../api/fn/documentos/excluir-docu
 import { excluirDocumentosDoProcesso } from '../../api/fn/documentos/excluir-documentos-do-processo';
 import { listarDocumentosDoCliente } from '../../api/fn/documentos/listar-documentos-do-cliente';
 import { listarDocumentosDoProcesso } from '../../api/fn/documentos/listar-documentos-do-processo';
+import { anexarDocumentosDoContrato } from '../../api/fn/documentos/anexar-documentos-do-contrato';
+import { baixarDocumentosDoContrato } from '../../api/fn/documentos/baixar-documentos-do-contrato';
+import { excluirDocumentosDoContrato } from '../../api/fn/documentos/excluir-documentos-do-contrato';
+import { listarDocumentosDoContrato } from '../../api/fn/documentos/listar-documentos-do-contrato';
 import { DocumentoResponse } from '../../api/models/documento-response';
 import { PagedModelDocumentoResponse } from '../../api/models/paged-model-documento-response';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
@@ -35,6 +39,12 @@ const OPERACOES = {
     baixar: baixarDocumentosDoCliente,
     excluir: excluirDocumentosDoCliente,
   },
+  contrato: {
+    listar: listarDocumentosDoContrato,
+    anexar: anexarDocumentosDoContrato,
+    baixar: baixarDocumentosDoContrato,
+    excluir: excluirDocumentosDoContrato,
+  },
   processo: {
     listar: listarDocumentosDoProcesso,
     anexar: anexarDocumentosDoProcesso,
@@ -45,7 +55,7 @@ const OPERACOES = {
 // shortcut: só os 50 mais recentes; paginar quando alguém passar disso.
 const TAMANHO = 50;
 
-/** Documentos de um cliente, processo ou atividade: listar, anexar, baixar e excluir (docs/ux-ui/04 §11). */
+/** Documentos de um cliente, processo, atividade ou contrato: listar, anexar, baixar e excluir (docs/ux-ui/04 §11). */
 @Component({
   selector: 'app-documentos',
   imports: [DatePipe, MatButtonModule, MatIconModule],
