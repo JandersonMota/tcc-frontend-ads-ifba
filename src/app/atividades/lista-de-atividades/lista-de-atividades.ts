@@ -9,17 +9,11 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../api/api';
 import { assumir } from '../../api/fn/atividades/assumir';
-import { bloquear } from '../../api/fn/atividades/bloquear';
-import { cancelarAtividade } from '../../api/fn/atividades/cancelar-atividade';
-import { concluir } from '../../api/fn/atividades/concluir';
-import { desbloquear } from '../../api/fn/atividades/desbloquear';
-import { iniciar } from '../../api/fn/atividades/iniciar';
 import { listarAtividade } from '../../api/fn/atividades/listar-atividade';
-import { reabrirAtividade } from '../../api/fn/atividades/reabrir-atividade';
-import { retomar } from '../../api/fn/atividades/retomar';
 import { listarUsuario } from '../../api/fn/usuarios/listar-usuario';
 import { AtividadeResponse } from '../../api/models/atividade-response';
 import { confirmar } from '../../compartilhado/confirmacao';
+import { FEITO, INVERSA, OPERACAO, ROTULO, Transicao, acoes } from '../transicoes';
 import { quando, somarDias } from '../../compartilhado/formatos';
 import { PRIORIDADE, STATUS_ATIVIDADE } from '../../compartilhado/rotulos';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
@@ -27,65 +21,12 @@ import { Sessao } from '../../nucleo/sessao/sessao';
 
 type Visao = 'minhas' | 'fila' | 'todas';
 type Status = AtividadeResponse['status'];
-export type Transicao =
-  'iniciar' | 'concluir' | 'retomar' | 'desbloquear' | 'reabrir' | 'bloquear' | 'cancelar';
 
 const VISOES: Visao[] = ['minhas', 'fila', 'todas'];
 /** Colunas do quadro: "Cancelada" fica de fora (estado final, só poluiria). */
 export const COLUNAS: Status[] = ['A_FAZER', 'EM_ANDAMENTO', 'REFAZER', 'BLOQUEADA', 'CONCLUIDA'];
 // shortcut: uma página de 200 por visão; paginar quando um escritório passar disso.
 const TAMANHO = 200;
-
-const OPERACAO = {
-  iniciar,
-  concluir,
-  retomar,
-  desbloquear,
-  reabrir: reabrirAtividade,
-  bloquear,
-  cancelar: cancelarAtividade,
-};
-const ROTULO: Record<Transicao, string> = {
-  iniciar: 'Iniciar',
-  concluir: 'Concluir',
-  retomar: 'Retomar',
-  desbloquear: 'Desbloquear',
-  reabrir: 'Reabrir',
-  bloquear: 'Bloquear',
-  cancelar: 'Cancelar',
-};
-const FEITO: Record<Transicao, string> = {
-  iniciar: 'Atividade iniciada.',
-  concluir: 'Atividade concluída.',
-  retomar: 'Atividade retomada.',
-  desbloquear: 'Atividade desbloqueada.',
-  reabrir: 'Atividade reaberta.',
-  bloquear: 'Atividade bloqueada.',
-  cancelar: 'Atividade cancelada.',
-};
-/** A transição que desfaz outra, quando existe (docs/ux-ui/04 §5). */
-const INVERSA: Partial<Record<Transicao, Transicao>> = {
-  concluir: 'reabrir',
-  bloquear: 'desbloquear',
-};
-
-/** Ações válidas no status atual: a primária vai na linha, as outras no menu (docs/ux-ui/04 §5). */
-export function acoes(status: Status): { primaria?: Transicao; outras: Transicao[] } {
-  switch (status) {
-    case 'A_FAZER':
-      return { primaria: 'iniciar', outras: ['bloquear', 'cancelar'] };
-    case 'EM_ANDAMENTO':
-      return { primaria: 'concluir', outras: ['bloquear', 'cancelar'] };
-    case 'REFAZER':
-      return { primaria: 'retomar', outras: ['bloquear', 'cancelar'] };
-    case 'BLOQUEADA':
-      return { primaria: 'desbloquear', outras: ['cancelar'] };
-    case 'CONCLUIDA':
-      return { outras: ['reabrir'] };
-    default:
-      return { outras: [] };
-  }
-}
 
 export interface GrupoDeUrgencia {
   titulo: string;

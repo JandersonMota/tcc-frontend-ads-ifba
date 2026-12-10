@@ -6,7 +6,8 @@ import { provideRouter } from '@angular/router';
 import { AtividadeResponse } from '../../api/models/atividade-response';
 import { somarDias } from '../../compartilhado/formatos';
 import { Sessao } from '../../nucleo/sessao/sessao';
-import { ListaDeAtividades, acoes, porUrgencia } from './lista-de-atividades';
+import { acoes } from '../transicoes';
+import { ListaDeAtividades, porUrgencia } from './lista-de-atividades';
 
 const esperar = () => new Promise((r) => setTimeout(r));
 const hoje = new Date().toLocaleDateString('sv-SE');

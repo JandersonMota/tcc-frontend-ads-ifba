@@ -5,6 +5,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Api } from '../../api/api';
+import { anexarDocumentosDaAtividade } from '../../api/fn/documentos/anexar-documentos-da-atividade';
+import { baixarDocumentosDaAtividade } from '../../api/fn/documentos/baixar-documentos-da-atividade';
+import { excluirDocumentosDaAtividade } from '../../api/fn/documentos/excluir-documentos-da-atividade';
+import { listarDocumentosDaAtividade } from '../../api/fn/documentos/listar-documentos-da-atividade';
 import { anexarDocumentosDoCliente } from '../../api/fn/documentos/anexar-documentos-do-cliente';
 import { anexarDocumentosDoProcesso } from '../../api/fn/documentos/anexar-documentos-do-processo';
 import { baixarDocumentosDoCliente } from '../../api/fn/documentos/baixar-documentos-do-cliente';
@@ -19,6 +23,12 @@ import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { confirmar } from '../confirmacao';
 
 const OPERACOES = {
+  atividade: {
+    listar: listarDocumentosDaAtividade,
+    anexar: anexarDocumentosDaAtividade,
+    baixar: baixarDocumentosDaAtividade,
+    excluir: excluirDocumentosDaAtividade,
+  },
   cliente: {
     listar: listarDocumentosDoCliente,
     anexar: anexarDocumentosDoCliente,
@@ -35,7 +45,7 @@ const OPERACOES = {
 // shortcut: só os 50 mais recentes; paginar quando alguém passar disso.
 const TAMANHO = 50;
 
-/** Documentos de um cliente ou processo: listar, anexar, baixar e excluir (docs/ux-ui/04 §11). */
+/** Documentos de um cliente, processo ou atividade: listar, anexar, baixar e excluir (docs/ux-ui/04 §11). */
 @Component({
   selector: 'app-documentos',
   imports: [DatePipe, MatButtonModule, MatIconModule],
