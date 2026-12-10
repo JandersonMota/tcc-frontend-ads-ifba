@@ -1,0 +1,251 @@
+<app-abas-do-financeiro>
+  <header class="topo">
+    <h1>Relatórios</h1>
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="exportando() || !!problemaNoPeriodo()"
+      [attr.aria-busy]="exportando()"
+      (click)="exportar()"
+    >
+      <mat-icon aria-hidden="true">download</mat-icon>
+      {{ exportando() ? 'Exportando…' : 'Exportar CSV' }}
+    </button>
+  </header>
+
+  <div class="filtros">
+    <mat-button-toggle-group
+      aria-label="Relatório"
+      [value]="relatorio()"
+      (change)="navegar({ relatorio: $event.value === 'fluxo' ? null : $event.value })"
+      hideSingleSelectionIndicator
+    >
+      @for (r of relatorios; track r[0]) {
+        <mat-button-toggle [value]="r[0]">{{ r[1] }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+    <mat-button-toggle-group
+      aria-label="Período"
+      [value]="periodo()"
+      (change)="escolherPeriodo($event.value)"
+      hideSingleSelectionIndicator
+    >
+      @for (a of atalhos; track a[0]) {
+        <mat-button-toggle [value]="a[0]">{{ a[1] }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+  </div>
+
+  @if (periodo() === 'personalizado') {
+    <div class="datas">
+      <mat-form-field appearance="outline">
+        <mat-label>De</mat-label>
+        <input
+          matInput
+          type="date"
+          [value]="intervalo().de"
+          (change)="navegar({ de: $any($event.target).value || null })"
+        />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Até</mat-label>
+        <input
+          matInput
+          type="date"
+          [value]="intervalo().ate"
+          (change)="navegar({ ate: $any($event.target).value || null })"
+        />
+      </mat-form-field>
+    </div>
+  }
+
+  @if (problemaNoPeriodo(); as problema) {
+    <div class="aviso" role="alert">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ problema }}</span>
+    </div>
+  } @else if (estado() === 'sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso ao financeiro. Fale com o proprietário do escritório.</p>
+    </div>
+  } @else if (estado() === 'erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar o relatório.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  } @else if (estado() === 'carregando') {
+    <p class="estado" role="status">Carregando o relatório…</p>
+  } @else {
+    <p class="secundario periodo">
+      {{ intervalo().de | date: 'dd/MM/yyyy' : 'UTC' }} a
+      {{ intervalo().ate | date: 'dd/MM/yyyy' : 'UTC' }}
+    </p>
+
+    @switch (relatorio()) {
+      @case ('fluxo') {
+        @if (fluxo(); as f) {
+          @let rotulo = f.agrupamento === 'DIA' ? 'dd/MM' : 'MMM/yy';
+          <section class="valores" aria-label="Totais do período">
+            <div>
+              <span class="rotulo">Saldo antes do período</span>
+              <strong class="numero">{{ moeda(f.saldoAnterior) }}</strong>
+            </div>
+            <div>
+              <span class="rotulo">Receitas</span>
+              <strong class="numero entrada">{{ moeda(f.totais.receitas) }}</strong>
+            </div>
+            <div>
+              <span class="rotulo">Despesas</span>
+              <strong class="numero saida">{{ moeda(f.totais.despesas) }}</strong>
+            </div>
+            <div>
+              <span class="rotulo">Saldo final</span>
+              <strong class="numero" [class.saida]="f.totais.saldoFinal < 0">{{
+                moeda(f.totais.saldoFinal)
+              }}</strong>
+            </div>
+            <div>
+              <span class="rotulo">Projetado</span>
+              <strong class="numero" [class.saida]="f.totais.saldoProjetadoFinal < 0">{{
+                moeda(f.totais.saldoProjetadoFinal)
+              }}</strong>
+            </div>
+          </section>
+
+          <!-- O gráfico repete a tabela abaixo; leitor de tela usa a tabela. -->
+          <div class="grafico" aria-hidden="true">
+            @for (l of f.linhas; track l.inicio) {
+              <div class="coluna">
+                <div class="barras">
+                  <span class="barra-v receita">
+                    <span class="projetado" [style.height.%]="(l.aReceber / escala()) * 100"></span>
+                    <span class="realizado" [style.height.%]="(l.receitas / escala()) * 100"></span>
+                  </span>
+                  <span class="barra-v despesa">
+                    <span class="projetado" [style.height.%]="(l.aPagar / escala()) * 100"></span>
+                    <span class="realizado" [style.height.%]="(l.despesas / escala()) * 100"></span>
+                  </span>
+                </div>
+                <span class="rotulo-x">{{ l.inicio | date: rotulo : 'UTC' }}</span>
+              </div>
+            }
+          </div>
+          <p class="legenda" aria-hidden="true">
+            <span><i class="receita"></i> Receitas</span>
+            <span><i class="despesa"></i> Despesas</span>
+            <span><i class="tracejado"></i> Projetado (contas em aberto)</span>
+          </p>
+
+          <details>
+            <summary>Ver como tabela</summary>
+            <div class="tabela">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ f.agrupamento === 'DIA' ? 'Dia' : 'Mês' }}</th>
+                    <th scope="col" class="num">Receitas</th>
+                    <th scope="col" class="num">Despesas</th>
+                    <th scope="col" class="num">Saldo</th>
+                    <th scope="col" class="num">Acumulado</th>
+                    <th scope="col" class="num">A receber</th>
+                    <th scope="col" class="num">A pagar</th>
+                    <th scope="col" class="num">Projetado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (l of f.linhas; track l.inicio) {
+                    <tr>
+                      <th scope="row" class="numero">{{ l.inicio | date: rotulo : 'UTC' }}</th>
+                      <td class="num">{{ moeda(l.receitas) }}</td>
+                      <td class="num">{{ moeda(l.despesas) }}</td>
+                      <td class="num" [class.saida]="l.saldo < 0">{{ moeda(l.saldo) }}</td>
+                      <td class="num">{{ moeda(l.saldoAcumulado) }}</td>
+                      <td class="num">{{ moeda(l.aReceber) }}</td>
+                      <td class="num">{{ moeda(l.aPagar) }}</td>
+                      <td class="num">{{ moeda(l.saldoProjetado) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        }
+      }
+      @case ('categoria') {
+        @if (categorias(); as c) {
+          <div class="colunas">
+            @for (
+              grupo of [
+                { titulo: 'Receitas', classe: 'receita', dados: c.receitas },
+                { titulo: 'Despesas', classe: 'despesa', dados: c.despesas },
+              ];
+              track grupo.titulo
+            ) {
+              <section>
+                <h2>
+                  {{ grupo.titulo }} <span class="numero">{{ moeda(grupo.dados.total) }}</span>
+                </h2>
+                @if (grupo.dados.itens.length) {
+                  <!-- Os números estão no texto: a lista vale como tabela. -->
+                  <ul class="barras-h">
+                    @for (i of grupo.dados.itens; track i.categoriaId) {
+                      <li>
+                        <span class="nome">{{ i.nome ?? 'Sem categoria' }}</span>
+                        <span class="trilho" aria-hidden="true"
+                          ><span [class]="grupo.classe" [style.width.%]="i.percentual"></span
+                        ></span>
+                        <span class="num">{{ moeda(i.valor) }} · {{ i.percentual }}%</span>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="secundario">Nenhum lançamento no período.</p>
+                }
+              </section>
+            }
+          </div>
+        }
+      }
+      @case ('centro') {
+        @if (centros(); as c) {
+          @if (c.itens.length) {
+            <div class="tabela">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Centro de custo</th>
+                    <th scope="col" class="num">Receitas</th>
+                    <th scope="col" class="num">Despesas</th>
+                    <th scope="col" class="num">Resultado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (i of c.itens; track i.centroCustoId) {
+                    <tr>
+                      <th scope="row">{{ i.nome ?? 'Sem centro de custo' }}</th>
+                      <td class="num">{{ moeda(i.receitas) }}</td>
+                      <td class="num">{{ moeda(i.despesas) }}</td>
+                      <td class="num" [class.saida]="i.saldo < 0">{{ moeda(i.saldo) }}</td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    <td class="num">{{ moeda(c.receitas) }}</td>
+                    <td class="num">{{ moeda(c.despesas) }}</td>
+                    <td class="num" [class.saida]="c.saldo < 0">{{ moeda(c.saldo) }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          } @else {
+            <p class="secundario">Nenhum lançamento no período.</p>
+          }
+        }
+      }
+    }
+  }
+</app-abas-do-financeiro>

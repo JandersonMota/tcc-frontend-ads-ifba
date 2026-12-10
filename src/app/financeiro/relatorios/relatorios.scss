@@ -1,0 +1,208 @@
+:host {
+  display: block;
+}
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 16px 0 4px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+h2 {
+  margin: 24px 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.secundario,
+.rotulo,
+th {
+  color: var(--jd-texto-secundario);
+}
+.tabela {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--jd-divisoria);
+  text-align: left;
+}
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.num,
+.numero {
+  font-variant-numeric: tabular-nums;
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}
+.valores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  padding: 16px;
+  border: 1px solid var(--jd-divisoria);
+  border-radius: 8px;
+}
+.valores > div {
+  display: flex;
+  flex-direction: column;
+}
+.valores strong {
+  font-size: 1.25rem;
+}
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--jd-info-fundo, var(--jd-divisoria));
+}
+
+.filtros,
+.datas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 16px 0 0;
+}
+.periodo {
+  margin: 16px 0 8px;
+}
+.entrada,
+.receita {
+  color: var(--jd-sucesso);
+}
+.saida,
+.despesa {
+  color: var(--jd-erro-texto);
+}
+tfoot th,
+tfoot td {
+  font-weight: 600;
+}
+th[scope='row'] {
+  font-weight: normal;
+  color: inherit;
+}
+details {
+  margin: 8px 0 24px;
+}
+summary {
+  cursor: pointer;
+  color: var(--jd-primaria);
+}
+
+// Colunas do fluxo: realizado cheio, projetado tracejado em cima.
+.grafico {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 220px;
+  margin-top: 24px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.coluna {
+  display: flex;
+  flex: 1 0 28px;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+.barras {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+  justify-content: center;
+}
+.barra-v {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 40%;
+  max-width: 24px;
+  height: 100%;
+}
+.barra-v span {
+  display: block;
+}
+.barra-v .realizado {
+  background: currentColor;
+}
+.barra-v .projetado {
+  border: 2px dashed currentColor;
+  border-bottom: 0;
+  box-sizing: border-box;
+}
+.rotulo-x {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--jd-texto-secundario);
+  white-space: nowrap;
+}
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.875rem;
+}
+.legenda i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  background: currentColor;
+}
+.legenda .tracejado {
+  background: none;
+  border: 2px dashed var(--jd-texto-secundario);
+  box-sizing: border-box;
+}
+
+// Barras horizontais por categoria.
+.colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0 32px;
+}
+.barras-h {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.barras-h li {
+  display: grid;
+  grid-template-columns: minmax(8ch, 1fr) 2fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+.trilho {
+  display: block;
+  height: 12px;
+}
+.trilho span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+}
