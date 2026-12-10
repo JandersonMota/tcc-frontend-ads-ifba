@@ -266,15 +266,34 @@
 
     <mat-tab label="Prazos e audiências">
       <div class="aba">
-        <mat-button-toggle-group
-          [value]="filtroAgenda()"
-          (change)="filtroAgenda.set($event.value)"
-          hideSingleSelectionIndicator
-          aria-label="Mostrar"
-        >
-          <mat-button-toggle value="abertos">Em aberto</mat-button-toggle>
-          <mat-button-toggle value="todos">Todos</mat-button-toggle>
-        </mat-button-toggle-group>
+        <div class="topo-agenda">
+          <mat-button-toggle-group
+            [value]="filtroAgenda()"
+            (change)="filtroAgenda.set($event.value)"
+            hideSingleSelectionIndicator
+            aria-label="Mostrar"
+          >
+            <mat-button-toggle value="abertos">Em aberto</mat-button-toggle>
+            <mat-button-toggle value="todos">Todos</mat-button-toggle>
+          </mat-button-toggle-group>
+          @if (podeEditar() && ativo()) {
+            <span class="botoes">
+              <button mat-stroked-button type="button" (click)="novoPrazo()">
+                <mat-icon aria-hidden="true">add</mat-icon>
+                Prazo
+              </button>
+              <button mat-stroked-button type="button" (click)="novaAudiencia()">
+                <mat-icon aria-hidden="true">add</mat-icon>
+                Audiência
+              </button>
+            </span>
+          }
+        </div>
+        @if (podeEditar() && !ativo()) {
+          <p class="secundario">
+            Prazos e audiências só podem ser registrados em processos ativos.
+          </p>
+        }
 
         @if (erroAgenda()) {
           <div class="estado" role="alert">
@@ -324,6 +343,7 @@
                         <button mat-stroked-button type="button" (click)="cumprir(prazo)">
                           Cumprir
                         </button>
+                        <button mat-button type="button" (click)="editar(item)">Editar</button>
                         <button mat-button type="button" (click)="cancelar(item)">Cancelar</button>
                       } @else {
                         <button mat-button type="button" (click)="reabrir(item)">Reabrir</button>
@@ -362,6 +382,7 @@
                         <button mat-stroked-button type="button" (click)="realizar(audiencia)">
                           Marcar como realizada
                         </button>
+                        <button mat-button type="button" (click)="editar(item)">Editar</button>
                         <button mat-button type="button" (click)="cancelar(item)">Cancelar</button>
                       } @else {
                         <button mat-button type="button" (click)="reabrir(item)">Reabrir</button>

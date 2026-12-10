@@ -14,6 +14,7 @@ import { listarAudiencia } from '../../api/fn/audiencias-do-processo/listar-audi
 import { reabrirAudiencia } from '../../api/fn/audiencias-do-processo/reabrir-audiencia';
 import { realizar } from '../../api/fn/audiencias-do-processo/realizar';
 import { listarEnvolvidos } from '../../api/fn/envolvidos-do-processo/listar-envolvidos';
+import { abrirAudiencia, abrirPrazo } from './compromissos';
 import { cancelarPrazo } from '../../api/fn/prazos-do-processo/cancelar-prazo';
 import { cumprir } from '../../api/fn/prazos-do-processo/cumprir';
 import { listarPrazo } from '../../api/fn/prazos-do-processo/listar-prazo';
@@ -264,6 +265,34 @@ export class FichaDoProcesso {
   }
 
   // Prazos e audiências
+
+  /** Quem a ficha já conhece, para o responsável quando não há acesso aos usuários. */
+  private pessoas() {
+    return Object.entries(this.nomes()).map(([id, nome]) => ({ id, nome }));
+  }
+
+  async novoPrazo(): Promise<void> {
+    if (await abrirPrazo(this.dialog, { processoId: this.id(), pessoas: this.pessoas() }))
+      await this.mudarCompromisso(() => Promise.resolve(), 'Prazo registrado.');
+  }
+
+  async novaAudiencia(): Promise<void> {
+    if (await abrirAudiencia(this.dialog, { processoId: this.id(), pessoas: this.pessoas() }))
+      await this.mudarCompromisso(() => Promise.resolve(), 'Audiência agendada.');
+  }
+
+  async editar(item: Compromisso): Promise<void> {
+    const dados = { processoId: this.id(), pessoas: this.pessoas() };
+    const salvo =
+      item.tipo === 'prazo'
+        ? await abrirPrazo(this.dialog, { ...dados, item: item.prazo })
+        : await abrirAudiencia(this.dialog, { ...dados, item: item.audiencia });
+    if (salvo)
+      await this.mudarCompromisso(
+        () => Promise.resolve(),
+        item.tipo === 'prazo' ? 'Prazo alterado.' : 'Audiência alterada.',
+      );
+  }
 
   cumprir(prazo: PrazoResponse): Promise<void> {
     return this.mudarCompromisso(
