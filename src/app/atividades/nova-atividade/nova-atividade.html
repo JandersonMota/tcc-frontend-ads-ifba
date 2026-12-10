@@ -165,6 +165,11 @@
 
     <div class="acoes">
       <a mat-button [routerLink]="id() ? ['/atividades', id()] : '/atividades'">Cancelar</a>
+      @if (!id() && sessao.pode('ATIVIDADE_DELEGAR')) {
+        <button mat-stroked-button type="button" [disabled]="enviando()" (click)="enviar(true)">
+          Criar e delegar…
+        </button>
+      }
       <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
         @if (id()) {
           {{ enviando() ? 'Salvando…' : 'Salvar alterações' }}

@@ -28,6 +28,7 @@ import { quando } from '../../compartilhado/formatos';
 import { PRIORIDADE, STATUS_ATIVIDADE } from '../../compartilhado/rotulos';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
+import { abrirDelegar, podeDelegar } from '../delegar/delegar';
 import { FEITO, INVERSA, OPERACAO, ROTULO, Transicao, acoes } from '../transicoes';
 
 type Aba = 'comentarios' | 'historico' | 'documentos';
@@ -136,6 +137,10 @@ export class DetalheDaAtividade {
     return (
       !!a && (a.responsavelId === this.sessao.perfil()?.id || this.sessao.pode('ATIVIDADE_EDITAR'))
     );
+  });
+  readonly podeDelegar = computed(() => {
+    const a = this.atividade();
+    return !!a && this.sessao.pode('ATIVIDADE_DELEGAR') && podeDelegar(a);
   });
   /** O comentário mais recente com o motivo do bloqueio, para a faixa. */
   readonly bloqueio = computed(() =>
@@ -267,6 +272,14 @@ export class DetalheDaAtividade {
     } finally {
       this.comentando.set(false);
     }
+  }
+
+  async delegar(): Promise<void> {
+    const delegacao = await abrirDelegar(this.dialog, this.atividade()!);
+    if (!delegacao) return;
+    this.atividade.set(delegacao.atividade);
+    this.avisos.open(delegacao.mensagem, undefined, { duration: 5000 });
+    void this.carregarHistorico();
   }
 
   async excluir(): Promise<void> {
