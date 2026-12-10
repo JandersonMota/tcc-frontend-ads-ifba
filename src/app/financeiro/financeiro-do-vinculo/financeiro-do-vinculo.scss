@@ -1,0 +1,98 @@
+:host {
+  display: block;
+}
+.valores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  padding: 16px;
+  border: 1px solid var(--jd-divisoria);
+  border-radius: 8px;
+}
+.valores > div {
+  display: flex;
+  flex-direction: column;
+}
+.valores strong {
+  font-size: 1.25rem;
+}
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 24px;
+}
+h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.secundario,
+.rotulo,
+th,
+.badge.neutro {
+  color: var(--jd-texto-secundario);
+}
+.erro,
+.badge.erro {
+  color: var(--jd-erro-texto);
+}
+.badge.sucesso {
+  color: var(--jd-sucesso);
+}
+.badge.informacao {
+  color: var(--jd-info-texto);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.badge mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.tabela {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--jd-divisoria);
+  text-align: left;
+}
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.num,
+.numero {
+  font-variant-numeric: tabular-nums;
+}
+.itens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.itens li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.itens .num {
+  margin-left: auto;
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}

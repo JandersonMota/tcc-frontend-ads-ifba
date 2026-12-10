@@ -20,12 +20,13 @@ import { Documentos } from '../../compartilhado/documentos/documentos';
 import { DocumentoPipe, TelefonePipe } from '../../compartilhado/formatos';
 import { ESTADO_CIVIL, STATUS_PROCESSO, rotulo } from '../../compartilhado/rotulos';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
+import { FinanceiroDoVinculo } from '../../financeiro/financeiro-do-vinculo/financeiro-do-vinculo';
 import { Sessao } from '../../nucleo/sessao/sessao';
 
 type Estado = 'carregando' | 'pronto' | 'erro' | 'nao-encontrado' | 'sem-permissao';
-type Aba = 'dados' | 'processos' | 'documentos';
+type Aba = 'dados' | 'processos' | 'financeiro' | 'documentos';
 
-const ABAS: Aba[] = ['dados', 'processos', 'documentos'];
+const ABAS: Aba[] = ['dados', 'processos', 'financeiro', 'documentos'];
 // shortcut: só a 1ª página de processos; paginar quando um cliente passar disso.
 const TAMANHO = 50;
 
@@ -45,6 +46,7 @@ const TAMANHO = 50;
     DocumentoPipe,
     TelefonePipe,
     Documentos,
+    FinanceiroDoVinculo,
   ],
   templateUrl: './ficha-do-cliente.html',
   styleUrl: './ficha-do-cliente.scss',
@@ -60,7 +62,11 @@ export class FichaDoCliente {
   readonly aba = input<Aba, string | undefined>('dados', {
     transform: (v) => (ABAS.includes(v as Aba) ? (v as Aba) : 'dados'),
   });
-  readonly indiceAba = computed(() => ABAS.indexOf(this.aba()));
+  /** A aba Financeiro só existe para quem vê o financeiro. */
+  readonly abas = computed(() =>
+    ABAS.filter((a) => a !== 'financeiro' || this.sessao.pode('FINANCEIRO_VISUALIZAR')),
+  );
+  readonly indiceAba = computed(() => Math.max(0, this.abas().indexOf(this.aba())));
 
   readonly estado = signal<Estado>('carregando');
   readonly cliente = signal<ClienteResponse | null>(null);
@@ -107,7 +113,7 @@ export class FichaDoCliente {
 
   mudarAba(indice: number): void {
     this.router.navigate([], {
-      queryParams: { aba: indice ? ABAS[indice] : null },
+      queryParams: { aba: indice ? this.abas()[indice] : null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

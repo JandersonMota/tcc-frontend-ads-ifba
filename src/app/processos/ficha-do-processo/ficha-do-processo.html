@@ -435,6 +435,17 @@
       </div>
     </mat-tab>
 
+    @if (sessao.pode('FINANCEIRO_VISUALIZAR')) {
+      <mat-tab label="Financeiro">
+        <app-financeiro-do-vinculo
+          class="aba"
+          vinculo="processo"
+          [id]="p.id"
+          [clienteId]="p.clientes.length === 1 ? p.clientes[0].id : undefined"
+        />
+      </mat-tab>
+    }
+
     <mat-tab [label]="'Documentos' + (totalDocumentos() === null ? '' : ' ' + totalDocumentos())">
       <app-documentos
         class="aba"
