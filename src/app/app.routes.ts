@@ -183,6 +183,11 @@ export const routes: Routes = [
         loadComponent: () => import('./configuracoes/auditoria/auditoria').then((m) => m.Auditoria),
       },
       {
+        path: 'configuracoes/dados',
+        title: 'Dados do escritório · Juridora',
+        loadComponent: () => import('./configuracoes/dados/dados').then((m) => m.Dados),
+      },
+      {
         path: 'perfil',
         title: 'Meu perfil · Juridora',
         loadComponent: () => import('./perfil/perfil').then((m) => m.Perfil),

@@ -1,0 +1,127 @@
+<h1>Dados do escritório</h1>
+<p class="secundario">Os arquivos ficam disponíveis por 7 dias. Só um pedido é gerado por vez.</p>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando…</p>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Só o proprietário do escritório pode exportar os dados ou fazer backup.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar os pedidos.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    <div class="cartoes">
+      <section aria-labelledby="titulo-exportar">
+        <h2 id="titulo-exportar">Exportar dados</h2>
+        <fieldset>
+          <legend>Escolha o que exportar</legend>
+          <div class="conjuntos">
+            @for (c of CONJUNTOS; track c.codigo) {
+              <mat-checkbox
+                [checked]="escolhidos().includes(c.codigo)"
+                (change)="alternar(c.codigo, $event.checked)"
+              >
+                {{ c.rotulo }}
+              </mat-checkbox>
+            }
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Formato</legend>
+          <mat-radio-group
+            class="formatos"
+            [value]="formato()"
+            (change)="formato.set($event.value)"
+            aria-label="Formato"
+          >
+            <mat-radio-button value="CSV"
+              >CSV: abre no Excel ou no Google Planilhas</mat-radio-button
+            >
+            <mat-radio-button value="JSON">JSON: para importar em outro sistema</mat-radio-button>
+          </mat-radio-group>
+        </fieldset>
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="ocupado() || !escolhidos().length"
+          (click)="exportar()"
+        >
+          Exportar
+        </button>
+      </section>
+
+      <section aria-labelledby="titulo-backup">
+        <h2 id="titulo-backup">Fazer backup completo</h2>
+        <p>
+          Um arquivo ZIP com todos os dados e documentos do escritório, para guardar fora do
+          Juridora.
+        </p>
+        <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="pedir('backup')">
+          Fazer backup
+        </button>
+      </section>
+    </div>
+    @if (ocupado()) {
+      <p class="aviso" role="status">
+        <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+        {{ AGUARDE }}
+      </p>
+    }
+
+    <h2>Pedidos recentes</h2>
+    @if (!pedidos().length) {
+      <p class="secundario">Nenhum pedido ainda.</p>
+    }
+    <ul class="pedidos" aria-live="polite">
+      @for (s of pedidos(); track s.id) {
+        <li>
+          <span [class]="'status ' + s.status">
+            <mat-icon aria-hidden="true">{{ STATUS[s.status].icone }}</mat-icon>
+            {{ STATUS[s.status].rotulo }}
+          </span>
+          <span class="detalhes">
+            <strong>{{ descricao(s) }}</strong>
+            <span class="secundario">
+              pedido em {{ s.solicitadaEm | date: 'dd/MM HH:mm' }}
+              @if (s.status === 'CONCLUIDA') {
+                @if (s.tamanho !== null) {
+                  · {{ tamanho(s.tamanho) }}
+                }
+                @if (s.expiraEm) {
+                  · {{ expiracao(s.expiraEm) }}
+                }
+              }
+            </span>
+          </span>
+          @switch (s.status) {
+            @case ('CONCLUIDA') {
+              <button mat-stroked-button type="button" (click)="baixar(s)">
+                <mat-icon aria-hidden="true">download</mat-icon>
+                Baixar
+              </button>
+            }
+            @case ('FALHOU') {
+              <button mat-button type="button" [disabled]="ocupado()" (click)="repetir(s)">
+                Tentar de novo
+              </button>
+            }
+            @case ('EXPIRADA') {
+              <button mat-button type="button" [disabled]="ocupado()" (click)="repetir(s)">
+                Pedir de novo
+              </button>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+}
