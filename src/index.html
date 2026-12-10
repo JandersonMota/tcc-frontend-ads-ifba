@@ -16,6 +16,13 @@
       href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined"
       rel="stylesheet"
     />
+    <script>
+      // Tema escolhido em Meu perfil, antes do Angular carregar (nucleo/layout/tema.ts).
+      try {
+        var tema = localStorage.getItem('juridora:tema');
+        if (tema === 'claro' || tema === 'escuro') document.documentElement.classList.add(tema);
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <app-root></app-root>

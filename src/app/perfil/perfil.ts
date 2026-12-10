@@ -1,9 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { Api } from '../api/api';
 import { consultarEscritorio } from '../api/fn/escritorio/consultar-escritorio';
 import { permissoesPorArea } from '../compartilhado/permissoes';
+import { Tema } from '../nucleo/layout/tema';
 import { Sessao } from '../nucleo/sessao/sessao';
 
 /**
@@ -12,11 +14,12 @@ import { Sessao } from '../nucleo/sessao/sessao';
  */
 @Component({
   selector: 'app-perfil',
-  imports: [MatButtonModule, MatIconModule],
+  imports: [MatButtonModule, MatButtonToggleModule, MatIconModule],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })
 export class Perfil {
+  readonly tema = inject(Tema);
   readonly sessao = inject(Sessao);
   private readonly api = inject(Api);
   readonly escritorio = signal<string | null>(null);

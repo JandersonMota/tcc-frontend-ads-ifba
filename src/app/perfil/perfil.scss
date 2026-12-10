@@ -53,3 +53,9 @@ button {
   text-align: center;
   color: var(--jd-texto-secundario);
 }
+.preferencia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}

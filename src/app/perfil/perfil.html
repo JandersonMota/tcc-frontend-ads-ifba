@@ -28,6 +28,23 @@
     <p class="dica">Alterações de permissão valem a partir do próximo login.</p>
   </section>
 
+  <section aria-labelledby="titulo-preferencias">
+    <h2 id="titulo-preferencias">Preferências</h2>
+    <p class="preferencia">
+      <span id="rotulo-tema">Tema</span>
+      <mat-button-toggle-group
+        aria-labelledby="rotulo-tema"
+        [value]="tema.preferencia()"
+        (change)="tema.escolher($event.value)"
+      >
+        <mat-button-toggle value="automatico">Automático</mat-button-toggle>
+        <mat-button-toggle value="claro">Claro</mat-button-toggle>
+        <mat-button-toggle value="escuro">Escuro</mat-button-toggle>
+      </mat-button-toggle-group>
+    </p>
+    <p class="dica">Automático segue o tema do seu sistema.</p>
+  </section>
+
   <button mat-stroked-button type="button" (click)="sessao.sair()">
     <mat-icon aria-hidden="true">logout</mat-icon>
     Sair do Juridora

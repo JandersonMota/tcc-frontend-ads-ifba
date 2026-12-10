@@ -39,7 +39,7 @@ export type RespostaConfirmacao = 'confirmar' | 'alternativa' | undefined;
   styles: `
     .destrutivo {
       --mat-button-filled-container-color: var(--jd-erro);
-      --mat-button-filled-label-text-color: #fff;
+      --mat-button-filled-label-text-color: var(--jd-sobre-cor);
     }
   `,
 })
