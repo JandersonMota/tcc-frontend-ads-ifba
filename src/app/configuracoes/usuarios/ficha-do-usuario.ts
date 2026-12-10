@@ -22,6 +22,7 @@ import { Sessao } from '../../nucleo/sessao/sessao';
 import { ehDoProprietario } from './grupos';
 import { PermissoesDoUsuario } from './permissoes-do-usuario';
 import { DadosTrocarGrupo, TrocarGrupo } from './trocar-grupo';
+import { tituloComNome } from '../../nucleo/layout/titulo';
 
 /** Ficha do usuário (T34, HU08, HU10, HU30): dados, grupo, situação e, para o proprietário, permissões. */
 @Component({
@@ -48,6 +49,7 @@ export class FichaDoUsuario {
     'carregando',
   );
   readonly usuario = signal<UsuarioResponse | null>(null);
+  private readonly titulo = tituloComNome(this.usuario, (u) => u.nome, 'Usuários');
   readonly grupos = signal<GrupoResponse[]>([]);
   /** Permissões por grupo; só o proprietário consegue ler. */
   readonly permissoes = signal(new Map<string, string[]>());

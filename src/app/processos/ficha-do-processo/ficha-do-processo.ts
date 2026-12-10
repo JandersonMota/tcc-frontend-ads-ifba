@@ -40,6 +40,7 @@ import { FinanceiroDoVinculo } from '../../financeiro/financeiro-do-vinculo/fina
 import { Sessao } from '../../nucleo/sessao/sessao';
 import { AtividadesDoProcesso } from './atividades-do-processo';
 import { Movimentacoes } from './movimentacoes';
+import { tituloComNome } from '../../nucleo/layout/titulo';
 
 type Estado = 'carregando' | 'pronto' | 'erro' | 'nao-encontrado' | 'sem-permissao';
 type Aba =
@@ -112,6 +113,7 @@ export class FichaDoProcesso {
 
   readonly estado = signal<Estado>('carregando');
   readonly processo = signal<ProcessoResponse | null>(null);
+  private readonly titulo = tituloComNome(this.processo, (p) => p.numeroCnj, 'Processos');
   readonly envolvidos = signal<EnvolvidosResponse | null>(null);
   readonly prazos = signal<PrazoResponse[] | null>(null);
   readonly audiencias = signal<AudienciaResponse[] | null>(null);

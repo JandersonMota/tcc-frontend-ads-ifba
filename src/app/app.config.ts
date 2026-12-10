@@ -10,9 +10,10 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { MatIconRegistry } from '@angular/material/icon';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 import { autenticacaoInterceptor } from './nucleo/http/autenticacao.interceptor';
+import { TituloDaPagina } from './nucleo/layout/titulo';
 import { Sessao } from './nucleo/sessao/sessao';
 
 registerLocaleData(localePt);
@@ -22,6 +23,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // Parâmetros da URL (?voltar=) chegam aos componentes como input().
     provideRouter(routes, withComponentInputBinding()),
+    // Nas fichas, o título da aba leva o nome do registro.
+    { provide: TitleStrategy, useExisting: TituloDaPagina },
     provideHttpClient(withFetch(), withInterceptors([autenticacaoInterceptor])),
     // Ícones do Material Symbols, já carregado no index.html.
     provideAppInitializer(() => {

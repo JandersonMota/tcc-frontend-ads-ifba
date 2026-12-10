@@ -24,6 +24,7 @@ import { STATUS_CONTRATO, TIPO_HONORARIO } from '../../compartilhado/rotulos';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
 import { situacaoDoContrato } from './contratos';
+import { tituloComNome } from '../../nucleo/layout/titulo';
 
 type Acao = 'encerrar' | 'cancelar' | 'reabrir';
 const ACOES = {
@@ -71,6 +72,7 @@ export class FichaDoContrato {
     'carregando',
   );
   readonly contrato = signal<ContratoResponse | null>(null);
+  private readonly titulo = tituloComNome(this.contrato, (c) => c.objeto, 'Contratos');
   readonly honorarios = signal<HonorarioResponse[] | null>(null);
   readonly erroHonorarios = signal(false);
   readonly cliente = signal<string | null>(null);
