@@ -4,6 +4,7 @@ import type { NovoHonorario } from './financeiro/honorarios/novo-honorario';
 import type { NovaConta } from './financeiro/nova-conta/nova-conta';
 import type { NovaAtividade } from './atividades/nova-atividade/nova-atividade';
 import type { NovoCliente } from './clientes/novo-cliente/novo-cliente';
+import type { Grupos } from './configuracoes/grupos/grupos';
 import type { NovoUsuario } from './configuracoes/usuarios/novo-usuario';
 import type { NovoProcesso } from './processos/novo-processo/novo-processo';
 import { autenticadoGuard } from './nucleo/sessao/autenticado.guard';
@@ -158,6 +159,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./configuracoes/usuarios/novo-usuario').then((m) => m.NovoUsuario),
         canDeactivate: [(tela: NovoUsuario) => tela.podeSair()],
+      },
+      {
+        path: 'configuracoes/grupos',
+        title: 'Grupos e permissões · Juridora',
+        loadComponent: () => import('./configuracoes/grupos/grupos').then((m) => m.Grupos),
+        canDeactivate: [(tela: Grupos) => tela.podeSair()],
       },
       {
         path: 'perfil',

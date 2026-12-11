@@ -1,0 +1,148 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { of } from 'rxjs';
+import { Sessao } from '../../nucleo/sessao/sessao';
+import { Grupos } from './grupos';
+import { MATRIZ, marcar } from './matriz';
+
+const esperar = () => new Promise((r) => setTimeout(r));
+const grupos = [
+  { id: 'g-prop', nome: 'Proprietário', padrao: true },
+  { id: 'g-ger', nome: 'Gerente', padrao: true },
+];
+const clientes = MATRIZ[0];
+
+describe('matriz de permissões', () => {
+  it('cobre cada permissão do backend uma vez', () => {
+    const codigos = MATRIZ.flatMap((l) => [
+      l.ver,
+      l.criar,
+      l.editar,
+      l.excluir,
+      ...l.outras.map(([c]) => c),
+    ]).filter(Boolean);
+    expect(new Set(codigos).size).toBe(codigos.length);
+    expect(codigos.length).toBe(23);
+  });
+
+  it('marca o Ver junto e desmarca a linha ao tirar o Ver', () => {
+    let s = marcar(new Set(), clientes, 'CLIENTE_EXCLUIR', true);
+    expect([...s].sort()).toEqual(['CLIENTE_EXCLUIR', 'CLIENTE_VISUALIZAR']);
+    s = marcar(new Set([...s, 'PROCESSO_VISUALIZAR']), clientes, 'CLIENTE_VISUALIZAR', false);
+    expect([...s]).toEqual(['PROCESSO_VISUALIZAR']);
+  });
+});
+
+describe('Grupos', () => {
+  let http: HttpTestingController;
+  let dialog: { open: ReturnType<typeof vi.fn> };
+
+  function preparar(proprietario: boolean) {
+    dialog = { open: vi.fn(() => ({ afterClosed: () => of('confirmar') })) };
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MatDialog, useValue: dialog },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    TestBed.inject(Sessao).perfil.set({
+      id: 'u0',
+      nome: 'Helena',
+      email: 'h@x.br',
+      escritorioId: 'e1',
+      proprietario,
+      permissoes: ['USUARIO_GERENCIAR'],
+    });
+  }
+
+  it('abre o 1º grupo editável, conta os afetados e salva o conjunto inteiro', async () => {
+    preparar(true);
+    const tela = TestBed.createComponent(Grupos);
+    await esperar();
+    http.expectOne((r) => r.url.endsWith('/api/grupos')).flush(grupos);
+    await esperar();
+    http
+      .expectOne((r) => r.url.endsWith('/api/usuarios'))
+      .flush({
+        content: [
+          { id: 'u1', grupoId: 'g-ger', ativo: true },
+          { id: 'u2', grupoId: 'g-ger', ativo: true },
+          { id: 'u3', grupoId: 'g-ger', ativo: false },
+        ],
+        page: { totalElements: 3, number: 0, size: 100, totalPages: 1 },
+      });
+    http
+      .expectOne((r) => r.url.endsWith('/api/grupos/g-ger'))
+      .flush({ ...grupos[1], permissoes: ['CLIENTE_VISUALIZAR'] });
+    await esperar();
+
+    const c = tela.componentInstance;
+    c.alternar(MATRIZ[1], 'PROCESSO_CRIAR', true);
+    tela.detectChanges();
+    expect(tela.nativeElement.textContent).toMatch(/2 alterações não salvas · Afeta\s+2 usuários/);
+    expect(tela.nativeElement.querySelector('[aria-label="Processos: criar"]')).not.toBeNull();
+
+    void c.salvar();
+    const pedido = http.expectOne((r) => r.url.endsWith('/api/grupos/g-ger/permissoes'));
+    expect([...pedido.request.body.permissoes].sort()).toEqual([
+      'CLIENTE_VISUALIZAR',
+      'PROCESSO_CRIAR',
+      'PROCESSO_VISUALIZAR',
+    ]);
+    pedido.flush({ ...grupos[1], permissoes: pedido.request.body.permissoes });
+    await esperar();
+    expect(c.alteracoes()).toBe(0);
+
+    // Trocar para o Proprietário: somente leitura, sem renomear nem excluir.
+    await Promise.all([
+      c.escolher('g-prop'),
+      esperar().then(() =>
+        http
+          .expectOne((r) => r.url.endsWith('/api/grupos/g-prop'))
+          .flush({ ...grupos[0], permissoes: [] }),
+      ),
+    ]);
+    tela.detectChanges();
+    expect(tela.nativeElement.textContent).toContain('não pode ser alterado');
+    expect(tela.nativeElement.textContent).not.toContain('Renomear');
+    http.verify();
+  });
+
+  it('não exclui grupo com usuários', async () => {
+    preparar(true);
+    const tela = TestBed.createComponent(Grupos);
+    await esperar();
+    http.expectOne((r) => r.url.endsWith('/api/grupos')).flush(grupos);
+    await esperar();
+    http
+      .expectOne((r) => r.url.endsWith('/api/usuarios'))
+      .flush({
+        content: [{ id: 'u1', grupoId: 'g-ger', ativo: true }],
+        page: { totalElements: 1, number: 0, size: 100, totalPages: 1 },
+      });
+    http
+      .expectOne((r) => r.url.endsWith('/api/grupos/g-ger'))
+      .flush({ ...grupos[1], permissoes: [] });
+    await esperar();
+
+    await tela.componentInstance.excluir();
+    expect(dialog.open).not.toHaveBeenCalled();
+    http.expectNone((r) => r.method === 'DELETE');
+  });
+
+  it('quem não é proprietário vê só os nomes', async () => {
+    preparar(false);
+    const tela = TestBed.createComponent(Grupos);
+    await esperar();
+    http.expectOne((r) => r.url.endsWith('/api/grupos')).flush(grupos);
+    await esperar();
+    tela.detectChanges();
+    expect(tela.nativeElement.textContent).toContain('Só o proprietário');
+    expect(tela.nativeElement.querySelector('table')).toBeNull();
+    http.verify();
+  });
+});
