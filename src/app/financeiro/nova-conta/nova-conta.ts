@@ -99,6 +99,8 @@ export class NovaConta implements OnInit {
   readonly id = input<string>();
   /** ?cliente=, vindo da ficha do cliente. */
   readonly cliente = input<string>();
+  /** ?honorario=, vindo da ficha do honorário (com ?cliente=). */
+  readonly honorario = input<string>();
 
   readonly form = this.fb.group({
     fornecedor: ['', Validators.maxLength(200)],
@@ -179,7 +181,13 @@ export class NovaConta implements OnInit {
     else if (this.receber() && this.cliente())
       void this.api
         .invoke(buscarCliente, { id: this.cliente()! })
-        .then((c) => c.ativo && this.escolherCliente(c, false))
+        .then(async (c) => {
+          if (!c.ativo) return;
+          await this.escolherCliente(c, false);
+          const honorario = this.honorario();
+          if (honorario && this.honorarios().some((h) => h.id === honorario))
+            this.form.controls.honorario.setValue(honorario);
+        })
         .catch(() => undefined);
   }
 
@@ -216,13 +224,13 @@ export class NovaConta implements OnInit {
     }
   }
 
-  escolherCliente(c: { id: string; nome: string }, alterou = true): void {
+  escolherCliente(c: { id: string; nome: string }, alterou = true): Promise<void> {
     this.clienteEscolhido.set({ id: c.id, nome: c.nome });
     this.buscaCliente.setValue('', { emitEvent: false });
     this.sugestoes.set([]);
     this.form.controls.honorario.setValue('');
     if (alterou) this.clienteAlterado = true;
-    void this.carregarHonorarios(c.id);
+    return this.carregarHonorarios(c.id);
   }
 
   tirarCliente(): void {

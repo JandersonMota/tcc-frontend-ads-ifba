@@ -64,3 +64,9 @@ export const FORMA_PAGAMENTO: Record<string, string> = {
   DINHEIRO: 'Dinheiro',
   TRANSFERENCIA: 'Transferência',
 };
+
+export const TIPO_HONORARIO: Record<string, string> = {
+  FIXO: 'Fixo',
+  PARCELADO: 'Parcelado',
+  POR_ETAPA: 'Por etapa',
+};

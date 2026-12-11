@@ -11,8 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatTabsModule } from '@angular/material/tabs';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { debounceTime } from 'rxjs';
 import { Api } from '../../api/api';
 import { listarCliente } from '../../api/fn/clientes/listar-cliente';
@@ -31,6 +30,7 @@ import { moeda } from '../../compartilhado/formatos';
 import { STATUS_CONTA } from '../../compartilhado/rotulos';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
+import { AbasDoFinanceiro } from '../abas';
 import { TipoConta, abrirRegistrarPagamento } from './registrar-pagamento';
 
 type Status = ContaReceberResponse['status'];
@@ -78,7 +78,6 @@ export function totais(contas: Conta[]): { emAberto: number; atrasado: number } 
     DatePipe,
     ReactiveFormsModule,
     RouterLink,
-    RouterLinkActive,
     MatButtonModule,
     MatButtonToggleModule,
     MatFormFieldModule,
@@ -86,7 +85,7 @@ export function totais(contas: Conta[]): { emAberto: number; atrasado: number } 
     MatInputModule,
     MatMenuModule,
     MatProgressBarModule,
-    MatTabsModule,
+    AbasDoFinanceiro,
   ],
   templateUrl: './contas.html',
   styleUrl: './contas.scss',
