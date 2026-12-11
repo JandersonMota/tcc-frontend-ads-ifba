@@ -22,6 +22,11 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
       {
+        path: 'notificacoes',
+        title: 'Notificações · Juridora',
+        loadComponent: () => import('./notificacoes/notificacoes').then((m) => m.Notificacoes),
+      },
+      {
         path: 'painel',
         title: 'Painel · Juridora',
         loadComponent: () => import('./painel/painel').then((m) => m.Painel),
