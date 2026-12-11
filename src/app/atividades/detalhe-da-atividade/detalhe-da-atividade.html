@@ -43,7 +43,11 @@
             {{ ROTULO[primaria] }}
           </button>
         }
-        @if ((podeMudar() && acoesAtuais().outras.length) || sessao.pode('ATIVIDADE_EXCLUIR')) {
+        @if (
+          (podeMudar() && acoesAtuais().outras.length) ||
+          sessao.pode('ATIVIDADE_EDITAR') ||
+          sessao.pode('ATIVIDADE_EXCLUIR')
+        ) {
           <button
             mat-icon-button
             type="button"
@@ -57,6 +61,12 @@
               @for (t of acoesAtuais().outras; track t) {
                 <button mat-menu-item type="button" (click)="transicao(t)">{{ ROTULO[t] }}</button>
               }
+            }
+            @if (sessao.pode('ATIVIDADE_EDITAR')) {
+              <a mat-menu-item [routerLink]="['/atividades', a.id, 'editar']">
+                <mat-icon aria-hidden="true">edit</mat-icon>
+                Editar
+              </a>
             }
             @if (sessao.pode('ATIVIDADE_EXCLUIR')) {
               <button mat-menu-item type="button" (click)="excluir()">
