@@ -19,6 +19,9 @@ updates:
       # Versão maior do Angular é decisão do projeto (ng update), não do Dependabot.
       - dependency-name: '@angular/*'
         update-types: ['version-update:semver-major']
+      # O Angular 22 só aceita TypeScript >=6.0 <6.1: fica no 6.0.x até o ng update trazer o próximo.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
 
   - package-ecosystem: github-actions
     directory: '/'
