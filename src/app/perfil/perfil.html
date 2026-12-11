@@ -34,8 +34,8 @@
       <span id="rotulo-tema">Tema</span>
       <mat-button-toggle-group
         aria-labelledby="rotulo-tema"
-        [value]="tema.preferencia()"
-        (change)="tema.escolher($event.value)"
+        [value]="preferencias.tema()"
+        (change)="preferencias.escolherTema($event.value)"
       >
         <mat-button-toggle value="automatico">Automático</mat-button-toggle>
         <mat-button-toggle value="claro">Claro</mat-button-toggle>
@@ -43,6 +43,18 @@
       </mat-button-toggle-group>
     </p>
     <p class="dica">Automático segue o tema do seu sistema.</p>
+    <p class="preferencia">
+      <span id="rotulo-tabelas">Tabelas</span>
+      <mat-button-toggle-group
+        aria-labelledby="rotulo-tabelas"
+        [value]="preferencias.tabelas()"
+        (change)="preferencias.escolherTabelas($event.value)"
+      >
+        <mat-button-toggle value="confortavel">Confortável</mat-button-toggle>
+        <mat-button-toggle value="compacta">Compacta</mat-button-toggle>
+      </mat-button-toggle-group>
+    </p>
+    <p class="dica">Compacta mostra mais linhas por tela nas listas.</p>
   </section>
 
   <button mat-stroked-button type="button" (click)="sessao.sair()">

@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Api } from '../api/api';
 import { consultarEscritorio } from '../api/fn/escritorio/consultar-escritorio';
 import { permissoesPorArea } from '../compartilhado/permissoes';
-import { Tema } from '../nucleo/layout/tema';
+import { Preferencias } from '../nucleo/layout/preferencias';
 import { Sessao } from '../nucleo/sessao/sessao';
 
 /**
@@ -19,7 +19,7 @@ import { Sessao } from '../nucleo/sessao/sessao';
   styleUrl: './perfil.scss',
 })
 export class Perfil {
-  readonly tema = inject(Tema);
+  readonly preferencias = inject(Preferencias);
   readonly sessao = inject(Sessao);
   private readonly api = inject(Api);
   readonly escritorio = signal<string | null>(null);

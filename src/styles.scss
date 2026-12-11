@@ -3,7 +3,7 @@
 @use '@angular/material' as mat;
 
 // Cada token tem o valor claro e o escuro: light-dark() escolhe pelo color-scheme do <html>,
-// que a classe do tema define (Tema, nucleo/layout/tema.ts). O Material 22 usa o mesmo mecanismo.
+// que a classe do tema define (nucleo/layout/preferencias.ts). O Material 22 usa o mesmo mecanismo.
 // shortcut: no escuro, só fundo, texto, texto secundário, primária e borda vêm validados em 03 §1;
 // os demais foram escolhidos para AA, sem medição formal.
 :root {
@@ -37,6 +37,18 @@ html.claro {
 }
 html.escuro {
   color-scheme: dark;
+}
+
+// Tabelas compactas (03 §2, densidade -2), escolhidas em Meu perfil. As tabelas simples têm o
+// padding no estilo de cada tela, por isso o !important; a mat-table usa os tokens do Material.
+html.compacta {
+  --mat-table-row-item-container-height: 36px;
+  --mat-table-header-container-height: 40px;
+  td,
+  th {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
 }
 
 html {
