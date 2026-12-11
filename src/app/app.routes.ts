@@ -26,6 +26,11 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
       { path: 'financeiro', redirectTo: 'financeiro/a-receber', pathMatch: 'full' },
       {
+        path: 'financeiro/relatorios',
+        title: 'Relatórios · Juridora',
+        loadComponent: () => import('./financeiro/relatorios/relatorios').then((m) => m.Relatorios),
+      },
+      {
         path: 'financeiro/caixa',
         title: 'Caixa · Juridora',
         loadComponent: () => import('./financeiro/caixa/caixa').then((m) => m.Caixa),
