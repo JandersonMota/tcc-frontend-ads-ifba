@@ -2,23 +2,41 @@
 // cujos pares de cor foram validados no contraste AA da WCAG 2.2.
 @use '@angular/material' as mat;
 
+// Cada token tem o valor claro e o escuro: light-dark() escolhe pelo color-scheme do <html>,
+// que a classe do tema define (Tema, nucleo/layout/tema.ts). O Material 22 usa o mesmo mecanismo.
+// shortcut: no escuro, só fundo, texto, texto secundário, primária e borda vêm validados em 03 §1;
+// os demais foram escolhidos para AA, sem medição formal.
 :root {
-  --jd-primaria: #1f4e8c;
-  --jd-fundo: #f6f7f9;
-  --jd-superficie: #ffffff;
-  --jd-texto: #1a1d23;
-  --jd-texto-secundario: #4a5160;
-  --jd-borda: #7a8394;
-  --jd-divisoria: #e2e5ea;
-  --jd-foco: #1f4e8c;
-  --jd-erro: #b3261e;
-  --jd-erro-fundo: #fde7e6;
-  --jd-erro-texto: #a1201a;
-  --jd-info-fundo: #e4eefb;
-  --jd-info-texto: #1b4f91;
-  --jd-alerta-fundo: #fff1d6;
-  --jd-alerta-texto: #7a4b00;
-  --jd-sucesso: #1e7a46;
+  --jd-primaria: light-dark(#1f4e8c, #9ec2ff);
+  --jd-fundo: light-dark(#f6f7f9, #14171c);
+  --jd-superficie: light-dark(#ffffff, #1d2128);
+  --jd-texto: light-dark(#1a1d23, #e6e8ec);
+  --jd-texto-secundario: light-dark(#4a5160, #a9b0bc);
+  --jd-borda: light-dark(#7a8394, #6b7380);
+  --jd-divisoria: light-dark(#e2e5ea, #2c313a);
+  --jd-foco: light-dark(#1f4e8c, #9ec2ff);
+  --jd-erro: light-dark(#b3261e, #f2b8b5);
+  --jd-erro-fundo: light-dark(#fde7e6, #3d1d1b);
+  --jd-erro-texto: light-dark(#a1201a, #f6c4c1);
+  --jd-info-fundo: light-dark(#e4eefb, #1c2b42);
+  --jd-info-texto: light-dark(#1b4f91, #b9d3ff);
+  --jd-alerta-fundo: light-dark(#fff1d6, #3a2c10);
+  --jd-alerta-texto: light-dark(#7a4b00, #ffd98f);
+  --jd-sucesso: light-dark(#1e7a46, #86d6a4);
+  --jd-neutro-fundo: light-dark(#eceef1, #2c313a);
+  --jd-neutro-texto: light-dark(#424854, #c9ced6);
+  // Texto sobre a cor de erro ou primária (botão destrutivo, contador do sino).
+  --jd-sobre-cor: light-dark(#ffffff, #14171c);
+}
+
+html {
+  color-scheme: light dark; // Automático: segue o sistema
+}
+html.claro {
+  color-scheme: light;
+}
+html.escuro {
+  color-scheme: dark;
 }
 
 html {
@@ -38,25 +56,24 @@ html {
   );
   @include mat.theme-overrides(
     (
-      primary: #1f4e8c,
-      on-primary: #ffffff,
-      error: #b3261e,
-      outline: #7a8394,
-      on-surface: #1a1d23,
-      on-surface-variant: #4a5160,
-      surface: #ffffff,
+      primary: light-dark(#1f4e8c, #9ec2ff),
+      on-primary: light-dark(#ffffff, #0f2a4d),
+      error: light-dark(#b3261e, #f2b8b5),
+      outline: light-dark(#7a8394, #6b7380),
+      on-surface: light-dark(#1a1d23, #e6e8ec),
+      on-surface-variant: light-dark(#4a5160, #a9b0bc),
+      surface: light-dark(#ffffff, #1d2128),
     )
   );
   // Anel de foco visível em todo componente do Material (WCAG 2.4.7).
   @include mat.strong-focus-indicators(
     (
-      border-color: #1f4e8c,
+      border-color: light-dark(#1f4e8c, #9ec2ff),
     )
   );
 }
 
 body {
-  color-scheme: light;
   background-color: var(--jd-fundo);
   color: var(--jd-texto);
   font: var(--mat-sys-body-large);

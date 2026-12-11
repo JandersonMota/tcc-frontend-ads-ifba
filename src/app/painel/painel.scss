@@ -103,8 +103,8 @@ mat-icon {
     color: var(--jd-alerta-texto);
   }
   &.neutro {
-    background: #eceef1;
-    color: #424854;
+    background: var(--jd-neutro-fundo);
+    color: var(--jd-neutro-texto);
   }
 }
 .atrasado {
