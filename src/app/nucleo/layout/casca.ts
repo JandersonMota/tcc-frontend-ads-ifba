@@ -25,6 +25,9 @@ import { Sessao } from '../sessao/sessao';
       <a class="marca" routerLink="/painel">Juridora</a>
       <nav aria-label="Seções">
         <a routerLink="/painel" routerLinkActive="ativa" ariaCurrentWhenActive="page">Painel</a>
+        @if (sessao.pode('PROCESSO_VISUALIZAR')) {
+          <a routerLink="/agenda" routerLinkActive="ativa" ariaCurrentWhenActive="page">Agenda</a>
+        }
         @if (sessao.pode('CLIENTE_VISUALIZAR')) {
           <a routerLink="/clientes" routerLinkActive="ativa" ariaCurrentWhenActive="page"
             >Clientes</a
