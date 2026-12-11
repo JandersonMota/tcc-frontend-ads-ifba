@@ -16,6 +16,7 @@ import { PagedModelMovimentacaoResponse } from '../../api/models/paged-model-mov
 import { confirmar } from '../../compartilhado/confirmacao';
 import { aplicarErrosNoFormulario } from '../../compartilhado/erros-de-formulario';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
+import { rascunho } from '../../compartilhado/rascunho';
 
 const hoje = () => new Date().toLocaleDateString('sv-SE');
 // shortcut: só as 50 mais recentes; paginar quando um processo passar disso.
@@ -62,7 +63,11 @@ export class Movimentacoes {
     descricao: ['', [Validators.required, Validators.maxLength(MAXIMO)]],
   });
 
+  private readonly guardado = rascunho(this.form, 'movimentacao');
+
   constructor() {
+    // Texto de antes do fim da sessão: o formulário já abre com ele.
+    if (this.guardado.restaurar()) this.registrando.set(true);
     effect(() => {
       this.processoId();
       untracked(() => this.carregar());
@@ -86,7 +91,14 @@ export class Movimentacoes {
 
   abrirFormulario(): void {
     this.form.reset({ data: hoje(), descricao: '' });
+    this.guardado.restaurar(false);
     this.registrando.set(true);
+  }
+
+  /** Cancelar descarta o texto de propósito: o rascunho vai junto. */
+  cancelar(): void {
+    this.guardado.limpar();
+    this.registrando.set(false);
   }
 
   erroDoCampo(campo: 'data' | 'descricao'): string {
@@ -113,6 +125,7 @@ export class Movimentacoes {
         body: { data, descricao: descricao.trim() },
       });
       this.registrando.set(false);
+      this.guardado.limpar();
       this.avisos.open('Movimentação registrada.', undefined, { duration: 5000 });
       await this.carregar();
     } catch (erro) {

@@ -33,6 +33,7 @@ import { aplicarErrosNoFormulario } from '../../compartilhado/erros-de-formulari
 import { DocumentoPipe } from '../../compartilhado/formatos';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
+import { rascunho } from '../../compartilhado/rascunho';
 
 interface Vinculo {
   id: string;
@@ -81,6 +82,8 @@ export class NovaAtividade implements OnInit {
   });
 
   // Fora do form: o texto da busca não é um dado da atividade.
+  /** A descrição chega a 5.000 caracteres: o rascunho a protege do fim da sessão. */
+  readonly guardado = rascunho(this.form, 'atividade');
   readonly buscaProcesso = new FormControl('', { nonNullable: true });
   readonly buscaCliente = new FormControl('', { nonNullable: true });
   readonly processoEscolhido = signal<Vinculo | null>(null);
@@ -119,6 +122,7 @@ export class NovaAtividade implements OnInit {
       void this.carregar(id);
       return;
     }
+    this.guardado.restaurar();
     const processo = this.processo();
     const cliente = this.cliente();
     if (processo)
@@ -145,6 +149,7 @@ export class NovaAtividade implements OnInit {
         descricao: a.descricao ?? '',
       });
       this.tituloOriginal.set(a.titulo);
+      this.guardado.restaurar();
       this.estado.set('pronto');
       // Sem o nome, o vínculo aparece com o aviso no lugar; salvar o mantém.
       const [processo, cliente] = await Promise.allSettled([
@@ -227,6 +232,7 @@ export class NovaAtividade implements OnInit {
         ? await this.api.invoke(alterarAtividade, { id, body: this.corpo() })
         : await this.api.invoke(criarAtividade, { body: this.corpo() });
       this.salvo = true;
+      this.guardado.limpar();
       // Cancelar o diálogo não desfaz a criação: a atividade fica com quem criou.
       const delegacao = delegarDepois && !id ? await abrirDelegar(this.dialog, salva) : undefined;
       const mensagem = id ? 'Alterações salvas.' : 'Atividade criada.';
@@ -249,6 +255,7 @@ export class NovaAtividade implements OnInit {
       consequencia: 'O que você preencheu será perdido.',
       rotuloConfirmar: 'Sair sem salvar',
     });
+    if (resposta === 'confirmar') this.guardado.limpar();
     return resposta === 'confirmar';
   }
 
