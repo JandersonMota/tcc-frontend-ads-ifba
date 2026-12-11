@@ -116,6 +116,12 @@ import { Sessao } from '../sessao/sessao';
               Auditoria
             </a>
           }
+          @if (sessao.perfil()?.proprietario) {
+            <a mat-menu-item routerLink="/configuracoes/dados">
+              <mat-icon aria-hidden="true">cloud_download</mat-icon>
+              Dados do escritório
+            </a>
+          }
           <button mat-menu-item (click)="sessao.sair()">
             <mat-icon aria-hidden="true">logout</mat-icon>
             Sair
