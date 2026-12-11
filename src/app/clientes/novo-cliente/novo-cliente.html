@@ -1,15 +1,32 @@
 <nav class="trilha" aria-label="Trilha">
   <a routerLink="/clientes">Clientes</a>
   <mat-icon aria-hidden="true">chevron_right</mat-icon>
-  <span aria-current="page">Novo cliente</span>
+  <span aria-current="page">{{ editando() ? 'Editar cliente' : 'Novo cliente' }}</span>
 </nav>
-<h1>Novo cliente</h1>
+<h1>{{ editando() ? 'Editar cliente' : 'Novo cliente' }}</h1>
 
 @if (semPermissao()) {
   <div class="estado">
     <mat-icon aria-hidden="true">lock</mat-icon>
-    <p>Você não tem permissão para cadastrar clientes. Fale com o proprietário do escritório.</p>
+    <p>
+      Você não tem permissão para {{ editando() ? 'editar' : 'cadastrar' }} clientes. Fale com o
+      proprietário do escritório.
+    </p>
     <a mat-stroked-button routerLink="/clientes">Voltar aos clientes</a>
+  </div>
+} @else if (carregamento() === 'carregando') {
+  <p class="estado" role="status">Carregando o cliente…</p>
+} @else if (carregamento() === 'nao-encontrado') {
+  <div class="estado">
+    <mat-icon aria-hidden="true">search_off</mat-icon>
+    <p>Este cliente não existe ou foi excluído.</p>
+    <a mat-stroked-button routerLink="/clientes">Voltar aos clientes</a>
+  </div>
+} @else if (carregamento() === 'erro') {
+  <div class="estado" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>Não foi possível carregar o cliente.</p>
+    <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
   </div>
 } @else {
   @if (aviso(); as texto) {
@@ -214,7 +231,11 @@
     <div class="acoes">
       <a mat-button routerLink="/clientes">Cancelar</a>
       <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
-        {{ enviando() ? 'Cadastrando…' : 'Cadastrar cliente' }}
+        @if (editando()) {
+          {{ enviando() ? 'Salvando…' : 'Salvar alterações' }}
+        } @else {
+          {{ enviando() ? 'Cadastrando…' : 'Cadastrar cliente' }}
+        }
       </button>
     </div>
   </form>

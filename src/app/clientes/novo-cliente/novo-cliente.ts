@@ -12,8 +12,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../api/api';
+import { alterarCliente } from '../../api/fn/clientes/alterar-cliente';
+import { buscarCliente } from '../../api/fn/clientes/buscar-cliente';
 import { cadastrarCliente } from '../../api/fn/clientes/cadastrar-cliente';
 import { ClienteRequest } from '../../api/models/cliente-request';
+import { ClienteResponse } from '../../api/models/cliente-response';
 import { confirmar } from '../../compartilhado/confirmacao';
 import { aplicarErrosNoFormulario } from '../../compartilhado/erros-de-formulario';
 import { formatarDocumento, formatarTelefone } from '../../compartilhado/formatos';
@@ -33,7 +36,10 @@ const UFS =
   'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 const MAXIMO_TELEFONES = 5;
 
-/** Novo cliente (HU13), especificado em docs/ux-ui/05-telas/clientes.md §2. Limites iguais aos do ClienteRequest. */
+/**
+ * Novo e editar cliente (HU13), especificados em docs/ux-ui/05-telas/clientes.md §2.
+ * Com `:id` na rota, edita. Limites iguais aos do ClienteRequest.
+ */
 @Component({
   selector: 'app-novo-cliente',
   imports: [
@@ -61,6 +67,9 @@ export class NovoCliente implements OnInit {
 
   /** ?nome=, vindo de "Cadastrar cliente “termo”" na lista. */
   readonly nome = input<string>();
+  /** :id de /clientes/:id/editar; ausente no cadastro. */
+  readonly id = input<string>();
+  readonly editando = computed(() => !!this.id());
 
   /** Fora do grupo para o validador do documento poder lê-lo (o grupo ainda não existe quando ele roda). */
   private readonly controleTipo = this.fb.control<Tipo>('PF');
@@ -96,8 +105,11 @@ export class NovoCliente implements OnInit {
 
   readonly tipo = toSignal(this.form.controls.tipo.valueChanges, { initialValue: 'PF' as Tipo });
   readonly semPermissao = computed(
-    () => this.sessao.perfil() !== null && !this.sessao.pode('CLIENTE_CRIAR'),
+    () =>
+      this.sessao.perfil() !== null &&
+      !this.sessao.pode(this.editando() ? 'CLIENTE_EDITAR' : 'CLIENTE_CRIAR'),
   );
+  readonly carregamento = signal<'carregando' | 'pronto' | 'erro' | 'nao-encontrado'>('pronto');
   readonly enviando = signal(false);
   readonly aviso = signal<string | null>(null);
   readonly qualificacaoAberta = signal(false);
@@ -122,8 +134,22 @@ export class NovoCliente implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.editando()) {
+      void this.carregar();
+      return;
+    }
     const nome = this.nome()?.trim();
     if (nome) this.form.controls.nome.setValue(nome);
+  }
+
+  async carregar(): Promise<void> {
+    this.carregamento.set('carregando');
+    try {
+      this.preencher(await this.api.invoke(buscarCliente, { id: this.id()! }));
+      this.carregamento.set('pronto');
+    } catch (erro) {
+      this.carregamento.set(lerProblema(erro).status === 404 ? 'nao-encontrado' : 'erro');
+    }
   }
 
   get telefones() {
@@ -192,9 +218,14 @@ export class NovoCliente implements OnInit {
     this.enviando.set(true);
     this.aviso.set(null);
     try {
-      const cliente = await this.api.invoke(cadastrarCliente, { body: this.corpo() });
+      const id = this.id();
+      const cliente = id
+        ? await this.api.invoke(alterarCliente, { id, body: this.corpo() })
+        : await this.api.invoke(cadastrarCliente, { body: this.corpo() });
       this.salvo = true;
-      this.avisos.open('Cliente cadastrado.', undefined, { duration: 5000 });
+      this.avisos.open(id ? 'Alterações salvas.' : 'Cliente cadastrado.', undefined, {
+        duration: 5000,
+      });
       // shortcut: volta à lista filtrada pelo documento; trocar por /clientes/:id quando a ficha (T11) existir.
       await this.router.navigate(['/clientes'], { queryParams: { busca: cliente.documento } });
     } catch (erro) {
@@ -208,15 +239,51 @@ export class NovoCliente implements OnInit {
   async podeSair(): Promise<boolean> {
     if (this.salvo || !this.form.dirty) return true;
     const resposta = await confirmar(this.dialog, {
-      titulo: 'Sair sem cadastrar o cliente?',
-      consequencia: 'O que você preencheu será perdido.',
+      titulo: this.editando() ? 'Sair sem salvar as alterações?' : 'Sair sem cadastrar o cliente?',
+      consequencia: this.editando()
+        ? 'As alterações feitas serão perdidas.'
+        : 'O que você preencheu será perdido.',
       rotuloConfirmar: 'Sair sem salvar',
     });
     return resposta === 'confirmar';
   }
 
-  private novoTelefone() {
-    return this.fb.control('', [Validators.required, Validators.maxLength(25), telefoneValidator]);
+  /** Põe o cliente da API no formulário, já pontuado, e o marca como não alterado. */
+  private preencher(c: ClienteResponse): void {
+    this.form.controls.tipo.setValue(c.tipo);
+    this.telefones.clear();
+    for (const telefone of c.telefones.length ? c.telefones : ['']) {
+      this.telefones.push(this.novoTelefone(formatarTelefone(telefone)));
+    }
+    const e = c.endereco;
+    this.form.patchValue({
+      nome: c.nome,
+      documento: formatarDocumento(c.documento),
+      email: c.email ?? '',
+      qualificacao: {
+        nacionalidade: c.nacionalidade ?? '',
+        estadoCivil: c.estadoCivil ?? '',
+        profissao: c.profissao ?? '',
+      },
+      endereco: {
+        cep: this.formatarCep(e?.cep ?? ''),
+        logradouro: e?.logradouro ?? '',
+        numero: e?.numero ?? '',
+        complemento: e?.complemento ?? '',
+        bairro: e?.bairro ?? '',
+        cidade: e?.cidade ?? '',
+        uf: e?.uf ?? '',
+      },
+    });
+    this.form.markAsPristine();
+  }
+
+  private novoTelefone(valor = '') {
+    return this.fb.control(valor, [
+      Validators.required,
+      Validators.maxLength(25),
+      telefoneValidator,
+    ]);
   }
 
   private corpo(): ClienteRequest {
@@ -267,7 +334,9 @@ export class NovoCliente implements OnInit {
           'Só excluir cadastros sem uso libera vaga; desativar não libera.',
       );
     } else if (problema.status === 403) {
-      this.aviso.set('Você não tem permissão para cadastrar clientes.');
+      this.aviso.set(
+        `Você não tem permissão para ${this.editando() ? 'editar' : 'cadastrar'} clientes.`,
+      );
     } else {
       // Inclui o 400 do domínio sem `campos` (ex.: "UF inválida."), que chega só com a mensagem.
       this.aviso.set(
