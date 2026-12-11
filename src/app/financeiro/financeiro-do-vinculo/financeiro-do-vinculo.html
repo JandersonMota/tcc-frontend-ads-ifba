@@ -1,0 +1,132 @@
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando o financeiro…</p>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar o financeiro.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    @let r = resumo();
+    <section class="valores" aria-label="Resumo">
+      <div>
+        <span class="rotulo">Em aberto</span>
+        <strong class="numero">{{ moeda(r.emAberto) }}</strong>
+      </div>
+      <div>
+        <span class="rotulo">Atrasado</span>
+        <strong class="numero" [class.erro]="r.atrasado > 0">{{ moeda(r.atrasado) }}</strong>
+      </div>
+      <div>
+        <span class="rotulo">Recebido</span>
+        <strong class="numero">{{ moeda(r.recebido) }}</strong>
+      </div>
+    </section>
+
+    <section>
+      <header class="cabecalho">
+        <h2>Contas a receber ({{ contas().length }})</h2>
+        @if (sessao.pode('FINANCEIRO_CRIAR')) {
+          <a
+            mat-button
+            routerLink="/financeiro/a-receber/nova"
+            [queryParams]="cliente() ? { cliente: cliente() } : {}"
+          >
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Nova conta
+          </a>
+        }
+      </header>
+      @if (contas().length) {
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Vencimento</th>
+                <th scope="col">Descrição</th>
+                <th scope="col" class="num">Valor</th>
+                <th scope="col" class="num">Saldo</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of contas(); track c.id) {
+                @let s = STATUS_CONTA[c.status];
+                <tr>
+                  <td class="numero">{{ c.vencimento | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                  <td>
+                    <a [routerLink]="['/financeiro/a-receber', c.id]">{{ c.descricao }}</a>
+                  </td>
+                  <td class="num">{{ moeda(c.valor) }}</td>
+                  <td class="num">{{ moeda(c.saldo) }}</td>
+                  <td>
+                    <span [class]="'badge ' + (s?.familia ?? 'neutro')">
+                      <mat-icon aria-hidden="true">{{ s?.icone ?? 'help' }}</mat-icon>
+                      {{ s?.rotulo ?? c.status }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="secundario">Nenhuma conta a receber.</p>
+      }
+    </section>
+
+    <section>
+      <header class="cabecalho">
+        <h2>Honorários ({{ honorarios().length }})</h2>
+        @if (sessao.pode('FINANCEIRO_CRIAR')) {
+          <a mat-button routerLink="/financeiro/honorarios/novo">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Novo honorário
+          </a>
+        }
+      </header>
+      @if (honorarios().length) {
+        <ul class="itens">
+          @for (h of honorarios(); track h.id) {
+            <li>
+              <a [routerLink]="['/financeiro/honorarios', h.id]">{{ h.descricao }}</a>
+              <span class="secundario">{{ TIPO[h.tipo] ?? h.tipo }}</span>
+              <span class="num">{{ moeda(h.valor) }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="secundario">Nenhum honorário.</p>
+      }
+    </section>
+
+    <section>
+      <header class="cabecalho">
+        <h2>Contratos ({{ contratos().length }})</h2>
+        @if (sessao.pode('FINANCEIRO_CRIAR')) {
+          <a mat-button routerLink="/financeiro/contratos/novo">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Novo contrato
+          </a>
+        }
+      </header>
+      @if (contratos().length) {
+        <ul class="itens">
+          @for (c of contratos(); track c.id) {
+            @let s = STATUS_CONTRATO[situacao(c)];
+            <li>
+              <a [routerLink]="['/financeiro/contratos', c.id]">{{ c.objeto }}</a>
+              <span [class]="'badge ' + (s?.familia ?? 'neutro')">{{ s?.rotulo ?? c.status }}</span>
+              <span class="num">{{ moeda(c.valorDisponivel) }} disponíveis</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="secundario">Nenhum contrato.</p>
+      }
+    </section>
+  }
+}

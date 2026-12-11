@@ -36,16 +36,17 @@ import { Documentos } from '../../compartilhado/documentos/documentos';
 import { DocumentoPipe, quando } from '../../compartilhado/formatos';
 import { PRIORIDADE, STATUS_PROCESSO, TIPO_AUDIENCIA, rotulo } from '../../compartilhado/rotulos';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
+import { FinanceiroDoVinculo } from '../../financeiro/financeiro-do-vinculo/financeiro-do-vinculo';
 import { Sessao } from '../../nucleo/sessao/sessao';
 import { Movimentacoes } from './movimentacoes';
 
 type Estado = 'carregando' | 'pronto' | 'erro' | 'nao-encontrado' | 'sem-permissao';
-type Aba = 'resumo' | 'envolvidos' | 'movimentacoes' | 'prazos' | 'documentos';
+type Aba = 'resumo' | 'envolvidos' | 'movimentacoes' | 'prazos' | 'financeiro' | 'documentos';
 export type Compromisso =
   | { tipo: 'prazo'; data: string; prazo: PrazoResponse }
   | { tipo: 'audiencia'; data: string; audiencia: AudienciaResponse };
 
-const ABAS: Aba[] = ['resumo', 'envolvidos', 'movimentacoes', 'prazos', 'documentos'];
+const ABAS: Aba[] = ['resumo', 'envolvidos', 'movimentacoes', 'prazos', 'financeiro', 'documentos'];
 const hoje = () => new Date().toLocaleDateString('sv-SE');
 
 /** Prazos e audiências numa lista só: vencidos no topo, depois por data. */
@@ -71,6 +72,7 @@ export function ordenarCompromissos(itens: Compromisso[]): Compromisso[] {
     MatTabsModule,
     DocumentoPipe,
     Documentos,
+    FinanceiroDoVinculo,
     Movimentacoes,
   ],
   templateUrl: './ficha-do-processo.html',
@@ -87,7 +89,11 @@ export class FichaDoProcesso {
   readonly aba = input<Aba, string | undefined>('resumo', {
     transform: (v) => (ABAS.includes(v as Aba) ? (v as Aba) : 'resumo'),
   });
-  readonly indiceAba = computed(() => ABAS.indexOf(this.aba()));
+  /** A aba Financeiro só existe para quem vê o financeiro. */
+  readonly abas = computed(() =>
+    ABAS.filter((a) => a !== 'financeiro' || this.sessao.pode('FINANCEIRO_VISUALIZAR')),
+  );
+  readonly indiceAba = computed(() => Math.max(0, this.abas().indexOf(this.aba())));
 
   readonly estado = signal<Estado>('carregando');
   readonly processo = signal<ProcessoResponse | null>(null);
@@ -192,7 +198,7 @@ export class FichaDoProcesso {
 
   mudarAba(indice: number): void {
     this.router.navigate([], {
-      queryParams: { aba: indice ? ABAS[indice] : null },
+      queryParams: { aba: indice ? this.abas()[indice] : null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
