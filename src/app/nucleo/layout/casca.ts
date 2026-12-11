@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { filter, fromEvent, interval, map, merge } from 'rxjs';
 import { NaoLidas } from '../../notificacoes/nao-lidas';
 import { PerfilResponse } from '../../api/models/perfil-response';
 import { PROPRIETARIO, tem } from '../sessao/permissao.guard';
@@ -123,13 +123,15 @@ export class Casca {
   readonly rapidas = computed(() => this.secoes().filter((i) => RAPIDAS.includes(i.rota)));
 
   constructor() {
-    // A contagem do sino se atualiza a cada navegação (sem polling).
+    // Sino (docs/ux-ui/09 §2): a cada navegação, a cada 60 s com a aba visível e ao voltar à aba.
     void this.naoLidas.atualizar();
-    inject(Router)
-      .events.pipe(
-        filter((e) => e instanceof NavigationEnd),
-        takeUntilDestroyed(),
-      )
+    const visivel = () => document.visibilityState === 'visible';
+    merge(
+      inject(Router).events.pipe(filter((e) => e instanceof NavigationEnd)),
+      interval(60_000).pipe(filter(visivel)),
+      fromEvent(document, 'visibilitychange').pipe(filter(visivel)),
+    )
+      .pipe(takeUntilDestroyed())
       .subscribe(() => void this.naoLidas.atualizar());
     // Sem perfil, o cabeçalho só não mostra o nome; cada tela trata o próprio erro.
     this.sessao.carregarPerfil().catch(() => undefined);
