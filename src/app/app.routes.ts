@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import type { NovoCliente } from './clientes/novo-cliente/novo-cliente';
+import type { NovoProcesso } from './processos/novo-processo/novo-processo';
 import { autenticadoGuard } from './nucleo/sessao/autenticado.guard';
 
 export const routes: Routes = [
@@ -49,6 +50,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./clientes/novo-cliente/novo-cliente').then((m) => m.NovoCliente),
         canDeactivate: [(tela: NovoCliente) => tela.podeSair()],
+      },
+      {
+        path: 'processos/novo',
+        title: 'Novo processo · Juridora',
+        loadComponent: () =>
+          import('./processos/novo-processo/novo-processo').then((m) => m.NovoProcesso),
+        canDeactivate: [(tela: NovoProcesso) => tela.podeSair()],
       },
       {
         path: 'processos',

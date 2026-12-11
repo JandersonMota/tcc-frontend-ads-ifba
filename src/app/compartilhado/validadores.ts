@@ -46,3 +46,15 @@ export const cepValidator: ValidatorFn = (controle) => {
   const digitos = String(controle.value ?? '').replace(/[.\-\s]/g, '');
   return !digitos || /^\d{8}$/.test(digitos) ? null : { cep: true };
 };
+
+/** Número CNJ (Res. CNJ 65/2008): NNNNNNN-DD.AAAA.J.TR.OOOO, com DD = 98 − (número sem DD + "00") mod 97. */
+export function cnjValido(numero: string): boolean {
+  const d = numero.replace(/\D/g, '');
+  if (d.length !== 20) return false;
+  return 98n - (BigInt(d.slice(0, 7) + d.slice(9) + '00') % 97n) === BigInt(d.slice(7, 9));
+}
+
+export const cnjValidator: ValidatorFn = (controle) => {
+  const valor = String(controle.value ?? '').trim();
+  return !valor || cnjValido(valor) ? null : { cnj: true };
+};
