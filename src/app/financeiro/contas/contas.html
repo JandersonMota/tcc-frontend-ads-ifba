@@ -1,0 +1,207 @@
+<nav mat-tab-nav-bar [tabPanel]="painel" aria-label="Financeiro" mat-stretch-tabs="false">
+  <a
+    mat-tab-link
+    routerLink="/financeiro/a-receber"
+    routerLinkActive
+    #r="routerLinkActive"
+    [active]="r.isActive"
+    >A receber</a
+  >
+  <a
+    mat-tab-link
+    routerLink="/financeiro/a-pagar"
+    routerLinkActive
+    #p="routerLinkActive"
+    [active]="p.isActive"
+    >A pagar</a
+  >
+</nav>
+
+<mat-tab-nav-panel #painel>
+  <header class="topo">
+    <h1>{{ receber() ? 'Contas a receber' : 'Contas a pagar' }}</h1>
+  </header>
+
+  @if (estado() === 'sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso ao financeiro. Fale com o proprietário do escritório.</p>
+    </div>
+  } @else {
+    <div class="filtros">
+      @if (!receber()) {
+        <mat-form-field class="busca" subscriptSizing="dynamic">
+          <mat-label>Buscar por fornecedor ou descrição</mat-label>
+          <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+          <input matInput type="search" [formControl]="campoBusca" autocomplete="off" />
+        </mat-form-field>
+      }
+      <mat-button-toggle-group
+        aria-label="Status"
+        [value]="status()"
+        (change)="filtrar({ status: $event.value })"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="abertas">Abertas e atrasadas</mat-button-toggle>
+        <mat-button-toggle value="atrasadas">Atrasadas</mat-button-toggle>
+        <mat-button-toggle value="pagas">Pagas</mat-button-toggle>
+        <mat-button-toggle value="canceladas">Canceladas</mat-button-toggle>
+        <mat-button-toggle value="todas">Todas</mat-button-toggle>
+      </mat-button-toggle-group>
+      <mat-button-toggle-group
+        aria-label="Vencimento"
+        [value]="periodo()"
+        (change)="filtrar({ periodo: $event.value })"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="mes">Até o fim do mês</mat-button-toggle>
+        <mat-button-toggle value="todos">Qualquer data</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    @if (estado() === 'erro') {
+      <div class="estado" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>Não foi possível carregar as contas.</p>
+        <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+      </div>
+    } @else if (contas(); as lista) {
+      <p class="totais" aria-live="polite">
+        @if (totais().emAberto || totais().atrasado) {
+          <span
+            >Em aberto <strong class="valor">{{ moeda(totais().emAberto) }}</strong></span
+          >
+          <span
+            >Atrasado
+            <strong class="valor" [class.atrasado]="totais().atrasado">{{
+              moeda(totais().atrasado)
+            }}</strong></span
+          >
+        }
+        <span class="secundario">
+          {{ total() }} {{ total() === 1 ? 'conta' : 'contas' }}
+          @if (total() > lista.length) {
+            (totais das primeiras {{ lista.length }})
+          }
+        </span>
+      </p>
+      <div class="carregando">
+        @if (estado() === 'carregando') {
+          <mat-progress-bar mode="indeterminate" aria-label="Atualizando a lista" />
+        }
+      </div>
+
+      @if (lista.length) {
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Vencimento</th>
+                <th scope="col">Descrição</th>
+                <th scope="col">{{ receber() ? 'Cliente' : 'Fornecedor' }}</th>
+                <th scope="col" class="num">Valor</th>
+                <th scope="col" class="num">Saldo</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="visualmente-oculto">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of lista; track c.id) {
+                @let s = STATUS_CONTA[c.status];
+                <tr>
+                  <td class="data">{{ c.vencimento | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                  <td>{{ c.descricao }}</td>
+                  <td>{{ quem(c) }}</td>
+                  <td class="num">{{ moeda(c.valor) }}</td>
+                  <td class="num">
+                    {{ moeda(c.saldo) }}
+                    @if (c.valorPago > 0 && c.saldo > 0) {
+                      <span
+                        class="barra"
+                        role="img"
+                        [attr.aria-label]="'Pago ' + moeda(c.valorPago) + ' de ' + moeda(c.valor)"
+                        ><span [style.width.%]="(c.valorPago / c.valor) * 100"></span
+                      ></span>
+                    }
+                  </td>
+                  <td>
+                    <span [class]="'badge ' + (s?.familia ?? 'neutro')">
+                      <mat-icon aria-hidden="true">{{ s?.icone ?? 'help' }}</mat-icon>
+                      {{ s?.rotulo ?? c.status }}
+                    </span>
+                  </td>
+                  <td class="acoes">
+                    @if (emAberto(c) && sessao.pode('FINANCEIRO_PAGAMENTO_REGISTRAR')) {
+                      <button mat-stroked-button type="button" (click)="registrar(c)">
+                        {{ receber() ? 'Registrar recebimento' : 'Registrar pagamento' }}
+                      </button>
+                    }
+                    @let podeCancelar = emAberto(c) && sessao.pode('FINANCEIRO_EDITAR');
+                    @let podeExcluir = c.valorPago === 0 && sessao.pode('FINANCEIRO_EXCLUIR');
+                    @if (podeCancelar || podeExcluir) {
+                      <button
+                        mat-icon-button
+                        type="button"
+                        [matMenuTriggerFor]="menu"
+                        [attr.aria-label]="'Mais ações para ' + c.descricao"
+                      >
+                        <mat-icon aria-hidden="true">more_vert</mat-icon>
+                      </button>
+                      <mat-menu #menu="matMenu" xPosition="before">
+                        @if (podeCancelar) {
+                          <button mat-menu-item type="button" (click)="cancelar(c)">
+                            <mat-icon aria-hidden="true">cancel</mat-icon>
+                            {{ c.parcelamentoId ? 'Cancelar parcela' : 'Cancelar conta' }}
+                          </button>
+                        }
+                        @if (podeExcluir) {
+                          <button mat-menu-item type="button" (click)="excluir(c)">
+                            <mat-icon aria-hidden="true">delete</mat-icon>
+                            {{ c.parcelamentoId ? 'Excluir parcelamento inteiro' : 'Excluir' }}
+                          </button>
+                        }
+                      </mat-menu>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="estado">
+          <mat-icon aria-hidden="true">{{
+            status() === 'abertas' ? 'task_alt' : 'search_off'
+          }}</mat-icon>
+          <p>
+            @if (busca()) {
+              Nenhuma conta encontrada para “{{ busca() }}”.
+            } @else if (status() === 'abertas' || status() === 'atrasadas') {
+              Nada {{ status() === 'atrasadas' ? 'atrasado' : 'em aberto' }}
+              {{ periodo() === 'mes' ? 'até o fim do mês' : '' }}.
+            } @else {
+              Nenhuma conta neste filtro.
+            }
+          </p>
+          @if (periodo() === 'mes') {
+            <button mat-button type="button" (click)="filtrar({ periodo: 'todos' })">
+              Ver qualquer data
+            </button>
+          }
+          <details class="modelo">
+            <summary>Como o financeiro funciona</summary>
+            <p>
+              Um <strong>contrato</strong> registra o que foi combinado com o cliente. Cada
+              <strong>honorário</strong> diz quanto cobrar por um processo, e vira
+              <strong>contas a receber</strong>, com vencimento. Cada recebimento registrado numa
+              conta entra no caixa como receita. As <strong>contas a pagar</strong> são do
+              escritório com fornecedores; cada pagamento sai do caixa como despesa.
+            </p>
+          </details>
+        </div>
+      }
+    } @else {
+      <p class="estado" role="status">Carregando as contas…</p>
+    }
+  }
+</mat-tab-nav-panel>

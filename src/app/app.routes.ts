@@ -21,6 +21,19 @@ export const routes: Routes = [
     loadComponent: () => import('./nucleo/layout/casca').then((m) => m.Casca),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
+      { path: 'financeiro', redirectTo: 'financeiro/a-receber', pathMatch: 'full' },
+      {
+        path: 'financeiro/a-receber',
+        title: 'Contas a receber · Juridora',
+        data: { tipo: 'receber' },
+        loadComponent: () => import('./financeiro/contas/contas').then((m) => m.Contas),
+      },
+      {
+        path: 'financeiro/a-pagar',
+        title: 'Contas a pagar · Juridora',
+        data: { tipo: 'pagar' },
+        loadComponent: () => import('./financeiro/contas/contas').then((m) => m.Contas),
+      },
       {
         path: 'notificacoes',
         title: 'Notificações · Juridora',
