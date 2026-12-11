@@ -172,6 +172,12 @@ export const routes: Routes = [
         loadComponent: () => import('./configuracoes/equipes/equipes').then((m) => m.Equipes),
       },
       {
+        path: 'configuracoes/financeiro',
+        title: 'Categorias e centros de custo · Juridora',
+        loadComponent: () =>
+          import('./configuracoes/financeiro/classificacoes').then((m) => m.Classificacoes),
+      },
+      {
         path: 'perfil',
         title: 'Meu perfil · Juridora',
         loadComponent: () => import('./perfil/perfil').then((m) => m.Perfil),

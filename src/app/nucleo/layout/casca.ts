@@ -104,6 +104,12 @@ import { Sessao } from '../sessao/sessao';
               Equipes
             </a>
           }
+          @if (sessao.pode('FINANCEIRO_VISUALIZAR')) {
+            <a mat-menu-item routerLink="/configuracoes/financeiro">
+              <mat-icon aria-hidden="true">sell</mat-icon>
+              Categorias e centros de custo
+            </a>
+          }
           <button mat-menu-item (click)="sessao.sair()">
             <mat-icon aria-hidden="true">logout</mat-icon>
             Sair
