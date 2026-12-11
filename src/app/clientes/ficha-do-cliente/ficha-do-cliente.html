@@ -229,77 +229,14 @@
       </div>
     </mat-tab>
 
-    <mat-tab [label]="'Documentos' + (documentos() ? ' ' + documentos()!.page.totalElements : '')">
-      <div class="aba">
-        @if (sessao.pode('CLIENTE_EDITAR')) {
-          <div class="acoes-aba">
-            <input #arquivo type="file" hidden (change)="anexar(arquivo)" />
-            <button
-              mat-flat-button
-              type="button"
-              [disabled]="anexando()"
-              [attr.aria-busy]="anexando()"
-              (click)="arquivo.click()"
-            >
-              <mat-icon aria-hidden="true">attach_file</mat-icon>
-              {{ anexando() ? 'Anexando…' : 'Anexar documento' }}
-            </button>
-          </div>
-        }
-        @if (erroDocumentos()) {
-          <div class="estado" role="alert">
-            <p>Não foi possível carregar os documentos.</p>
-            <button mat-stroked-button type="button" (click)="carregarDocumentos()">
-              Tentar de novo
-            </button>
-          </div>
-        } @else if (documentos(); as d) {
-          @if (d.content.length === 0) {
-            <p class="estado">Nenhum documento anexado.</p>
-          } @else {
-            <ul class="lista">
-              @for (doc of d.content; track doc.id) {
-                <li>
-                  <span class="nome-arquivo">
-                    <mat-icon aria-hidden="true">description</mat-icon>
-                    {{ doc.nomeArquivo }}
-                  </span>
-                  <span class="secundario">
-                    {{ tamanho(doc.tamanho) }} · {{ doc.anexadoEm | date: 'dd/MM/yyyy' }}
-                  </span>
-                  <span class="botoes">
-                    <button
-                      mat-icon-button
-                      type="button"
-                      [attr.aria-label]="'Baixar ' + doc.nomeArquivo"
-                      (click)="baixar(doc)"
-                    >
-                      <mat-icon aria-hidden="true">download</mat-icon>
-                    </button>
-                    @if (sessao.pode('CLIENTE_EDITAR')) {
-                      <button
-                        mat-icon-button
-                        type="button"
-                        [attr.aria-label]="'Excluir ' + doc.nomeArquivo"
-                        (click)="excluirDocumento(doc)"
-                      >
-                        <mat-icon aria-hidden="true">delete</mat-icon>
-                      </button>
-                    }
-                  </span>
-                </li>
-              }
-            </ul>
-            @if (d.page.totalElements > d.content.length) {
-              <p class="secundario">
-                Mostrando os {{ d.content.length }} mais recentes de {{ d.page.totalElements }}.
-              </p>
-            }
-          }
-        } @else {
-          <p class="estado" role="status">Carregando os documentos…</p>
-        }
-      </div>
+    <mat-tab [label]="'Documentos' + (totalDocumentos() === null ? '' : ' ' + totalDocumentos())">
+      <app-documentos
+        class="aba"
+        vinculo="cliente"
+        [id]="c.id"
+        [podeEditar]="sessao.pode('CLIENTE_EDITAR')"
+        (total)="totalDocumentos.set($event)"
+      />
     </mat-tab>
   </mat-tab-group>
 }

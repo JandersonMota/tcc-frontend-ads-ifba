@@ -63,9 +63,7 @@ describe('NovoProcesso', { timeout: 15_000 }, () => {
     expect(advogados.request.body).toEqual({ advogadoIds: ['u1'] });
     advogados.flush({});
     await feito;
-    expect(navegar).toHaveBeenCalledWith(['/processos'], {
-      queryParams: { busca: CNJ, status: 'TODOS' },
-    });
+    expect(navegar).toHaveBeenCalledWith(['/processos', 'p1'], {});
   });
 
   it('vindo da ficha do cliente, já vincula o cliente; falha no vínculo não desfaz o cadastro', async () => {
@@ -75,7 +73,7 @@ describe('NovoProcesso', { timeout: 15_000 }, () => {
     expect(texto()).toContain('Ana Souza');
 
     const aviso = vi.spyOn(TestBed.inject(MatSnackBar), 'open');
-    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     tela.form.patchValue({ numeroCnj: CNJ });
     const feito = tela.enviar();
     http.expectOne('/api/processos').flush({ id: 'p1', numeroCnj: CNJ });
@@ -86,6 +84,9 @@ describe('NovoProcesso', { timeout: 15_000 }, () => {
     http.expectOne('/api/processos/p1/advogados').flush({});
     await feito;
     expect(aviso.mock.calls[0][0]).toContain('não foi possível vincular os clientes');
+    expect(navegar).toHaveBeenCalledWith(['/processos', 'p1'], {
+      queryParams: { aba: 'envolvidos' },
+    });
   });
 
   it('número com dígito errado e data antes do ano do número não são enviados', async () => {

@@ -59,6 +59,12 @@ export const routes: Routes = [
         canDeactivate: [(tela: NovoProcesso) => tela.podeSair()],
       },
       {
+        path: 'processos/:id',
+        title: 'Processo · Juridora',
+        loadComponent: () =>
+          import('./processos/ficha-do-processo/ficha-do-processo').then((m) => m.FichaDoProcesso),
+      },
+      {
         path: 'processos',
         title: 'Processos · Juridora',
         loadComponent: () =>

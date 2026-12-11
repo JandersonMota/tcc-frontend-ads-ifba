@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.formulario {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+}
+.data {
+  max-width: 220px;
+}
+.aviso-inativo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--jd-info-fundo);
+  color: var(--jd-info-texto);
+}
+.linha-do-tempo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.linha-do-tempo li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px 0 12px 16px;
+  border-left: 2px solid var(--jd-divisoria);
+}
+.linha-do-tempo .data {
+  min-width: 88px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.corpo {
+  flex: 1;
+}
+.corpo p {
+  margin: 0;
+}
+.descricao {
+  white-space: pre-line;
+}
+.secundario {
+  color: var(--jd-texto-secundario);
+  font-size: 0.875rem;
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}
