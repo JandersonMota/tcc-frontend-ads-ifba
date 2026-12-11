@@ -159,3 +159,46 @@ legend {
   background: var(--jd-erro-fundo);
   color: var(--jd-erro-texto);
 }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.badge mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.badge.sucesso {
+  color: var(--jd-sucesso);
+}
+.badge.erro {
+  color: var(--jd-erro-texto);
+}
+.badge.neutro {
+  color: var(--jd-texto-secundario);
+}
+.barra {
+  flex: 1 0 100%;
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--jd-divisoria);
+  overflow: hidden;
+}
+.barra span {
+  display: block;
+  height: 100%;
+  background: var(--jd-primaria, currentColor);
+}
+.alerta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--jd-erro-fundo);
+  color: var(--jd-erro-texto);
+}
