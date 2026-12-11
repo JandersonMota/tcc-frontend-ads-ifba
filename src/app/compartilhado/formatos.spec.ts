@@ -4,6 +4,7 @@ describe('formatos', () => {
   it('pontua CPF e CNPJ e deixa o resto como veio', () => {
     expect(formatarDocumento('52998224725')).toBe('529.982.247-25');
     expect(formatarDocumento('11222333000181')).toBe('11.222.333/0001-81');
+    expect(formatarDocumento('12abc34501de35')).toBe('12.ABC.345/01DE-35');
     expect(formatarDocumento('123')).toBe('123');
   });
 

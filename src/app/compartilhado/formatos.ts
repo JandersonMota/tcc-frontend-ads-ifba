@@ -1,10 +1,11 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-/** CPF (11 dígitos) ou CNPJ (14) com pontuação; outro formato sai como veio. */
+/** CPF (11 dígitos) ou CNPJ (14, inclusive alfanumérico) com pontuação; outro formato sai como veio. */
 export function formatarDocumento(valor: string): string {
-  const d = valor.replace(/\D/g, '');
-  if (d.length === 11) return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-  if (d.length === 14) return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+  const d = valor.replace(/[.\-/\s]/g, '').toUpperCase();
+  if (/^\d{11}$/.test(d)) return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  if (/^[0-9A-Z]{12}\d{2}$/.test(d))
+    return d.replace(/(.{2})(.{3})(.{3})(.{4})(.{2})/, '$1.$2.$3/$4-$5');
   return valor;
 }
 

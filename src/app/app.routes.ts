@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { NovoCliente } from './clientes/novo-cliente/novo-cliente';
 import { autenticadoGuard } from './nucleo/sessao/autenticado.guard';
 
 export const routes: Routes = [
@@ -28,6 +29,13 @@ export const routes: Routes = [
         title: 'Clientes · Juridora',
         loadComponent: () =>
           import('./clientes/lista-de-clientes/lista-de-clientes').then((m) => m.ListaDeClientes),
+      },
+      {
+        path: 'clientes/novo',
+        title: 'Novo cliente · Juridora',
+        loadComponent: () =>
+          import('./clientes/novo-cliente/novo-cliente').then((m) => m.NovoCliente),
+        canDeactivate: [(tela: NovoCliente) => tela.podeSair()],
       },
       {
         path: 'processos',

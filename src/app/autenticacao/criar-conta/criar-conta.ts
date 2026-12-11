@@ -8,6 +8,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../api/api';
 import { cadastrarEscritorio } from '../../api/fn/autenticacao/cadastrar-escritorio';
 import { entrar } from '../../api/fn/autenticacao/entrar';
+import { aplicarErrosNoFormulario } from '../../compartilhado/erros-de-formulario';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
 
@@ -99,10 +100,10 @@ export class CriarConta {
     const problema = lerProblema(erro);
     if (problema.codigo === 'email-ja-cadastrado') {
       this.marcar('email', { jaCadastrado: true });
-    } else if (problema.codigo === 'dados-invalidos' && problema.campos.length) {
-      for (const { campo, mensagem } of problema.campos) {
-        if (campo in this.form.controls) this.marcar(campo as Campo, { servidor: mensagem });
-      }
+    } else if (
+      problema.codigo === 'dados-invalidos' &&
+      aplicarErrosNoFormulario(this.form, problema.campos)
+    ) {
       this.focarPrimeiroInvalido();
     } else {
       this.aviso.set(
