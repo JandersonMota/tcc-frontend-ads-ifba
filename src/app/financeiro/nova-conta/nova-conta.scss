@@ -97,7 +97,10 @@ form {
   text-align: center;
 }
 .linha > .parcelas {
-  flex: 0 1 120px;
+  flex: 0 0 150px;
+  mat-hint {
+    white-space: nowrap;
+  }
 }
 .previa table {
   width: 100%;

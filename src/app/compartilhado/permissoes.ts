@@ -29,7 +29,16 @@ export const AREAS: [string, [string, string][]][] = [
       ['ATIVIDADE_DELEGAR', 'delegar'],
     ],
   ],
-  ['Equipes', [['EQUIPE_GERENCIAR', 'criar, editar e excluir']]],
+  [
+    'Equipes',
+    [
+      ['EQUIPE_VISUALIZAR', 'ver'],
+      ['EQUIPE_CRIAR', 'criar'],
+      ['EQUIPE_EDITAR', 'editar'],
+      ['EQUIPE_EXCLUIR', 'excluir'],
+      ['EQUIPE_GERENCIAR', 'gerenciar'],
+    ],
+  ],
   [
     'Financeiro',
     [
@@ -43,7 +52,7 @@ export const AREAS: [string, [string, string][]][] = [
   [
     'Usuários',
     [
-      ['USUARIO_VISUALIZAR', 'ver'],
+      ['USUARIO_VISUALIZAR', 'ver · criar · editar · excluir'],
       ['USUARIO_GERENCIAR', 'gerenciar'],
     ],
   ],
