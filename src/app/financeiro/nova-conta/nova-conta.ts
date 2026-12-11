@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnInit, computed, inject, input, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormControl,
@@ -32,6 +32,8 @@ import { listarCategoria } from '../../api/fn/financeiro/listar-categoria';
 import { listarCentroCusto } from '../../api/fn/financeiro/listar-centro-custo';
 import { listarContaReceber } from '../../api/fn/financeiro/listar-conta-receber';
 import { listarHonorario } from '../../api/fn/financeiro/listar-honorario';
+import { parcelarPagar } from '../../api/fn/financeiro/parcelar-pagar';
+import { parcelarReceber } from '../../api/fn/financeiro/parcelar-receber';
 import { registrarContaPagar } from '../../api/fn/financeiro/registrar-conta-pagar';
 import { registrarContaReceber } from '../../api/fn/financeiro/registrar-conta-receber';
 import { CategoriaResponse } from '../../api/models/categoria-response';
@@ -59,6 +61,23 @@ export function disponivelNoHonorario(
     .filter((c) => c.status !== 'CANCELADA' && c.id !== editando)
     .reduce((t, c) => t + c.valor, 0);
   return Math.round((honorario - cobrado) * 100) / 100;
+}
+
+/** Prévia do parcelamento com a regra da API: centavos de sobra na 1ª parcela, vencimento mensal (31/01 → 28/02 → 31/03). */
+export function parcelasDe(total: number, quantidade: number, primeiro: string, descricao: string) {
+  const centavos = Math.round(total * 100);
+  const base = Math.floor(centavos / quantidade);
+  const [a, m, d] = primeiro.split('-').map(Number);
+  return Array.from({ length: quantidade }, (_, i) => {
+    const ultimoDia = new Date(Date.UTC(a, m + i, 0)).getUTCDate();
+    const vencimento = new Date(Date.UTC(a, m - 1 + i, Math.min(d, ultimoDia)));
+    return {
+      numero: i + 1,
+      descricao: `${descricao} (${i + 1}/${quantidade})`,
+      vencimento: vencimento.toISOString().slice(0, 10),
+      valor: (base + (i === 0 ? centavos % quantidade : 0)) / 100,
+    };
+  });
 }
 
 const valorPositivo = (c: AbstractControl): ValidationErrors | null => {
@@ -101,18 +120,42 @@ export class NovaConta implements OnInit {
   readonly cliente = input<string>();
   /** ?honorario=, vindo da ficha do honorário (com ?cliente=). */
   readonly honorario = input<string>();
+  /** ?parcelar=N, vindo do botão Parcelar da lista. */
+  readonly parcelar = input<string>();
 
   readonly form = this.fb.group({
     fornecedor: ['', Validators.maxLength(200)],
     descricao: ['', [Validators.required, Validators.maxLength(500)]],
     valor: [
       '',
-      [Validators.required, valorPositivo, (c: AbstractControl) => this.cabeNoHonorario(c)],
+      [
+        Validators.required,
+        valorPositivo,
+        (c: AbstractControl) => this.cabeNoHonorario(c),
+        (c: AbstractControl) => this.cabeNasParcelas(c),
+      ],
     ],
     vencimento: ['', Validators.required],
     honorario: [''],
     categoria: [''],
     centroCusto: [''],
+    parcelas: [1, [Validators.required, Validators.min(1), Validators.max(120)]],
+  });
+  private readonly valores = toSignal(this.form.valueChanges, {
+    initialValue: this.form.getRawValue(),
+  });
+  /** 1 na edição e na conta única; 2 a 120 ao parcelar. */
+  readonly quantidade = computed(() => {
+    const n = Number(this.valores().parcelas);
+    return this.id() || !Number.isInteger(n) || n < 2 || n > 120 ? 1 : n;
+  });
+  readonly previa = computed(() => {
+    const v = this.valores();
+    const total = lerValor(v.valor ?? '');
+    const n = this.quantidade();
+    return n > 1 && total && Math.round(total * 100) >= n && v.vencimento
+      ? parcelasDe(total, n, v.vencimento, v.descricao?.trim() || 'Parcela')
+      : [];
   });
   readonly buscaCliente = new FormControl('', { nonNullable: true });
   readonly novaCategoria = new FormControl('', {
@@ -163,6 +206,9 @@ export class NovaConta implements OnInit {
     this.form.controls.honorario.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((id) => this.calcularDisponivel(id));
+    this.form.controls.parcelas.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => setTimeout(() => this.form.controls.valor.updateValueAndValidity()));
   }
 
   ngOnInit(): void {
@@ -177,6 +223,9 @@ export class NovaConta implements OnInit {
       () => undefined,
     );
     const id = this.id();
+    const parcelar = Number(this.parcelar());
+    if (!id && Number.isInteger(parcelar) && parcelar >= 2 && parcelar <= 120)
+      this.form.controls.parcelas.setValue(parcelar);
     if (id) void this.carregar(id);
     else if (this.receber() && this.cliente())
       void this.api
@@ -285,6 +334,8 @@ export class NovaConta implements OnInit {
     if (erros['acimaDoHonorario'])
       return `Passa do que ainda cabe no honorário (${moeda(this.disponivel() ?? 0)}).`;
     if (erros['valor']) return 'Informe um valor em reais maior que zero, como 1.500,00.';
+    if (erros['poucoParaAsParcelas']) return 'O valor não dá ao menos R$ 0,01 por parcela.';
+    if (erros['min'] || erros['max']) return 'De 1 a 120 parcelas.';
     return '';
   }
 
@@ -312,7 +363,9 @@ export class NovaConta implements OnInit {
       this.avisos.open(
         this.id()
           ? 'Alterações salvas.'
-          : `${this.receber() ? 'Conta a receber' : 'Conta a pagar'} registrada.`,
+          : this.quantidade() > 1
+            ? `${this.quantidade()} contas criadas.`
+            : `${this.receber() ? 'Conta a receber' : 'Conta a pagar'} registrada.`,
         undefined,
         { duration: 5000 },
       );
@@ -336,7 +389,15 @@ export class NovaConta implements OnInit {
     return resposta === 'confirmar';
   }
 
-  private salvar(): Promise<Conta> {
+  private cabeNasParcelas(c: AbstractControl): ValidationErrors | null {
+    const valor = lerValor(c.value ?? '');
+    const n = Number(this.form?.controls.parcelas.value ?? 1);
+    return valor && !this.id() && n >= 2 && Math.round(valor * 100) < n
+      ? { poucoParaAsParcelas: true }
+      : null;
+  }
+
+  private async salvar(): Promise<Conta> {
     const v = this.form.getRawValue();
     const classificacao = {
       categoriaId: v.categoria || undefined,
@@ -353,6 +414,29 @@ export class NovaConta implements OnInit {
       valor: lerValor(v.valor)!,
       vencimento: v.vencimento,
     };
+    const parcelas = this.quantidade();
+    if (parcelas > 1) {
+      // Abre a 1ª parcela; dela se chega às outras.
+      const parcelamento = {
+        ...classificacao,
+        descricao: base.descricao,
+        valorTotal: base.valor,
+        primeiroVencimento: base.vencimento,
+        parcelas,
+      };
+      const feito = this.receber()
+        ? await this.api.invoke(parcelarReceber, {
+            body: {
+              ...parcelamento,
+              clienteId: this.clienteEscolhido()!.id,
+              honorarioId: v.honorario || undefined,
+            },
+          })
+        : await this.api.invoke(parcelarPagar, {
+            body: { ...parcelamento, fornecedor: v.fornecedor.trim() },
+          });
+      return feito.parcelas[0];
+    }
     if (this.receber()) {
       const body = {
         ...base,

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Sessao } from '../../nucleo/sessao/sessao';
-import { NovaConta, disponivelNoHonorario } from './nova-conta';
+import { NovaConta, disponivelNoHonorario, parcelasDe } from './nova-conta';
 
 const esperar = () => new Promise((r) => setTimeout(r));
 const pagina = (content: unknown[]) => ({ content, page: { totalElements: content.length } });
@@ -18,6 +18,30 @@ describe('disponivelNoHonorario', () => {
     ];
     expect(disponivelNoHonorario(6000, contas)).toBe(2000);
     expect(disponivelNoHonorario(6000, contas, 'b')).toBe(4000);
+  });
+});
+
+describe('parcelasDe', () => {
+  it('centavos de sobra na 1ª parcela', () => {
+    expect(
+      parcelasDe(1000, 3, '2027-01-10', 'Honorários').map((p) => [
+        p.descricao,
+        p.vencimento,
+        p.valor,
+      ]),
+    ).toEqual([
+      ['Honorários (1/3)', '2027-01-10', 333.34],
+      ['Honorários (2/3)', '2027-02-10', 333.33],
+      ['Honorários (3/3)', '2027-03-10', 333.33],
+    ]);
+  });
+
+  it('em mês mais curto, o último dia; depois volta ao dia do 1º', () => {
+    expect(parcelasDe(300, 3, '2027-01-31', 'X').map((p) => p.vencimento)).toEqual([
+      '2027-01-31',
+      '2027-02-28',
+      '2027-03-31',
+    ]);
   });
 });
 
@@ -166,5 +190,37 @@ describe('NovaConta', { timeout: 15_000 }, () => {
     await feito;
     expect(tela.form.controls.categoria.value).toBe('cat2');
     expect(tela.categorias().map((c) => c.nome)).toEqual(['Consultas', 'Honorários']);
+  });
+
+  it('parcelar: prévia ao vivo, botão Criar N contas e envia o parcelamento', async () => {
+    const { tela, texto } = await abrir('pagar', { parcelar: '3' });
+    expect(tela.form.controls.parcelas.value).toBe(3);
+    tela.form.patchValue({
+      fornecedor: 'Papelaria Central',
+      descricao: 'Computadores',
+      valor: '1.000,00',
+      vencimento: '2027-01-10',
+    });
+    expect(texto()).toMatch(/Computadores \(1\/3\)\s?10\/01\/2027\s?R\$\s333,34/);
+    expect(texto()).toContain('Criar 3 contas');
+
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const feito = tela.enviar();
+    const pedido = http.expectOne({
+      method: 'POST',
+      url: '/api/financeiro/contas-pagar/parcelamentos',
+    });
+    expect(pedido.request.body).toEqual({
+      descricao: 'Computadores',
+      valorTotal: 1000,
+      primeiroVencimento: '2027-01-10',
+      parcelas: 3,
+      fornecedor: 'Papelaria Central',
+      categoriaId: undefined,
+      centroCustoId: undefined,
+    });
+    pedido.flush({ id: 'pc1', parcelas: [{ id: 'k1' }, { id: 'k2' }, { id: 'k3' }] });
+    await feito;
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/financeiro/a-pagar', 'k1']);
   });
 });
