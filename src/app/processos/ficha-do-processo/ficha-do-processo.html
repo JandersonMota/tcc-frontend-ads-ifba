@@ -35,43 +35,51 @@
   <header class="cabecalho">
     <div class="titulo">
       <h1 class="numero">{{ p.numeroCnj }}</h1>
-      @if (podeEditar() || sessao.pode('PROCESSO_EXCLUIR')) {
-        <button
-          mat-icon-button
-          type="button"
-          [matMenuTriggerFor]="menu"
-          aria-label="Mais ações para o processo"
-        >
-          <mat-icon aria-hidden="true">more_vert</mat-icon>
-        </button>
-        <mat-menu #menu="matMenu" xPosition="before">
-          @if (podeEditar()) {
-            @if (p.status === 'ATIVO') {
-              <button mat-menu-item type="button" (click)="suspender()">
-                <mat-icon aria-hidden="true">pause_circle</mat-icon>
-                Suspender
-              </button>
-            } @else {
-              <button mat-menu-item type="button" (click)="reativar()">
-                <mat-icon aria-hidden="true">settings_backup_restore</mat-icon>
-                Reativar
+      <div class="acoes">
+        @if (podeEditar()) {
+          <a mat-stroked-button [routerLink]="['/processos', p.id, 'editar']">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            Editar
+          </a>
+        }
+        @if (podeEditar() || sessao.pode('PROCESSO_EXCLUIR')) {
+          <button
+            mat-icon-button
+            type="button"
+            [matMenuTriggerFor]="menu"
+            aria-label="Mais ações para o processo"
+          >
+            <mat-icon aria-hidden="true">more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu" xPosition="before">
+            @if (podeEditar()) {
+              @if (p.status === 'ATIVO') {
+                <button mat-menu-item type="button" (click)="suspender()">
+                  <mat-icon aria-hidden="true">pause_circle</mat-icon>
+                  Suspender
+                </button>
+              } @else {
+                <button mat-menu-item type="button" (click)="reativar()">
+                  <mat-icon aria-hidden="true">settings_backup_restore</mat-icon>
+                  Reativar
+                </button>
+              }
+              @if (p.status !== 'DESATIVADO') {
+                <button mat-menu-item type="button" (click)="desativar()">
+                  <mat-icon aria-hidden="true">block</mat-icon>
+                  Desativar
+                </button>
+              }
+            }
+            @if (sessao.pode('PROCESSO_EXCLUIR')) {
+              <button mat-menu-item type="button" (click)="excluir()">
+                <mat-icon aria-hidden="true">delete</mat-icon>
+                Excluir
               </button>
             }
-            @if (p.status !== 'DESATIVADO') {
-              <button mat-menu-item type="button" (click)="desativar()">
-                <mat-icon aria-hidden="true">block</mat-icon>
-                Desativar
-              </button>
-            }
-          }
-          @if (sessao.pode('PROCESSO_EXCLUIR')) {
-            <button mat-menu-item type="button" (click)="excluir()">
-              <mat-icon aria-hidden="true">delete</mat-icon>
-              Excluir
-            </button>
-          }
-        </mat-menu>
-      }
+          </mat-menu>
+        }
+      </div>
     </div>
     <p class="resumo">
       @for (parte of [p.classe, p.tribunal, p.vara, p.comarca]; track $index) {
