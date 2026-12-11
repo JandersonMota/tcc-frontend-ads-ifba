@@ -29,6 +29,7 @@ import { FORMA_PAGAMENTO, STATUS_CONTA } from '../../compartilhado/rotulos';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
 import { TipoConta, abrirRegistrarPagamento } from '../contas/registrar-pagamento';
+import { tituloComNome } from '../../nucleo/layout/titulo';
 
 type Conta = ContaReceberResponse | ContaPagarResponse;
 type Parcela = {
@@ -61,6 +62,11 @@ export class DetalheDaConta {
     'carregando',
   );
   readonly conta = signal<Conta | null>(null);
+  private readonly titulo = tituloComNome(
+    this.conta,
+    (c) => c.descricao,
+    () => (this.receber() ? 'Contas a receber' : 'Contas a pagar'),
+  );
   readonly pagamentos = signal<PagamentoResponse[] | null>(null);
   readonly erroPagamentos = signal(false);
   readonly cliente = signal<string | null>(null);

@@ -22,6 +22,7 @@ import { ESTADO_CIVIL, STATUS_PROCESSO, rotulo } from '../../compartilhado/rotul
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { FinanceiroDoVinculo } from '../../financeiro/financeiro-do-vinculo/financeiro-do-vinculo';
 import { Sessao } from '../../nucleo/sessao/sessao';
+import { tituloComNome } from '../../nucleo/layout/titulo';
 
 type Estado = 'carregando' | 'pronto' | 'erro' | 'nao-encontrado' | 'sem-permissao';
 type Aba = 'dados' | 'processos' | 'financeiro' | 'documentos';
@@ -70,6 +71,7 @@ export class FichaDoCliente {
 
   readonly estado = signal<Estado>('carregando');
   readonly cliente = signal<ClienteResponse | null>(null);
+  private readonly titulo = tituloComNome(this.cliente, (c) => c.nome, 'Clientes');
   readonly processos = signal<PagedModelProcessoResponse | null>(null);
   readonly erroProcessos = signal(false);
   readonly totalDocumentos = signal<number | null>(null);

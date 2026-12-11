@@ -19,6 +19,7 @@ import { moeda } from '../../compartilhado/formatos';
 import { STATUS_CONTA, TIPO_HONORARIO } from '../../compartilhado/rotulos';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
+import { tituloComNome } from '../../nucleo/layout/titulo';
 
 const centavos = (n: number) => Math.round(n * 100) / 100;
 
@@ -50,6 +51,7 @@ export class FichaDoHonorario {
     'carregando',
   );
   readonly honorario = signal<HonorarioResponse | null>(null);
+  private readonly titulo = tituloComNome(this.honorario, (h) => h.descricao, 'Honorários');
   readonly contas = signal<ContaReceberResponse[] | null>(null);
   readonly erroContas = signal(false);
   readonly cliente = signal<string | null>(null);
