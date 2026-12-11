@@ -167,11 +167,10 @@ export class NovaAtividade implements OnInit {
     this.enviando.set(true);
     this.aviso.set(null);
     try {
-      await this.api.invoke(criarAtividade, { body: this.corpo() });
+      const criada = await this.api.invoke(criarAtividade, { body: this.corpo() });
       this.salvo = true;
-      this.avisos.open('Atividade criada. Ela está em Minhas.', undefined, { duration: 5000 });
-      // shortcut: volta para Minhas; trocar por /atividades/:id quando o detalhe (T19) existir.
-      await this.router.navigate(['/atividades']);
+      this.avisos.open('Atividade criada.', undefined, { duration: 5000 });
+      await this.router.navigate(['/atividades', criada.id]);
     } catch (erro) {
       this.tratarErro(erro);
     } finally {

@@ -1,0 +1,259 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/atividades">Atividades</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page">{{ atividade()?.titulo ?? 'Atividade' }}</span>
+</nav>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando a atividade…</p>
+  }
+  @case ('nao-encontrado') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">search_off</mat-icon>
+      <p>Esta atividade não existe ou foi excluída.</p>
+      <a mat-stroked-button routerLink="/atividades">Voltar para as atividades</a>
+    </div>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso a esta atividade. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar a atividade.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+}
+
+@if (estado() === 'pronto' && atividade(); as a) {
+  @let s = STATUS[a.status];
+  @let p = PRIORIDADE[a.prioridade];
+  @let primaria = acoesAtuais().primaria;
+  <header class="cabecalho">
+    <div class="titulo">
+      <h1>{{ a.titulo }}</h1>
+      <div class="acoes">
+        @if (primaria && podeMudar()) {
+          <button mat-flat-button type="button" (click)="transicao(primaria)">
+            {{ ROTULO[primaria] }}
+          </button>
+        }
+        @if ((podeMudar() && acoesAtuais().outras.length) || sessao.pode('ATIVIDADE_EXCLUIR')) {
+          <button
+            mat-icon-button
+            type="button"
+            [matMenuTriggerFor]="menu"
+            aria-label="Mais ações para a atividade"
+          >
+            <mat-icon aria-hidden="true">more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu" xPosition="before">
+            @if (podeMudar()) {
+              @for (t of acoesAtuais().outras; track t) {
+                <button mat-menu-item type="button" (click)="transicao(t)">{{ ROTULO[t] }}</button>
+              }
+            }
+            @if (sessao.pode('ATIVIDADE_EXCLUIR')) {
+              <button mat-menu-item type="button" (click)="excluir()">
+                <mat-icon aria-hidden="true">delete</mat-icon>
+                Excluir
+              </button>
+            }
+          </mat-menu>
+        }
+      </div>
+    </div>
+
+    <p class="resumo">
+      <span [class]="'badge ' + (s?.familia ?? 'neutro')">
+        <mat-icon aria-hidden="true">{{ s?.icone ?? 'help' }}</mat-icon>
+        {{ s?.rotulo ?? a.status }}
+      </span>
+      <span [class]="'badge ' + (p?.familia ?? 'neutro')">
+        <mat-icon aria-hidden="true">{{ p?.icone ?? 'drag_handle' }}</mat-icon>
+        {{ p?.rotulo ?? a.prioridade }}
+      </span>
+      @if (a.prazo) {
+        <span [class.atrasado]="a.prazo.slice(0, 10) < HOJE">
+          {{ quando(HOJE, a.prazo.slice(0, 10)) }} ({{ a.prazo | date: 'dd/MM/yyyy' : 'UTC' }})
+        </span>
+      }
+      <span>
+        <mat-icon aria-hidden="true" class="inline">person</mat-icon>
+        @if (a.responsavelId) {
+          {{ nomes()[a.responsavelId] ?? 'Outra pessoa' }}
+        } @else {
+          Na fila da equipe
+        }
+      </span>
+      @if (a.tipo) {
+        <span class="secundario">{{ a.tipo }}</span>
+      }
+    </p>
+    @if (processo() || cliente()) {
+      <p class="vinculos">
+        @if (processo(); as pr) {
+          <span
+            >Processo
+            <a class="numero" [routerLink]="['/processos', pr.id]">{{ pr.numeroCnj }}</a></span
+          >
+        }
+        @if (cliente(); as c) {
+          <span
+            >Cliente <a [routerLink]="['/clientes', c.id]">{{ c.nome }}</a></span
+          >
+        }
+      </p>
+    }
+  </header>
+
+  @if (a.status === 'BLOQUEADA') {
+    <div class="faixa" role="status">
+      <mat-icon aria-hidden="true">block</mat-icon>
+      <span>
+        @if (bloqueio(); as b) {
+          Bloqueada desde {{ b.criadoEm | date: 'dd/MM' }}
+          @if (b.autorId && nomes()[b.autorId]) {
+            por {{ nomes()[b.autorId!] }}
+          }
+          : “{{ motivoDoBloqueio(b) }}”
+        } @else {
+          Atividade bloqueada.
+        }
+      </span>
+      @if (podeMudar()) {
+        <button mat-button type="button" (click)="transicao('desbloquear')">Desbloquear</button>
+      }
+    </div>
+  }
+
+  @if (bloqueando()) {
+    <form class="bloqueio" (ngSubmit)="bloquear()">
+      <mat-form-field appearance="outline">
+        <mat-label>Motivo do bloqueio (opcional)</mat-label>
+        <input matInput [formControl]="motivo" placeholder="Aguardando documento do cliente" />
+        <mat-hint>Fica nos comentários, para quem for desbloquear.</mat-hint>
+      </mat-form-field>
+      <div class="botoes">
+        <button mat-button type="button" (click)="bloqueando.set(false)">Cancelar</button>
+        <button mat-flat-button type="submit">Bloquear</button>
+      </div>
+    </form>
+  }
+
+  @if (a.descricao) {
+    <section class="descricao">
+      <h2>Descrição</h2>
+      <p>{{ a.descricao }}</p>
+    </section>
+  }
+
+  <mat-tab-group
+    [selectedIndex]="indiceAba()"
+    (selectedIndexChange)="mudarAba($event)"
+    mat-stretch-tabs="false"
+    animationDuration="0ms"
+  >
+    <mat-tab [label]="'Comentários' + (comentarios() === null ? '' : ' ' + comentarios()!.length)">
+      <div class="aba">
+        @if (erroComentarios()) {
+          <div class="estado" role="alert">
+            <p>Não foi possível carregar os comentários.</p>
+            <button mat-stroked-button type="button" (click)="carregarComentarios()">
+              Tentar de novo
+            </button>
+          </div>
+        } @else if (comentarios(); as lista) {
+          <ol class="conversa">
+            @for (c of lista; track c.id) {
+              <li>
+                <p class="meta">
+                  <strong>{{ (c.autorId && nomes()[c.autorId]) || 'Alguém' }}</strong>
+                  <span class="secundario">{{ c.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</span>
+                </p>
+                <p class="texto">{{ c.texto }}</p>
+              </li>
+            } @empty {
+              <li class="secundario">Nenhum comentário ainda.</li>
+            }
+          </ol>
+        } @else {
+          <p class="estado" role="status">Carregando os comentários…</p>
+        }
+
+        <form class="comentar" (ngSubmit)="enviarComentario()">
+          <mat-form-field appearance="outline">
+            <mat-label>Comentar</mat-label>
+            <textarea matInput [formControl]="comentario" rows="3"></textarea>
+            <mat-hint>
+              @if (notificado(); as nome) {
+                {{ nome }} será notificado.
+              }
+            </mat-hint>
+            <mat-hint align="end">{{ comentario.value.length }} / {{ MAXIMO_COMENTARIO }}</mat-hint>
+            <mat-error>
+              {{
+                comentario.hasError('maxlength')
+                  ? 'Use até ' + MAXIMO_COMENTARIO + ' caracteres.'
+                  : 'Escreva o comentário.'
+              }}
+            </mat-error>
+          </mat-form-field>
+          <div class="botoes">
+            <button
+              mat-flat-button
+              type="submit"
+              [disabled]="comentando()"
+              [attr.aria-busy]="comentando()"
+            >
+              {{ comentando() ? 'Enviando…' : 'Comentar' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Histórico">
+      <div class="aba">
+        @if (erroHistorico()) {
+          <div class="estado" role="alert">
+            <p>Não foi possível carregar o histórico.</p>
+            <button mat-stroked-button type="button" (click)="carregarHistorico()">
+              Tentar de novo
+            </button>
+          </div>
+        } @else if (historico(); as lista) {
+          <ol class="historico">
+            @for (r of lista; track r.id) {
+              <li>
+                <time class="secundario" [attr.datetime]="r.ocorridoEm">{{
+                  r.ocorridoEm | date: 'dd/MM/yyyy HH:mm'
+                }}</time>
+                <span>{{ frase(r, nomes()) }}</span>
+              </li>
+            } @empty {
+              <li class="secundario">Sem registros.</li>
+            }
+          </ol>
+        } @else {
+          <p class="estado" role="status">Carregando o histórico…</p>
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab [label]="'Documentos' + (totalDocumentos() === null ? '' : ' ' + totalDocumentos())">
+      <app-documentos
+        class="aba"
+        vinculo="atividade"
+        [id]="a.id"
+        [podeEditar]="sessao.pode('ATIVIDADE_EDITAR')"
+        (total)="totalDocumentos.set($event)"
+      />
+    </mat-tab>
+  </mat-tab-group>
+}

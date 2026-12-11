@@ -56,7 +56,7 @@ describe('NovaAtividade', { timeout: 15_000 }, () => {
     expect(pedido.request.body).toEqual({ titulo: 'Protocolar contestação', prioridade: 'MEDIA' });
     pedido.flush({ id: 'a1' });
     await feito;
-    expect(navegar).toHaveBeenCalledWith(['/atividades']);
+    expect(navegar).toHaveBeenCalledWith(['/atividades', 'a1']);
   });
 
   it('sem título não envia', async () => {

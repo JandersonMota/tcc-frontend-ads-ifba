@@ -47,6 +47,14 @@ export const routes: Routes = [
         canDeactivate: [(tela: NovaAtividade) => tela.podeSair()],
       },
       {
+        path: 'atividades/:id',
+        title: 'Atividade · Juridora',
+        loadComponent: () =>
+          import('./atividades/detalhe-da-atividade/detalhe-da-atividade').then(
+            (m) => m.DetalheDaAtividade,
+          ),
+      },
+      {
         path: 'clientes',
         title: 'Clientes · Juridora',
         loadComponent: () =>
