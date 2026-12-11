@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+.secundario {
+  color: var(--jd-texto-secundario);
+}
+.lista {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.titulo {
+  font-weight: 500;
+}
+.detalhes {
+  flex: 1;
+  font-size: 0.875rem;
+}
+.atrasado {
+  color: var(--jd-erro-texto);
+  font-weight: 500;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+.badge mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.badge.erro {
+  color: var(--jd-erro-texto);
+}
+summary {
+  margin-top: 16px;
+  cursor: pointer;
+  color: var(--jd-texto-secundario);
+}
+.estado {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--jd-texto-secundario);
+}
