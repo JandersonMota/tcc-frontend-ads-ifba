@@ -27,6 +27,7 @@ import { listarProcesso } from '../../api/fn/processos/listar-processo';
 import { AtividadeRequest } from '../../api/models/atividade-request';
 import { ClienteResponse } from '../../api/models/cliente-response';
 import { ProcessoResponse } from '../../api/models/processo-response';
+import { abrirDelegar } from '../delegar/delegar';
 import { confirmar } from '../../compartilhado/confirmacao';
 import { aplicarErrosNoFormulario } from '../../compartilhado/erros-de-formulario';
 import { DocumentoPipe } from '../../compartilhado/formatos';
@@ -210,7 +211,8 @@ export class NovaAtividade implements OnInit {
     this.vinculosAlterados = true;
   }
 
-  async enviar(): Promise<void> {
+  /** Com `delegarDepois` (Criar e delegar…), abre o diálogo de delegar com a atividade criada. */
+  async enviar(delegarDepois = false): Promise<void> {
     if (this.enviando()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -225,7 +227,10 @@ export class NovaAtividade implements OnInit {
         ? await this.api.invoke(alterarAtividade, { id, body: this.corpo() })
         : await this.api.invoke(criarAtividade, { body: this.corpo() });
       this.salvo = true;
-      this.avisos.open(id ? 'Alterações salvas.' : 'Atividade criada.', undefined, {
+      // Cancelar o diálogo não desfaz a criação: a atividade fica com quem criou.
+      const delegacao = delegarDepois && !id ? await abrirDelegar(this.dialog, salva) : undefined;
+      const mensagem = id ? 'Alterações salvas.' : 'Atividade criada.';
+      this.avisos.open(delegacao ? `${mensagem} ${delegacao.mensagem}` : mensagem, undefined, {
         duration: 5000,
       });
       await this.router.navigate(['/atividades', salva.id]);

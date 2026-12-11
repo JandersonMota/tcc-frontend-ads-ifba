@@ -48,7 +48,8 @@
 
 <ng-template #menu let-a>
   @let outras = acoes(a.status).outras;
-  @if (podeMudar(a) && outras.length) {
+  @let mudar = podeMudar(a) && outras.length > 0;
+  @if (mudar || podeDelegar(a)) {
     <button
       mat-icon-button
       type="button"
@@ -58,8 +59,13 @@
       <mat-icon aria-hidden="true">more_vert</mat-icon>
     </button>
     <mat-menu #menuAcoes="matMenu" xPosition="before">
-      @for (t of outras; track t) {
-        <button mat-menu-item type="button" (click)="transicao(a, t)">{{ ROTULO[t] }}</button>
+      @if (mudar) {
+        @for (t of outras; track t) {
+          <button mat-menu-item type="button" (click)="transicao(a, t)">{{ ROTULO[t] }}</button>
+        }
+      }
+      @if (podeDelegar(a)) {
+        <button mat-menu-item type="button" (click)="delegar(a)">Delegar…</button>
       }
     </mat-menu>
   }

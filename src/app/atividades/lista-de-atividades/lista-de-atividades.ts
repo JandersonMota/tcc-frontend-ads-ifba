@@ -13,6 +13,7 @@ import { listarAtividade } from '../../api/fn/atividades/listar-atividade';
 import { listarUsuario } from '../../api/fn/usuarios/listar-usuario';
 import { AtividadeResponse } from '../../api/models/atividade-response';
 import { confirmar } from '../../compartilhado/confirmacao';
+import { abrirDelegar, podeDelegar } from '../delegar/delegar';
 import { FEITO, INVERSA, OPERACAO, ROTULO, Transicao, acoes } from '../transicoes';
 import { quando, somarDias } from '../../compartilhado/formatos';
 import { PRIORIDADE, STATUS_ATIVIDADE } from '../../compartilhado/rotulos';
@@ -175,6 +176,18 @@ export class ListaDeAtividades {
       this.atividades.set(antes);
       this.tratarErro(erro);
     }
+  }
+
+  /** Delegar fica no menu de quem tem ATIVIDADE_DELEGAR, em atividade pendente. */
+  podeDelegar(a: AtividadeResponse): boolean {
+    return this.sessao.pode('ATIVIDADE_DELEGAR') && podeDelegar(a);
+  }
+
+  async delegar(a: AtividadeResponse): Promise<void> {
+    const delegacao = await abrirDelegar(this.dialog, a);
+    if (!delegacao) return;
+    this.avisos.open(delegacao.mensagem, undefined, { duration: 5000 });
+    await this.carregar();
   }
 
   async assumir(a: AtividadeResponse): Promise<void> {
