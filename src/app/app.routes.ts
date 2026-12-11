@@ -33,6 +33,13 @@ export const routes: Routes = [
           canDeactivate: [(tela: NovaConta) => tela.podeSair()],
         },
         {
+          path: `financeiro/a-${tipo}/:id`,
+          title: 'Conta · Juridora',
+          data: { tipo },
+          loadComponent: () =>
+            import('./financeiro/detalhe-da-conta/detalhe-da-conta').then((m) => m.DetalheDaConta),
+        },
+        {
           path: `financeiro/a-${tipo}/:id/editar`,
           title: `Editar conta a ${tipo} · Juridora`,
           data: { tipo },

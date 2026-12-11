@@ -299,7 +299,7 @@ export class NovaConta implements OnInit {
     this.enviando.set(true);
     this.aviso.set(null);
     try {
-      await this.salvar();
+      const salva = await this.salvar();
       this.salvo = true;
       this.avisos.open(
         this.id()
@@ -308,8 +308,7 @@ export class NovaConta implements OnInit {
         undefined,
         { duration: 5000 },
       );
-      // shortcut: volta à lista; trocar pelo detalhe da conta (T21/T23) quando existir.
-      await this.router.navigate([this.lista()]);
+      await this.router.navigate([this.lista(), salva.id]);
     } catch (erro) {
       this.tratarErro(erro);
     } finally {

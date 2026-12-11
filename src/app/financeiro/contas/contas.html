@@ -119,7 +119,15 @@
                 @let s = STATUS_CONTA[c.status];
                 <tr>
                   <td class="data">{{ c.vencimento | date: 'dd/MM/yyyy' : 'UTC' }}</td>
-                  <td>{{ c.descricao }}</td>
+                  <td>
+                    <a
+                      [routerLink]="[
+                        receber() ? '/financeiro/a-receber' : '/financeiro/a-pagar',
+                        c.id,
+                      ]"
+                      >{{ c.descricao }}</a
+                    >
+                  </td>
                   <td>{{ quem(c) }}</td>
                   <td class="num">{{ moeda(c.valor) }}</td>
                   <td class="num">
