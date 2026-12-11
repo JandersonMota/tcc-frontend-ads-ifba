@@ -14,7 +14,10 @@ import { listarAudiencia } from '../../api/fn/audiencias-do-processo/listar-audi
 import { reabrirAudiencia } from '../../api/fn/audiencias-do-processo/reabrir-audiencia';
 import { realizar } from '../../api/fn/audiencias-do-processo/realizar';
 import { listarEnvolvidos } from '../../api/fn/envolvidos-do-processo/listar-envolvidos';
+import { removerParte } from '../../api/fn/envolvidos-do-processo/remover-parte';
+import { ParteResponse } from '../../api/models/parte-response';
 import { abrirAudiencia, abrirPrazo } from './compromissos';
+import { POLOS, abrirParte } from './parte';
 import { cancelarPrazo } from '../../api/fn/prazos-do-processo/cancelar-prazo';
 import { cumprir } from '../../api/fn/prazos-do-processo/cumprir';
 import { listarPrazo } from '../../api/fn/prazos-do-processo/listar-prazo';
@@ -43,11 +46,6 @@ export type Compromisso =
   | { tipo: 'audiencia'; data: string; audiencia: AudienciaResponse };
 
 const ABAS: Aba[] = ['resumo', 'envolvidos', 'movimentacoes', 'prazos', 'documentos'];
-const POLOS = [
-  { polo: 'ATIVO', rotulo: 'Polo ativo — autor' },
-  { polo: 'PASSIVO', rotulo: 'Polo passivo — réu' },
-  { polo: 'TERCEIRO', rotulo: 'Terceiros' },
-] as const;
 const hoje = () => new Date().toLocaleDateString('sv-SE');
 
 /** Prazos e audiências numa lista só: vencidos no topo, depois por data. */
@@ -202,6 +200,37 @@ export class FichaDoProcesso {
 
   partes(polo: string) {
     return (this.envolvidos()?.partes ?? []).filter((p) => p.polo === polo);
+  }
+
+  async adicionarParte(): Promise<void> {
+    if (await abrirParte(this.dialog, { processoId: this.id() })) {
+      await this.carregarEnvolvidos();
+      this.avisar('Parte adicionada.');
+    }
+  }
+
+  async editarParte(parte: ParteResponse): Promise<void> {
+    if (await abrirParte(this.dialog, { processoId: this.id(), parte })) {
+      await this.carregarEnvolvidos();
+      this.avisar('Parte alterada.');
+    }
+  }
+
+  async removerParte(parte: ParteResponse): Promise<void> {
+    const resposta = await confirmar(this.dialog, {
+      titulo: `Remover ${parte.nome} das partes?`,
+      consequencia: 'A parte sai do processo. Para voltar, será preciso adicioná-la de novo.',
+      rotuloConfirmar: 'Remover parte',
+    });
+    if (resposta !== 'confirmar') return;
+    try {
+      await this.api.invoke(removerParte, { id: this.id(), parteId: parte.id });
+      await this.carregarEnvolvidos();
+      this.avisar('Parte removida.');
+    } catch (erro) {
+      const problema = lerProblema(erro);
+      this.avisar(mensagemDeErro(problema.status, problema.detail));
+    }
   }
 
   ehLink(local: string | null): boolean {
