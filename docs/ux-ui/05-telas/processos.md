@@ -9,7 +9,7 @@
 | Coluna | Conteúdo | Ordenável (`sort`) |
 |---|---|---|
 | Número CNJ | Formatado, em fonte tabular; link para a ficha | `numeroCnj` |
-| Cliente(s) | Nomes de `clientes` (até 2, depois "+N"), cada um com link para a ficha; desativados com o badge "Desativado" | Não |
+| Cliente(s) | Nomes de `clientes` (até 2, depois "+N"), cada um com link para a ficha. Vêm ativos e desativados, mas a API não informa a situação (`{id, nome}`), então a lista não marca o desativado | Não |
 | Classe / assunto | "Reclamação trabalhista · Horas extras" (2 linhas truncadas, texto completo no `title`) | Não |
 | Tribunal | Sigla derivada do número pela API (ex.: TJBA, TRT5) | `tribunal` |
 | Status | Badge Ativo / Suspenso / Desativado | `status` |

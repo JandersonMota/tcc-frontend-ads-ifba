@@ -4,7 +4,7 @@ Lista **todas as telas do Juridora**, as que já existem no código e as que fal
 
 Este documento é o **índice de acompanhamento**: a especificação de UX de cada tela continua em [05-telas/](05-telas/README.md) e os padrões gerais em [04](04-padroes-de-interacao.md). Aqui fica o que é preciso para **planejar, construir e conferir** cada tela.
 
-> **Atualizado em:** 07/12/2026, com base no código das branches `feat/autenticacao` (PR #8) e `feat/painel` (PR #9), na especificação OpenAPI (`openapi/juridora-api.json`) e nos `@PreAuthorize` dos controllers do backend.
+> **Atualizado em:** 10/12/2026, com base no código da pilha de PRs #13 a #54 (cada PR tem como base o anterior; a última branch é `feat/tabelas-compactas`), na especificação OpenAPI (`openapi/juridora-api.json`) e nos `@PreAuthorize` dos controllers do backend. As seções 5 e 6 guardam o detalhamento escrito antes de cada tela; as divergências do que foi construído estão na descrição de cada PR.
 
 ## Sumário
 
@@ -22,12 +22,14 @@ Este documento é o **índice de acompanhamento**: a especificação de UX de ca
 
 | Situação | Telas | Quais |
 |---|---|---|
-| ✅ Criadas | 5 | Entrar, Criar conta, Painel, Página não encontrada, Lista de clientes |
-| 🟨 Criadas em parte | 1 | Casca da área autenticada (seções no cabeçalho; falta menu lateral, busca global e sino) |
-| ⬜ A criar | 33 | Agenda, 3 de clientes, 4 de processos, 4 de atividades, 11 do financeiro, notificações, perfil, 7 de configurações e a página "sem acesso" |
-| 🧩 Diálogos | 14 (1 criado) | Confirmação (✅), limite do plano, delegar, bloquear, parte do processo, prazo, audiência, registrar pagamento, parcelar, estorno, trocar grupo, atalhos de teclado e outros listados em [§6.8](#68-diálogos-e-painéis-compartilhados) |
+| ✅ Criadas | 39 | Todas, de T01 a T39 (PRs #8 a #12 já mergeados; #13 a #54 abertos em pilha) |
+| 🟨 Criadas em parte | 0 | — |
+| ⬜ A criar | 0 | — |
+| 🧩 Diálogos | 14 (todos cobertos) | D01, D03, D05–D08, D11 são diálogos; D04 (bloquear), D09 (parcelar) e D14 (nova categoria) ficaram dentro da própria tela; D10 (estorno) e D13 (sair sem salvar) usam a confirmação; D02 (limite do plano, em Clientes e Processos) e D12 (atalhos de teclado: `/`, `g`+letra, `n`, `?`) no PR #55 ([§6.8](#68-diálogos-e-painéis-compartilhados)) |
 
-Cobertura das histórias de usuário com interface (HU05 a HU35): **HU05, HU06, HU07 e HU26 têm tela; HU13 tem a lista**. As demais estão em [§6](#6-telas-a-criar). HU01 a HU04 e HU11 são de infraestrutura e segurança e não têm tela própria (a HU11 aparece em todas, ao esconder o que a pessoa não pode fazer).
+Cobertura das histórias de usuário com interface (HU05 a HU35): **todas têm tela**. HU01 a HU04 e HU11 são de infraestrutura e segurança e não têm tela própria (a HU11 aparece em todas, ao esconder o que a pessoa não pode fazer, e na página "sem acesso").
+
+**O que ainda não foi feito:** nenhuma tela foi aberta no navegador durante a construção (só testes unitários e `ng build`); o bundle inicial passa do orçamento (≈532 kB para 500 kB); a diretiva `*jdSePode` e o interceptor de erros ([§4](#4-fundação-o-que-toda-tela-usa)) ficaram de fora por decisão.
 
 ## 2. Legenda e convenções
 
@@ -37,6 +39,7 @@ Cobertura das histórias de usuário com interface (HU05 a HU35): **HU05, HU06, 
 | 🟨 | Criada em parte; o que falta está descrito |
 | ⬜ | A criar |
 | 🧩 | Diálogo ou painel, não uma rota |
+| ➖ | Decidido não fazer; o motivo está na linha |
 | 🔒 | Rota protegida (exige sessão) |
 | **Proposta** | Rota que não está no mapa de [02 §1](02-arquitetura-da-informacao.md#1-mapa-do-site-e-rotas) e precisa ser confirmada antes de construir |
 
@@ -52,43 +55,43 @@ Cobertura das histórias de usuário com interface (HU05 a HU35): **HU05, HU06, 
 |---|---|---|---|---|---|---|
 | T01 | Entrar | `/entrar` | HU06 | Pública | ✅ PR #8 | [autenticacao §2](05-telas/autenticacao.md#2-entrar-hu06) |
 | T02 | Criar conta | `/criar-conta` | HU05 | Pública | ✅ PR #8 | [autenticacao §1](05-telas/autenticacao.md#1-criar-conta-cadastro-do-escritório-hu05) |
-| T03 | Casca (cabeçalho e layout) | — | HU07 | Autenticado | 🟨 PR #9 | [02 §2](02-arquitetura-da-informacao.md#2-navegação) |
+| T03 | Casca (cabeçalho e layout) | — | HU07 | Autenticado | ✅ PRs #9, #48–#51 | [02 §2](02-arquitetura-da-informacao.md#2-navegação) |
 | T04 | Painel | `/painel` | HU26 | `DASHBOARD_VISUALIZAR` | ✅ PR #9 | [painel §1](05-telas/painel.md#1-painel-hu26) |
 | T05 | Página não encontrada | `/**` | — | Autenticado | ✅ PR #9 | — |
-| T06 | Sem acesso | `/sem-acesso` (**proposta**) | HU11 | Autenticado | ⬜ | [04 §8](04-padroes-de-interacao.md#8-permissões-na-interface) |
-| T07 | Agenda | `/agenda` | HU27 | `PROCESSO_VISUALIZAR` | ⬜ | [painel §2](05-telas/painel.md#2-agenda) |
+| T06 | Sem acesso | `/sem-acesso` (**proposta**) | HU11 | Autenticado | ✅ PR #46 | [04 §8](04-padroes-de-interacao.md#8-permissões-na-interface) |
+| T07 | Agenda | `/agenda` | HU27 | `PROCESSO_VISUALIZAR` | ✅ PR #19 | [painel §2](05-telas/painel.md#2-agenda) |
 | T08 | Lista de clientes | `/clientes` | HU13 | `CLIENTE_VISUALIZAR` | ✅ PR #10 | [clientes §1](05-telas/clientes.md#1-lista) |
-| T09 | Novo cliente | `/clientes/novo` | HU13 | `CLIENTE_CRIAR` | ⬜ | [clientes §2](05-telas/clientes.md#2-novo--editar-cliente) |
-| T10 | Editar cliente | `/clientes/:id/editar` | HU13 | `CLIENTE_EDITAR` | ⬜ | [clientes §2](05-telas/clientes.md#2-novo--editar-cliente) |
-| T11 | Ficha do cliente | `/clientes/:id` | HU13, HU17, HU33 | `CLIENTE_VISUALIZAR` | ⬜ | [clientes §3](05-telas/clientes.md#3-ficha-do-cliente) |
-| T12 | Lista de processos | `/processos` | HU14 | `PROCESSO_VISUALIZAR` | ⬜ | [processos §1](05-telas/processos.md#1-lista) |
-| T13 | Novo processo | `/processos/novo` | HU14, HU15 | `PROCESSO_CRIAR` | ⬜ | [processos §2](05-telas/processos.md#2-novo--editar-processo) |
-| T14 | Editar processo | `/processos/:id/editar` (**proposta**) | HU14 | `PROCESSO_EDITAR` | ⬜ | [processos §2](05-telas/processos.md#2-novo--editar-processo) |
-| T15 | Ficha do processo | `/processos/:id` | HU15, HU16, HU27, HU33 | `PROCESSO_VISUALIZAR` | ⬜ | [processos §3](05-telas/processos.md#3-ficha-do-processo) |
-| T16 | Atividades (Minhas, Fila, Todas/Quadro) | `/atividades` | HU20, HU21, HU28 | `ATIVIDADE_VISUALIZAR` | ⬜ | [atividades §1–3](05-telas/atividades.md#1-três-visões-da-mesma-lista) |
-| T17 | Nova atividade | `/atividades/nova` | HU18 | `ATIVIDADE_CRIAR` | ⬜ | [atividades §4](05-telas/atividades.md#4-nova--editar-atividade) |
-| T18 | Editar atividade | `/atividades/:id/editar` (**proposta**) | HU18 | `ATIVIDADE_EDITAR` | ⬜ | [atividades §4](05-telas/atividades.md#4-nova--editar-atividade) |
-| T19 | Detalhe da atividade | `/atividades/:id` | HU19, HU20, HU29, HU33 | `ATIVIDADE_VISUALIZAR` | ⬜ | [atividades §6](05-telas/atividades.md#6-detalhe-da-atividade) |
-| T20 | Contas a receber | `/financeiro/a-receber` | HU23, HU24 | `FINANCEIRO_VISUALIZAR` | ⬜ | [financeiro §3](05-telas/financeiro.md#3-contas-a-receber-e-a-pagar-hu23-hu24-hu31) |
-| T21 | Detalhe da conta a receber | `/financeiro/a-receber/:id` (**proposta**) | HU24 | `FINANCEIRO_VISUALIZAR` | ⬜ | [financeiro §3](05-telas/financeiro.md#registrar-pagamento-hu24) |
-| T22 | Contas a pagar | `/financeiro/a-pagar` | HU23, HU24 | `FINANCEIRO_VISUALIZAR` | ⬜ | [financeiro §3](05-telas/financeiro.md#3-contas-a-receber-e-a-pagar-hu23-hu24-hu31) |
-| T23 | Detalhe da conta a pagar | `/financeiro/a-pagar/:id` (**proposta**) | HU24 | `FINANCEIRO_VISUALIZAR` | ⬜ | [financeiro §3](05-telas/financeiro.md#registrar-pagamento-hu24) |
-| T24 | Nova / editar conta | `/financeiro/a-receber/nova`, `/financeiro/a-pagar/nova` e `/:id/editar` (**proposta**) | HU23 | `FINANCEIRO_CRIAR` / `FINANCEIRO_EDITAR` | ⬜ | [financeiro §3](05-telas/financeiro.md#nova-conta) |
-| T25 | Honorários | `/financeiro/honorarios` | HU22 | `FINANCEIRO_VISUALIZAR` | ⬜ | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
-| T26 | Ficha e formulário do honorário | `/financeiro/honorarios/:id`, `/nova`, `/:id/editar` (**proposta**) | HU22 | `FINANCEIRO_VISUALIZAR` / `CRIAR` / `EDITAR` | ⬜ | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
-| T27 | Contratos | `/financeiro/contratos` | HU31 | `FINANCEIRO_VISUALIZAR` | ⬜ | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
-| T28 | Ficha e formulário do contrato | `/financeiro/contratos/:id`, `/novo`, `/:id/editar` (**proposta**) | HU31, HU33 | `FINANCEIRO_VISUALIZAR` / `CRIAR` / `EDITAR` | ⬜ | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
-| T29 | Caixa (receitas e despesas) | `/financeiro/caixa` | HU25 | `FINANCEIRO_VISUALIZAR` | ⬜ | [financeiro §5](05-telas/financeiro.md#5-caixa-receitas-e-despesas-hu25) |
-| T30 | Relatórios | `/financeiro/relatorios` | HU32 | `FINANCEIRO_VISUALIZAR` | ⬜ | [financeiro §6](05-telas/financeiro.md#6-relatórios-hu32) |
-| T31 | Notificações | `/notificacoes` | HU34 | Autenticado | ⬜ | [notificacoes-e-perfil §1](05-telas/notificacoes-e-perfil.md#1-notificações-hu34) |
-| T32 | Meu perfil | `/perfil` | — | Autenticado | ⬜ | [notificacoes-e-perfil §2](05-telas/notificacoes-e-perfil.md#2-meu-perfil) |
-| T33 | Escritório | `/configuracoes/escritorio` | RN09 | Autenticado (editar: `PROPRIETARIO`) | ⬜ | [configuracoes §1](05-telas/configuracoes.md#1-escritório) |
-| T34 | Usuários (lista, novo, ficha) | `/configuracoes/usuarios` e `/configuracoes/usuarios/:id` (**proposta**) | HU08, HU10, HU30 | `USUARIO_VISUALIZAR` | ⬜ | [configuracoes §2](05-telas/configuracoes.md#2-usuários-hu08-hu30) |
-| T35 | Grupos e permissões | `/configuracoes/grupos` | HU09 | `USUARIO_GERENCIAR` (editar: `PROPRIETARIO`) | ⬜ | [configuracoes §3](05-telas/configuracoes.md#3-grupos-e-permissões-hu09) |
-| T36 | Equipes | `/configuracoes/equipes` | HU28 | `ATIVIDADE_VISUALIZAR` (editar: `EQUIPE_GERENCIAR`) | ⬜ | [configuracoes §4](05-telas/configuracoes.md#4-equipes-hu28) |
-| T37 | Categorias e centros de custo | `/configuracoes/financeiro` | HU31 | `FINANCEIRO_VISUALIZAR` | ⬜ | [configuracoes §5](05-telas/configuracoes.md#5-categorias-e-centros-de-custo-hu31) |
-| T38 | Auditoria | `/configuracoes/auditoria` | HU12 | `AUDITORIA_VISUALIZAR` | ⬜ | [configuracoes §6](05-telas/configuracoes.md#6-auditoria-hu12) |
-| T39 | Dados do escritório (backup e exportação) | `/configuracoes/dados` | HU35 | `PROPRIETARIO` | ⬜ | [configuracoes §7](05-telas/configuracoes.md#7-dados-do-escritório-backup-e-exportação-hu35) |
+| T09 | Novo cliente | `/clientes/novo` | HU13 | `CLIENTE_CRIAR` | ✅ PR #13 | [clientes §2](05-telas/clientes.md#2-novo--editar-cliente) |
+| T10 | Editar cliente | `/clientes/:id/editar` | HU13 | `CLIENTE_EDITAR` | ✅ PR #14 | [clientes §2](05-telas/clientes.md#2-novo--editar-cliente) |
+| T11 | Ficha do cliente | `/clientes/:id` | HU13, HU17, HU33 | `CLIENTE_VISUALIZAR` | ✅ PRs #15, #36 | [clientes §3](05-telas/clientes.md#3-ficha-do-cliente) |
+| T12 | Lista de processos | `/processos` | HU14 | `PROCESSO_VISUALIZAR` | ✅ PR #12 | [processos §1](05-telas/processos.md#1-lista) |
+| T13 | Novo processo | `/processos/novo` | HU14, HU15 | `PROCESSO_CRIAR` | ✅ PR #16 | [processos §2](05-telas/processos.md#2-novo--editar-processo) |
+| T14 | Editar processo | `/processos/:id/editar` (**proposta**) | HU14 | `PROCESSO_EDITAR` | ✅ PR #18 | [processos §2](05-telas/processos.md#2-novo--editar-processo) |
+| T15 | Ficha do processo | `/processos/:id` | HU15, HU16, HU27, HU33 | `PROCESSO_VISUALIZAR` | ✅ PRs #17, #26, #27, #36, #47 | [processos §3](05-telas/processos.md#3-ficha-do-processo) |
+| T16 | Atividades (Minhas, Fila, Todas/Quadro) | `/atividades` | HU20, HU21, HU28 | `ATIVIDADE_VISUALIZAR` | ✅ PR #20 | [atividades §1–3](05-telas/atividades.md#1-três-visões-da-mesma-lista) |
+| T17 | Nova atividade | `/atividades/nova` | HU18 | `ATIVIDADE_CRIAR` | ✅ PR #21 | [atividades §4](05-telas/atividades.md#4-nova--editar-atividade) |
+| T18 | Editar atividade | `/atividades/:id/editar` (**proposta**) | HU18 | `ATIVIDADE_EDITAR` | ✅ PR #23 | [atividades §4](05-telas/atividades.md#4-nova--editar-atividade) |
+| T19 | Detalhe da atividade | `/atividades/:id` | HU19, HU20, HU29, HU33 | `ATIVIDADE_VISUALIZAR` | ✅ PRs #22, #24 | [atividades §6](05-telas/atividades.md#6-detalhe-da-atividade) |
+| T20 | Contas a receber | `/financeiro/a-receber` | HU23, HU24 | `FINANCEIRO_VISUALIZAR` | ✅ PR #28 | [financeiro §3](05-telas/financeiro.md#3-contas-a-receber-e-a-pagar-hu23-hu24-hu31) |
+| T21 | Detalhe da conta a receber | `/financeiro/a-receber/:id` (**proposta**) | HU24 | `FINANCEIRO_VISUALIZAR` | ✅ PR #30 | [financeiro §3](05-telas/financeiro.md#registrar-pagamento-hu24) |
+| T22 | Contas a pagar | `/financeiro/a-pagar` | HU23, HU24 | `FINANCEIRO_VISUALIZAR` | ✅ PR #28 | [financeiro §3](05-telas/financeiro.md#3-contas-a-receber-e-a-pagar-hu23-hu24-hu31) |
+| T23 | Detalhe da conta a pagar | `/financeiro/a-pagar/:id` (**proposta**) | HU24 | `FINANCEIRO_VISUALIZAR` | ✅ PR #30 | [financeiro §3](05-telas/financeiro.md#registrar-pagamento-hu24) |
+| T24 | Nova / editar conta | `/financeiro/a-receber/nova`, `/financeiro/a-pagar/nova` e `/:id/editar` (**proposta**) | HU23 | `FINANCEIRO_CRIAR` / `FINANCEIRO_EDITAR` | ✅ PRs #29, #35 | [financeiro §3](05-telas/financeiro.md#nova-conta) |
+| T25 | Honorários | `/financeiro/honorarios` | HU22 | `FINANCEIRO_VISUALIZAR` | ✅ PR #31 | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
+| T26 | Ficha e formulário do honorário | `/financeiro/honorarios/:id`, `/nova`, `/:id/editar` (**proposta**) | HU22 | `FINANCEIRO_VISUALIZAR` / `CRIAR` / `EDITAR` | ✅ PR #31 | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
+| T27 | Contratos | `/financeiro/contratos` | HU31 | `FINANCEIRO_VISUALIZAR` | ✅ PR #32 | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
+| T28 | Ficha e formulário do contrato | `/financeiro/contratos/:id`, `/novo`, `/:id/editar` (**proposta**) | HU31, HU33 | `FINANCEIRO_VISUALIZAR` / `CRIAR` / `EDITAR` | ✅ PR #32 | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
+| T29 | Caixa (receitas e despesas) | `/financeiro/caixa` | HU25 | `FINANCEIRO_VISUALIZAR` | ✅ PR #33 | [financeiro §5](05-telas/financeiro.md#5-caixa-receitas-e-despesas-hu25) |
+| T30 | Relatórios | `/financeiro/relatorios` | HU32 | `FINANCEIRO_VISUALIZAR` | ✅ PR #34 | [financeiro §6](05-telas/financeiro.md#6-relatórios-hu32) |
+| T31 | Notificações | `/notificacoes` | HU34 | Autenticado | ✅ PR #25 | [notificacoes-e-perfil §1](05-telas/notificacoes-e-perfil.md#1-notificações-hu34) |
+| T32 | Meu perfil | `/perfil` | — | Autenticado | ✅ PRs #37, #53, #54 | [notificacoes-e-perfil §2](05-telas/notificacoes-e-perfil.md#2-meu-perfil) |
+| T33 | Escritório | `/configuracoes/escritorio` | RN09 | Autenticado (editar: `PROPRIETARIO`) | ✅ PR #38 | [configuracoes §1](05-telas/configuracoes.md#1-escritório) |
+| T34 | Usuários (lista, novo, ficha) | `/configuracoes/usuarios` e `/configuracoes/usuarios/:id` (**proposta**) | HU08, HU10, HU30 | `USUARIO_VISUALIZAR` | ✅ PRs #39, #40 | [configuracoes §2](05-telas/configuracoes.md#2-usuários-hu08-hu30) |
+| T35 | Grupos e permissões | `/configuracoes/grupos` | HU09 | `USUARIO_GERENCIAR` (editar: `PROPRIETARIO`) | ✅ PR #41 | [configuracoes §3](05-telas/configuracoes.md#3-grupos-e-permissões-hu09) |
+| T36 | Equipes | `/configuracoes/equipes` | HU28 | `ATIVIDADE_VISUALIZAR` (editar: `EQUIPE_GERENCIAR`) | ✅ PR #42 | [configuracoes §4](05-telas/configuracoes.md#4-equipes-hu28) |
+| T37 | Categorias e centros de custo | `/configuracoes/financeiro` | HU31 | `FINANCEIRO_VISUALIZAR` | ✅ PR #43 | [configuracoes §5](05-telas/configuracoes.md#5-categorias-e-centros-de-custo-hu31) |
+| T38 | Auditoria | `/configuracoes/auditoria` | HU12 | `AUDITORIA_VISUALIZAR` | ✅ PR #44 | [configuracoes §6](05-telas/configuracoes.md#6-auditoria-hu12) |
+| T39 | Dados do escritório (backup e exportação) | `/configuracoes/dados` | HU35 | `PROPRIETARIO` | ✅ PR #45 | [configuracoes §7](05-telas/configuracoes.md#7-dados-do-escritório-backup-e-exportação-hu35) |
 
 ## 4. Fundação: o que toda tela usa
 
@@ -96,32 +99,33 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 
 | Peça | Para quê | Situação | Onde fica / o que falta |
 |---|---|---|---|
-| Tema e tokens | Cores com contraste AA, fonte Inter, foco visível, movimento reduzido | ✅ | `src/styles.scss` (variáveis `--jd-*` + `mat.theme` + `mat.theme-overrides` + `mat.strong-focus-indicators`). Falta o **tema escuro** ([03 §1](03-design-system.md#1-tokens-de-cor)) |
+| Tema e tokens | Cores com contraste AA, fonte Inter, foco visível, movimento reduzido | ✅ | `src/styles.scss`: tokens `--jd-*` e overrides do Material em `light-dark()`; tema claro, escuro ou automático pela classe do `<html>`, escolhido em Meu perfil (`nucleo/layout/preferencias.ts`, PR #53). No escuro, as cores de estado não tiveram o contraste medido |
 | Sessão e renovação | Token, renovação deslizante, aviso de expiração, perfil, sair | ✅ | `nucleo/sessao/sessao.ts` ([04 §7](04-padroes-de-interacao.md#7-sessão-e-autenticação)) |
 | Guard de autenticação | Sem sessão → `/entrar?voltar=` | ✅ | `nucleo/sessao/autenticado.guard.ts` |
 | Interceptor de autenticação | `Authorization: Bearer`; 401 → encerra a sessão | ✅ | `nucleo/http/autenticacao.interceptor.ts` |
 | Leitura de Problem Details | Código `/problemas/<codigo>`, `campos`, `Retry-After` | ✅ | `nucleo/http/problema.ts` (`lerProblema`). Também lê o corpo que chega como texto: as operações sem resposta de sucesso (`DELETE`, `/desativar`) são geradas com `responseType: 'text'` |
-| Rótulos de enums | Valor da API → texto e família de cor | 🟨 | `compartilhado/rotulos.ts` tem prioridade e tipo de audiência. Faltam os demais de [07 §3](07-conteudo-e-microcopy.md#3-rótulos-dos-valores-da-api) e o teste que falha quando a API traz um valor novo ([09 §5](09-implementacao-angular.md#5-testes)) |
-| Casca: cabeçalho e menu do usuário | Marca, nome, e-mail, Sair, "Pular para o conteúdo" | ✅ | `nucleo/layout/casca.ts` |
-| Casca: menu lateral | Navegação entre seções, só com as que a pessoa pode ver | 🟨 | Por enquanto, links Painel e Clientes no cabeçalho (`aria-current` na seção atual; Clientes só com `CLIENTE_VISUALIZAR`). Trocar pelo menu lateral a partir de 4 seções. Itens conforme [02 §2](02-arquitetura-da-informacao.md#2-navegação) |
-| Casca: busca global | "Cadê o processo do João?": clientes + processos em paralelo | ⬜ | `listarCliente` e `listarProcesso` com `busca`; atalho `/` ([06 §3](06-acessibilidade.md#3-atalhos-de-teclado-para-usuários-frequentes)) |
-| Casca: sino de notificações | Contador de não lidas | ⬜ | `contarNaoLidas` a cada 60 s e ao voltar à aba ([09 §2](09-implementacao-angular.md#2-mapeamento-padrão--mecanismo)) |
-| Casca: trilha (breadcrumb) | "Clientes › Ana Souza" nas fichas | ⬜ | Junto das fichas |
-| Guard de permissão | Rota sem permissão → página "sem acesso" | ⬜ | `permissaoGuard('CLIENTE_VISUALIZAR')`, usando `Sessao.pode()` (já existe) |
-| Diretiva `*jdSePode` | Esconder ações sem permissão | ⬜ | Usa `Sessao.pode()` |
-| Interceptor de erros | 403, 5xx e rede com mensagem padrão | ⬜ | Hoje cada tela trata o próprio erro com `lerProblema` |
-| Erros no formulário | `campos` da API → erro no campo certo | 🟨 | Feito dentro de Criar conta; extrair `aplicarErrosNoFormulario` quando a 2ª tela precisar |
-| Rascunho de formulário | Texto longo sobrevive ao fim da sessão | ⬜ | Diretiva `jdRascunho` ([09 §2](09-implementacao-angular.md#2-mapeamento-padrão--mecanismo)); entra com atividades e movimentações |
-| Sair sem salvar | Confirmação ao deixar formulário alterado | ⬜ | `CanDeactivateFn` |
-| Título da página | `Página · Juridora` | 🟨 | Hoje é o `title` de cada rota. Falta a `TitleStrategy` com seção (`Ana Souza · Clientes · Juridora`) |
-| `jd-badge` | Status com texto, cor e ícone | ⬜ | O painel (prioridade) e a lista de clientes (Ativo/Desativado) têm badges locais; extrair na próxima lista com status ([09 §3](09-implementacao-angular.md#3-componentes-compartilhados-contratos)) |
-| `jd-estado` | Vazio, sem resultados, erro, sem permissão, não encontrado | ⬜ | O painel e a lista de clientes têm estados locais com o mesmo visual (`.estado`); extrair na próxima lista |
+| Rótulos de enums | Valor da API → texto e família de cor | 🟨 | `compartilhado/rotulos.ts`: prioridade, situação do processo, da atividade, da conta e do contrato, tipo de audiência, estado civil, forma de pagamento e tipo de honorário. Falta o teste que falha quando a API traz um valor novo ([09 §5](09-implementacao-angular.md#5-testes)) |
+| Casca: cabeçalho e menu do usuário | Marca, nome, e-mail, Meu perfil, Sair, "Pular para o conteúdo" | ✅ | `nucleo/layout/casca.ts` |
+| Casca: menu lateral | Navegação entre seções, só com as que a pessoa pode ver | ✅ | `mat-sidenav` em `casca.html` (PR #49): seções e Configurações; abaixo de 600 px vira gaveta com o botão "Menu" e barra inferior (Painel, Atividades, Agenda). Não visto no celular |
+| Casca: busca global | "Cadê o processo do João?": clientes + processos em paralelo | ✅ | `nucleo/layout/busca-global.ts` (PR #48): até 5 de cada, cliente abre na aba Processos; atalho `/` |
+| Casca: sino de notificações | Contador de não lidas | ✅ | `notificacoes/nao-lidas.ts`; a casca atualiza a cada navegação, a cada 60 s com a aba visível e ao voltar à aba (PRs #25 e #50) |
+| Casca: trilha (breadcrumb) | "Clientes › Ana Souza" nas fichas | ✅ | Local em cada ficha e formulário (`<nav class="trilha">`), que já sabem o nome do registro |
+| Guard de permissão | Rota sem permissão → página "sem acesso" | ✅ | `nucleo/sessao/permissao.guard.ts` (PR #46): `canActivateChild` com uma tabela de prefixos, as mesmas regras do menu. Confere só a permissão de **ver** a seção |
+| Diretiva `*jdSePode` | Esconder ações sem permissão | ➖ | Não feita: as telas usam `@if (sessao.pode(...))`, que já cumpre o papel; trocar só reorganizaria código |
+| Interceptor de erros | 403, 5xx e rede com mensagem padrão | ➖ | Não feito: cada tela trata o próprio erro com `lerProblema` e `ERRO_DE_REDE`; um interceptor global duplicaria as mensagens |
+| Erros no formulário | `campos` da API → erro no campo certo | ✅ | `compartilhado/erros-de-formulario.ts` (`aplicarErrosNoFormulario`), usado nos formulários de cadastro; aceita caminhos como `telefones[0]` e `endereco.cep`. O 400 do domínio chega **sem** `campos` (ex.: "UF inválida.") e aparece no aviso do topo |
+| Rascunho de formulário | Texto longo sobrevive ao fim da sessão | ✅ | `compartilhado/rascunho.ts` (PR #52), uma função em vez da diretiva `jdRascunho`: nova/editar atividade, comentário e movimentação. Sair apaga os rascunhos |
+| Sair sem salvar | Confirmação ao deixar formulário alterado | ✅ | `canDeactivate` na rota chamando `podeSair()` da tela, que usa `confirmar()` só se o formulário estiver alterado; em todos os formulários de cadastro e em Grupos. Fechar a aba não pergunta |
+| Título da página | `Página · Juridora` | ✅ | `nucleo/layout/titulo.ts` (PR #51): `TitleStrategy` própria; nas fichas, `Ana Souza · Clientes · Juridora`. As telas de edição ficam com o título da rota |
+| `jd-badge` | Status com texto, cor e ícone | 🟨 | Cada lista tem o seu badge local, todos a partir de `rotulos.ts` (texto, família e ícone); não foi extraído um componente |
+| `jd-estado` | Vazio, sem resultados, erro, sem permissão, não encontrado | 🟨 | Cada tela tem os estados locais com o mesmo visual (`.estado`); não foi extraído um componente |
 | `jd-confirmacao` | Diálogo de ação destrutiva | ✅ | `compartilhado/confirmacao.ts`: `confirmar(dialog, { titulo, consequencia, rotuloConfirmar, alternativa? })` devolve `'confirmar' \| 'alternativa' \| undefined`. Foco inicial em Cancelar, `role="alertdialog"` |
 | Paginador em português | "Itens por página", "1–20 de 87" | ✅ | `compartilhado/paginador.ts`. Fica nos `providers` de cada lista, não no `app.config`: lá o paginador entraria no carregamento inicial (+200 kB) |
-| `jd-linha-tempo` | Movimentações, histórico, auditoria | ⬜ | Ficha do processo |
-| `jd-upload` | Documentos de cliente, processo, atividade e contrato | ⬜ | Primeira necessidade: ficha do cliente |
-| `jd-seletor-entidade` | Autocomplete de cliente, processo ou usuário | ⬜ | Primeira necessidade: novo processo |
-| Formatos e máscaras | CPF/CNPJ, CNJ, telefone, CEP, moeda, data relativa | 🟨 | `compartilhado/formatos.ts`: CPF/CNPJ e telefone (funções e pipes `documento` e `telefone`, com teste). Data relativa (`quando`) está no painel. Faltam CNJ, CEP e as máscaras de digitação |
+| `jd-linha-tempo` | Movimentações, histórico, auditoria | 🟨 | Movimentações e histórico da atividade têm listas próprias; a auditoria usa `<details>` com diff. Sem componente comum |
+| `jd-upload` | Documentos de cliente, processo, atividade e contrato | ✅ | `compartilhado/documentos/`: listar, anexar, baixar e excluir, nas quatro fichas |
+| `jd-seletor-entidade` | Autocomplete de cliente, processo ou usuário | 🟨 | Autocompletes locais em Nova atividade, Novo processo e nos formulários do financeiro; sem componente comum |
+| Formatos e máscaras | CPF/CNPJ, CNJ, telefone, CEP, moeda, data relativa | ✅ | `compartilhado/formatos.ts`: CPF/CNPJ (inclusive alfanumérico), telefone, CNJ, moeda, leitura de valor e data relativa (`quando`), com pipes `documento` e `telefone`; o CEP é formatado dentro de Novo cliente. Os formulários pontuam **ao sair do campo** |
+| Validadores | Mesmas regras do backend antes do envio | ✅ | `compartilhado/validadores.ts`: CPF, CNPJ numérico e alfanumérico (IN RFB 2.229/2024), telefone (10 a 13 dígitos) e CEP (8 dígitos), com teste |
 
 ## 5. Telas criadas
 
@@ -165,18 +169,18 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 **Testes:** `criar-conta.spec.ts` (cria e entra, e-mail repetido, erro de validação da API).
 **Pendências:** o texto "Ao criar a conta, você concorda com os Termos e a Política de privacidade" ([autenticacao §1](05-telas/autenticacao.md#1-criar-conta-cadastro-do-escritório-hu05)) espera os dois documentos existirem.
 
-### T03 – Casca da área autenticada 🟨
+### T03 – Casca da área autenticada ✅
 
 | Item | Detalhe |
 |---|---|
-| Rota | Rota-mãe `''` com `autenticadoGuard`; as telas logadas são filhas dela |
+| Rota | Rota-mãe `''` com `autenticadoGuard` e `permissaoGuard` (`canActivateChild`); as telas logadas são filhas dela |
 | HU | HU07 (Sair) |
-| Código | `src/app/nucleo/layout/casca.ts` |
-| API | `consultarPerfil` (`GET /api/perfil`, guardado em `Sessao.perfil`); `sair` (`POST /api/autenticacao/sair`) |
-| Conteúdo | Link "Pular para o conteúdo"; cabeçalho fixo com a marca (link para o painel), as seções (Painel, Clientes) e o menu do usuário (nome; e-mail; Sair); `<main id="conteudo">` com largura máxima de 1.200 px |
-| PR | #9 |
+| Código | `src/app/nucleo/layout/casca.ts`, `casca.html`, `casca.scss`, `busca-global.ts`, `titulo.ts`, `preferencias.ts` |
+| API | `consultarPerfil` (`GET /api/perfil`, guardado em `Sessao.perfil`); `sair` (`POST /api/autenticacao/sair`); `contarNaoLidas`; `listarCliente` e `listarProcesso` (busca) |
+| Conteúdo | Link "Pular para o conteúdo"; cabeçalho fixo com a marca, a busca global, o sino e o menu do usuário (nome; e-mail; Meu perfil; Sair); menu lateral com as seções e as Configurações, filtrado por permissão; no celular, gaveta e barra inferior; `<main id="conteudo">` com largura máxima de 1.200 px |
+| PR | #9 (casca), #48 (busca), #49 (menu lateral), #50 (sino a cada 60 s), #51 (título) |
 
-**Pendências:** menu lateral (hoje as seções ficam no cabeçalho), busca global, sino de notificações e trilha ([§4](#4-fundação-o-que-toda-tela-usa)). No menu do usuário falta "Meu perfil" (T32).
+**Pendências:** ver o layout no celular (cabeçalho com a busca e a barra inferior sobre rodapés fixos) e o atalho `?` (D12).
 
 ### T04 – Painel ✅
 
@@ -203,7 +207,6 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 **Estados:** carregando (blocos cinza com `aria-busy`), erro com [Tentar de novo], 403 explicado, primeiro acesso ("Primeiros passos": cliente, processo, atividade, com "Dispensar" lembrado por usuário).
 **Testes:** `painel.spec.ts` (faixa de atenção e links, blocos, faixa oculta, financeiro oculto, primeiros passos, 403, datas relativas, mês anterior).
 **Pendências:**
-- Os links levam a seções que ainda não existem (abrem T05 até serem construídas).
 - Período personalizado e "Convide sua equipe" nos primeiros passos ([painel §1](05-telas/painel.md#estados)).
 - Não foi conferido no navegador nem com leitor de tela.
 
@@ -260,25 +263,103 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 `formatos.spec.ts` (2) testa CPF/CNPJ e telefone.
 
 **Pendências:**
-- Os destinos ainda não existem e abrem T05: a ficha, o novo cliente e a edição.
 - Ordenar pela coluna Nome (a API aceita `sort=nome|tipo|documento`).
 - No limite do plano, o diálogo D02 ao clicar em [+ Novo cliente].
 - [Ver processos] na exclusão recusada, que depende da lista de processos filtrada por cliente.
 - Não foi conferida no navegador nem com leitor de tela.
 
+### T09 – Novo cliente ✅
+
+| Item | Detalhe |
+|---|---|
+| Rota / HU | `/clientes/novo` (🔒) · "Novo cliente · Juridora" · HU13 · meta: cliente PF em menos de 90 s (H1) |
+| Permissão | `CLIENTE_CRIAR`. Sem ela, a tela explica e oferece [Voltar aos clientes] em vez do formulário |
+| Código | `src/app/clientes/novo-cliente/` (`.ts`, `.html`, `.scss`, `.spec.ts`); rota com `canDeactivate` em `app.routes.ts` |
+| API | `cadastrarCliente` (`POST /api/clientes`) |
+| Entrada | `?nome=` (de "Cadastrar cliente “termo”" na lista) já preenche o nome |
+
+**Campos (limites iguais aos do `ClienteRequest`):**
+
+| Campo | Obrigatório | Regra na tela |
+|---|---|---|
+| Tipo | Sim | Pessoa física · Pessoa jurídica (`mat-button-toggle`, PF marcado) |
+| Nome completo / Razão social | Sim | Rótulo muda com o tipo; até 200 caracteres; espaços das pontas removidos |
+| CPF / CNPJ | Sim | Mesmo campo; ao trocar o tipo, o valor fica e é conferido de novo. Dígito verificador como no backend (CNPJ alfanumérico aceito). Pontuado ao sair; enviado sem pontuação e em maiúsculas |
+| Telefones | 1 a 5 | Lista com [Adicionar outro telefone] e [Remover telefone N]; com DDD, 10 a 13 dígitos; pontuado ao sair; enviado só com dígitos |
+| E-mail | Não | Formato de e-mail; até 254 |
+| Qualificação | Não | Painel recolhido, **só para PF**: nacionalidade (60), estado civil (opções da API), profissão (100). Em PJ, o grupo é desabilitado e não vai no envio; se já estava preenchido, aparece "Qualificação só se aplica a pessoa física e não será enviada." |
+| Endereço | Não | Painel recolhido: CEP (8 dígitos, pontuado ao sair), logradouro, número, complemento, bairro, cidade, UF (lista das 27). Só é enviado se algum campo foi preenchido |
+
+**Envio e erros:**
+- Com campo inválido, nada é enviado: os erros aparecem e o foco vai ao primeiro, abrindo o painel recolhido se o erro estiver nele.
+- 409 `documento-ja-cadastrado` no campo, com [Abrir cadastro], que leva à lista filtrada pelo documento, com desativados.
+- 400 com `campos` em cada campo. 400 sem `campos`, 403, 422 `limite-do-plano` e erros de rede aparecem no aviso do topo (`role="alert"`).
+- Sucesso: "Cliente cadastrado." e volta à lista filtrada pelo documento do novo cliente.
+- Cancelar ou sair com algo preenchido pergunta "Sair sem cadastrar o cliente?".
+
+**Testes:** `novo-cliente.spec.ts` (7):
+- PF só com os obrigatórios;
+- PJ com rótulos e sem a qualificação;
+- CPF inválido não envia;
+- 409 no campo;
+- 400 em `telefones[0]`;
+- `?nome=`;
+- sair sem salvar.
+
+`validadores.spec.ts` (2) testa CPF e CNPJ, inclusive o alfanumérico.
+
+**Pendências:**
+- Ir para a ficha (T11) depois de cadastrar, quando ela existir.
+- O CEP não preenche o endereço: falta decidir o serviço ([§8](#8-lacunas-e-divergências-que-afetam-telas)).
+- O limite do plano usa o aviso do topo em vez do diálogo D02.
+- Não há rascunho.
+- Não foi conferido no navegador, nem medido o tempo da meta H1.
+
+### T12 – Lista de processos ✅
+
+| Item | Detalhe |
+|---|---|
+| Rota / HU | `/processos` (🔒) · "Processos · Juridora" · HU14 · link "Processos" no cabeçalho com `PROCESSO_VISUALIZAR` |
+| Permissão | `PROCESSO_VISUALIZAR` (403 → "Você não tem acesso aos processos"); [+ Novo processo] com `PROCESSO_CRIAR` |
+| Código | `src/app/processos/lista-de-processos/` (`.ts`, `.html`, `.scss`, `.spec.ts`); `STATUS_PROCESSO` em `compartilhado/rotulos.ts` |
+| PR | #12 |
+| API | `listarProcesso` (`busca` cobre CNJ, classe, assunto e **nome do cliente**; `status`; `sort`; `page`; `size`); `consultarEscritorio` + `listarProcesso(size=1)` uma vez, para o uso do plano |
+| Filtros na URL | `?busca=&status=SUSPENSO\|DESATIVADO\|TODOS&sort=campo,asc\|desc&page=&size=10\|50` (padrão: Ativos, ordem da API, página 0, 20 por página). `TODOS` não envia `status`; `sort` fora de `numeroCnj`, `tribunal`, `status`, `dataDistribuicao` é ignorado |
+| Colunas | Número CNJ (link para a ficha, fonte tabular), Clientes (até 2 com link para a ficha do cliente; os demais em "+N", com os nomes no `title`), Classe / assunto (até 2 linhas, texto completo no `title`), Tribunal, Status (badge Ativo · Suspenso · Desativado), Distribuição (`dd/MM/aaaa`). Ordenáveis: Número, Tribunal, Status, Distribuição |
+| Busca | Campo "Buscar por número, classe, assunto ou cliente", aplicada 300 ms depois da digitação |
+| Status | `mat-button-toggle` Todos · Ativos · Suspensos · Desativados |
+
+**Comportamento:** como a lista de clientes: a linha inteira abre a ficha, ao refiltrar a tabela fica com barra de progresso e respostas antigas são descartadas. Sem menu de ações na linha: suspender, desativar e excluir ficam na ficha (T15).
+
+**Estados:** carregando, vazio (nenhum processo no escritório) com [Cadastrar o primeiro processo], sem resultados com [Limpar filtros], erro com [Tentar de novo], 403 e faixa do plano a partir de 80%.
+
+**Testes:** `lista-de-processos.spec.ts` (4):
+- colunas, com até dois clientes e "+N";
+- busca, status e ordenação da URL levados à API;
+- sem resultados com busca;
+- 403.
+
+**Pendências:**
+- O cliente desativado não é marcado na coluna Clientes: a API não informa a situação ([§8](#8-lacunas-e-divergências-que-afetam-telas)).
+- Ordenar por `cadastradoEm` (a API aceita, mas não há coluna).
+- No limite do plano, o diálogo D02 ao clicar em [+ Novo processo].
+- Não foi conferida no navegador nem com leitor de tela.
+
 ## 6. Telas a criar
+
+> **Todas as telas desta seção já foram construídas** (situação e PRs em [§3](#3-visão-geral-de-todas-as-telas)). As fichas abaixo ficam como o planejamento usado na construção; o que mudou em relação a elas está na descrição de cada PR.
 
 Cada ficha traz o mínimo para construir a tela sem voltar ao backend: rota, permissões, endpoints, campos obrigatórios, estados e dependências. O **porquê** de cada decisão está na especificação linkada.
 
 ### 6.1 Geral
 
-#### T06 – Sem acesso ⬜
+#### T06 – Sem acesso ✅
 
 - **Rota:** `/sem-acesso` (**proposta**), aberta pelo `permissaoGuard`.
 - **Conteúdo:** "Você não tem acesso a esta página." · "Fale com o proprietário do escritório para pedir acesso." · [Voltar ao painel] · link "Ver o que posso fazer" (T32).
 - **Depende de:** `permissaoGuard`, `jd-estado`.
 
-#### T07 – Agenda ⬜
+#### T07 – Agenda ✅
 
 | Item | Detalhe |
 |---|---|
@@ -294,12 +375,15 @@ Cada ficha traz o mínimo para construir a tela sem voltar ao backend: rota, per
 
 A lista (T08) já foi criada: ver [§5](#t08--lista-de-clientes-).
 
-#### T09 / T10 – Novo e editar cliente ⬜
+#### T10 – Editar cliente ✅
+
+O Novo cliente (T09) já foi criado: ver [§5](#t09--novo-cliente-). A edição reaproveita o mesmo formulário, carregando com `buscarCliente` e enviando com `alterarCliente`; o que muda está nas regras abaixo.
+
 
 | Item | Detalhe |
 |---|---|
-| Rotas / HU | `/clientes/novo`, `/clientes/:id/editar` · HU13 |
-| Permissão | `CLIENTE_CRIAR` / `CLIENTE_EDITAR` |
+| Rotas / HU | `/clientes/:id/editar` · HU13 |
+| Permissão | `CLIENTE_EDITAR` |
 | API | `cadastrarCliente`, `alterarCliente`, `buscarCliente` (para editar) |
 | Obrigatórios (API) | `tipo` (PF/PJ), `nome`, `documento`, `telefones` (1 a 5) |
 | Opcionais | E-mail; qualificação **só de PF** (nacionalidade, estado civil, profissão; enviar em PJ dá 400); endereço com CEP primeiro |
@@ -308,7 +392,7 @@ A lista (T08) já foi criada: ver [§5](#t08--lista-de-clientes-).
 | Meta | Cliente PF cadastrado em menos de 90 s (H1) |
 | Depende de | Máscaras de CPF/CNPJ, telefone e CEP; `aplicarErrosNoFormulario`; guard de sair sem salvar |
 
-#### T11 – Ficha do cliente ⬜
+#### T11 – Ficha do cliente ✅
 
 | Item | Detalhe |
 |---|---|
@@ -321,18 +405,7 @@ A lista (T08) já foi criada: ver [§5](#t08--lista-de-clientes-).
 
 ### 6.3 Processos
 
-#### T12 – Lista de processos ⬜
-
-| Item | Detalhe |
-|---|---|
-| Rota / HU | `/processos` · HU14 |
-| Permissão | `PROCESSO_VISUALIZAR`; [+ Novo processo] com `PROCESSO_CRIAR` |
-| API | `listarProcesso` (`busca` cobre CNJ, classe, assunto e **nome do cliente**; `status`; `sort` em `numeroCnj`, `tribunal`, `status`, `dataDistribuicao`, `cadastradoEm`) |
-| Colunas | Número CNJ (link, fonte tabular), Cliente(s) (até 2 + "+N", de `clientes`), Classe/assunto, Tribunal, Status (badge), Distribuição |
-| Filtro | Chips Todos · Ativos · Suspensos · Desativados (padrão: Ativos; o painel abre com `?status=`) |
-| Estados | Vazio, sem resultados, carregando, erro; faixa de limite do plano |
-
-#### T13 / T14 – Novo e editar processo ⬜
+#### T13 / T14 – Novo e editar processo ✅
 
 | Item | Detalhe |
 |---|---|
@@ -345,7 +418,7 @@ A lista (T08) já foi criada: ver [§5](#t08--lista-de-clientes-).
 | Meta | Menos de 2 min (H2) |
 | Depende de | `jd-seletor-entidade` (cliente e usuário), máscara CNJ, máscara de moeda |
 
-#### T15 – Ficha do processo ⬜
+#### T15 – Ficha do processo ✅
 
 | Item | Detalhe |
 |---|---|
@@ -367,7 +440,7 @@ A lista (T08) já foi criada: ver [§5](#t08--lista-de-clientes-).
 
 ### 6.4 Atividades
 
-#### T16 – Atividades: Minhas, Fila e Todas ⬜
+#### T16 – Atividades: Minhas, Fila e Todas ✅
 
 | Item | Detalhe |
 |---|---|
@@ -379,7 +452,7 @@ A lista (T08) já foi criada: ver [§5](#t08--lista-de-clientes-).
 | Todas | Quadro por status (sem coluna "Cancelada"); arrastar só para colunas válidas; menu ⋮ como alternativa ao arrastar (WCAG 2.5.7); no celular vira abas por status |
 | Estados | "Nada pendente para você." com link para a fila; sem resultados; carregando; erro; 422 `transicao-de-status-invalida` recarrega o cartão |
 
-#### T17 / T18 – Nova e editar atividade ⬜
+#### T17 / T18 – Nova e editar atividade ✅
 
 | Item | Detalhe |
 |---|---|
@@ -390,7 +463,7 @@ A lista (T08) já foi criada: ver [§5](#t08--lista-de-clientes-).
 | Opcionais | Prazo, prioridade (toggle, padrão Média), descrição (até 5.000, com rascunho), tipo, processo (não desativado), cliente (ativo; sugerido a partir do processo) |
 | Regras | "Responsável: você." dito na tela (a API atribui a quem cria). Vindo de um processo, ele já vem preenchido (`?processo=`) |
 
-#### T19 – Detalhe da atividade ⬜
+#### T19 – Detalhe da atividade ✅
 
 | Item | Detalhe |
 |---|---|
@@ -405,7 +478,7 @@ A lista (T08) já foi criada: ver [§5](#t08--lista-de-clientes-).
 
 Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas locais: **A receber · A pagar · Honorários · Contratos · Caixa · Relatórios** ([financeiro §2](05-telas/financeiro.md#2-navegação-da-seção)). Criar exige `FINANCEIRO_CRIAR`, editar `FINANCEIRO_EDITAR`, excluir `FINANCEIRO_EXCLUIR` e registrar ou estornar pagamento `FINANCEIRO_PAGAMENTO_REGISTRAR`.
 
-#### T20 / T22 – Contas a receber e a pagar ⬜
+#### T20 / T22 – Contas a receber e a pagar ✅
 
 | Item | Detalhe |
 |---|---|
@@ -417,13 +490,13 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 | Ação na linha | [Registrar recebimento] / [Registrar pagamento] |
 | Regras | Conta com pagamentos não é excluída (`conta-com-pagamentos`) → oferecer [Cancelar conta]; parcela não é excluída sozinha (`parcela-de-parcelamento`) |
 
-#### T21 / T23 – Detalhe da conta ⬜
+#### T21 / T23 – Detalhe da conta ✅
 
 - **Rotas:** `/financeiro/a-receber/:id`, `/financeiro/a-pagar/:id` (**propostas**).
 - **API:** `buscarContaReceber`/`Pagar`, `listarPagamentosDaContaReceber`/`Pagar`, `estornarPagamentoDaContaReceber`/`Pagar`, `buscarParcelamentoReceber`/`Pagar`.
 - **Conteúdo:** dados da conta, honorário de origem (link), parcelamento (se houver, com as irmãs), lista de pagamentos com [Estornar] (confirmação explicando que a receita sai do caixa).
 
-#### T24 – Nova / editar conta ⬜
+#### T24 – Nova / editar conta ✅
 
 - **Rotas:** `/financeiro/a-receber/nova`, `/financeiro/a-pagar/nova`, `/:id/editar` (**propostas**; pode ser diálogo, decidir antes de construir).
 - **API:** `registrarContaReceber`/`Pagar`, `alterarContaReceber`/`Pagar`.
@@ -431,26 +504,26 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 - **Opcionais:** honorário (a receber, do mesmo cliente; preenche o cliente e mostra quanto ainda cabe), categoria do tipo certo (com "+ Nova categoria"), centro de custo.
 - **Regra:** conta paga ou cancelada não é editável (`conta-nao-editavel`), mas pode ser **classificada**.
 
-#### T25 / T26 – Honorários ⬜
+#### T25 / T26 – Honorários ✅
 
 - **API:** `listarHonorario`, `buscarHonorario`, `registrarHonorario`, `alterarHonorario`, `excluirHonorario`.
 - **Obrigatórios:** cliente, processo (do cliente, não desativado), tipo (Fixo, Parcelado, Por etapa), valor, descrição. Contrato opcional (só os vigentes do cliente).
 - **Ficha:** cobrado × recebido × a cobrar; contas geradas.
 
-#### T27 / T28 – Contratos ⬜
+#### T27 / T28 – Contratos ✅
 
 - **API:** `listarContrato`, `buscarContrato`, `registrarContrato`, `alterarContrato`, `encerrar`, `cancelarContrato`, `reabrirContrato`, `excluirContrato`; documentos (`listarDocumentosDoContrato` etc.).
 - **Obrigatórios:** cliente, objeto, valor, início; fim opcional (não antes do início).
 - **Ficha:** valor do contrato, honorários vinculados e disponível (`valorHonorarios`, `valorDisponivel`) como barra; badge "Vencido" com sugestão [Encerrar]; documentos.
 
-#### T29 – Caixa ⬜
+#### T29 – Caixa ✅
 
 - **Rota / HU:** `/financeiro/caixa` · HU25.
 - **API:** `listarReceita`, `registrarReceita`, `alterarReceita`, `excluirReceita`, `buscarReceita`; o mesmo para despesas.
 - **Conteúdo:** período no topo e saldo do período; receitas e despesas lado a lado (abas no celular); filtro de origem "Lançadas à mão" (`AVULSA`) | "De pagamentos" (`PAGAMENTO`).
 - **Regra:** lançamento gerado por pagamento não é editável nem excluível (`lancamento-de-pagamento`): as ações não aparecem e a dica manda estornar na conta. Data não pode ser futura.
 
-#### T30 – Relatórios ⬜
+#### T30 – Relatórios ✅
 
 - **Rota / HU:** `/financeiro/relatorios` · HU32.
 - **API:** `fluxoDeCaixa$Json`/`$Csv`, `porCategoria$Json`/`$Csv`, `porCentroCusto$Json`/`$Csv`.
@@ -460,7 +533,7 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 
 ### 6.6 Notificações e perfil
 
-#### T31 – Notificações ⬜
+#### T31 – Notificações ✅
 
 | Item | Detalhe |
 |---|---|
@@ -471,7 +544,7 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 | Estados | "Você está em dia." com explicação; rodapé "Notificações lidas são apagadas depois de 90 dias." |
 | Depende de | Sino da casca, detalhe da atividade (T19), ficha do processo (T15) |
 
-#### T32 – Meu perfil ⬜
+#### T32 – Meu perfil ✅
 
 | Item | Detalhe |
 |---|---|
@@ -483,12 +556,12 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 
 ### 6.7 Configurações
 
-#### T33 – Escritório ⬜
+#### T33 – Escritório ✅
 
 - **API:** `consultarEscritorio` (nome, plano, situação, limites; qualquer autenticado), `alterarEscritorio` (só o nome; `PROPRIETARIO`).
 - **Conteúdo:** nome editável (só para o proprietário); uso de cada limite com barra `role="meter"` e texto ("Clientes: 42 de 50"); explicação do que continua liberado no limite. **Sem botão de upgrade.**
 
-#### T34 – Usuários ⬜
+#### T34 – Usuários ✅
 
 | Item | Detalhe |
 |---|---|
@@ -498,28 +571,28 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 | Conteúdo | Lista com nome, e-mail, grupo, situação; proprietário com selo e sem desativar/trocar grupo; novo usuário com senha inicial ([Gerar senha], [Copiar]) e resumo do que o grupo permite; aba Permissões com três estados por célula (do grupo, concedida, revogada) e coluna "efetivas" |
 | Regras | Limite de 2 usuários ativos (faixa "desative um dos atuais"); trocar grupo mostra o que a pessoa ganha e perde, valendo no próximo login |
 
-#### T35 – Grupos e permissões ⬜
+#### T35 – Grupos e permissões ✅
 
 - **API:** `listarGrupo` (`USUARIO_GERENCIAR`), `detalhar`, `criarGrupo`, `renomearGrupo`, `definirPermissoes`, `excluirGrupo`, `listarPermissoes` (todos `PROPRIETARIO`).
 - **Conteúdo:** lista de grupos (padrão e personalizados); matriz recursos × ações com nome acessível em cada checkbox; "Ver" marcado automaticamente ao marcar criar/editar/excluir; rodapé "N alterações não salvas · Afeta N usuários, a partir do próximo login"; grupo Proprietário somente leitura.
 - **Atenção:** quem tem `USUARIO_GERENCIAR` sem ser proprietário vê a lista, mas **não abre o detalhe** (403). A tela precisa mostrar a lista somente leitura nesse caso.
 
-#### T36 – Equipes ⬜
+#### T36 – Equipes ✅
 
 - **API:** `listarEquipe`, `buscarEquipe` (`ATIVIDADE_VISUALIZAR`); `criarEquipe`, `alterarEquipe`, `definirMembros`, `excluirEquipe` (`EQUIPE_GERENCIAR`).
 - **Conteúdo:** lista com nome, descrição e membros; edição com membros por autocomplete (só usuários ativos); somente leitura sem `EQUIPE_GERENCIAR`; dica sobre a fila da equipe.
 
-#### T37 – Categorias e centros de custo ⬜
+#### T37 – Categorias e centros de custo ✅
 
 - **API:** `listarCategoria`, `criarCategoria`, `renomearCategoria`, `excluirCategoria`; `listarCentroCusto`, `criarCentroCusto`, `renomearCentroCusto`, `excluirCentroCusto`.
 - **Conteúdo:** duas listas com criação e renomeação inline (Enter salva, Esc cancela); tipo da categoria (receita/despesa) só na criação; excluir categoria em uso sugere renomear.
 
-#### T38 – Auditoria ⬜
+#### T38 – Auditoria ✅
 
 - **API:** `consultarAuditoria` (`entidade`, `entidadeId`, usuário, ação, período).
 - **Conteúdo:** lista em linguagem natural ("**Rafael** editou o processo **0001234-91…**"); linha expansível com diff antes/depois só dos campos alterados; aberta já filtrada a partir do ⋮ das fichas ("Ver histórico de alterações").
 
-#### T39 – Dados do escritório ⬜
+#### T39 – Dados do escritório ✅
 
 - **API:** `solicitarBackup`, `solicitarExportacao` (conjuntos + JSON/CSV), `listarPortabilidade`, `buscarPortabilidade`, `baixarPortabilidade` (todos `PROPRIETARIO`).
 - **Conteúdo:** exportar (conjuntos e formato explicado pelo uso) e backup completo; pedidos recentes com status (Na fila, Gerando…, Pronto, Falhou, Expirado), tamanho e expiração (7 dias); atualização a cada 5 s enquanto houver pedido em andamento.
@@ -552,15 +625,17 @@ Segue o fluxo de ativação ([01 §3](01-estrategia-e-usuarios.md#3-jornada-prin
 
 | Etapa | Entrega | Telas e peças | Pronto quando |
 |---|---|---|---|
-| 0 ✅ | Acesso | T01, T02, T03 (parcial), T04, T05; sessão com renovação | Helena cria a conta e vê o painel (PRs #8 e #9) |
-| 1 | Fundação das listas | Menu lateral, `permissaoGuard`, `*jdSePode`, T06, `jd-estado`, `jd-badge`, `jd-confirmacao`, rótulos completos, interceptor de erros | Uma lista nova se monta só com peças prontas |
-| 2 | Clientes | T08, T09, T10, T11 (sem aba Financeiro), D01, D02, máscaras | Tarefa T2 do roteiro de teste em < 90 s |
-| 3 | Processos | T12, T13, T14, T15 (Resumo, Envolvidos, Movimentações), `jd-seletor-entidade`, `jd-linha-tempo`, D05 | Tarefa T3 em < 2 min |
-| 4 | Atividades | T16, T17, T18, T19, D03, D04, rascunho | Tarefas T4 e T5 |
-| 5 | Rotina | T15 (Prazos e audiências, Atividades), T07, D06, D07, sino, T31, busca global | Agenda e notificações em uso |
-| 6 | Financeiro | T20 a T30, D08, D09, D10, D14, abas Financeiro de T11 e T15 | Tarefas T7 e T8 |
-| 7 | Administração | T32 a T39, D11, auditoria nas fichas | Tarefa T9 |
-| 8 | Documentos | `jd-upload` nas abas Documentos de T11, T15, T19 e T28 | HU33 |
+| 0 ✅ | Acesso | T01, T02, T03, T04, T05; sessão com renovação | Helena cria a conta e vê o painel (PRs #8 e #9) |
+| 1 ✅ | Fundação das listas | Menu lateral, `permissaoGuard`, `*jdSePode`, T06, `jd-estado`, `jd-badge`, `jd-confirmacao`, rótulos completos, interceptor de erros | Uma lista nova se monta só com peças prontas |
+| 2 ✅ | Clientes | T08, T09, T10, T11 (sem aba Financeiro), D01, D02, máscaras | Tarefa T2 do roteiro de teste em < 90 s |
+| 3 ✅ | Processos | T12, T13, T14, T15 (Resumo, Envolvidos, Movimentações), `jd-seletor-entidade`, `jd-linha-tempo`, D05 | Tarefa T3 em < 2 min |
+| 4 ✅ | Atividades | T16, T17, T18, T19, D03, D04, rascunho | Tarefas T4 e T5 |
+| 5 ✅ | Rotina | T15 (Prazos e audiências, Atividades), T07, D06, D07, sino, T31, busca global | Agenda e notificações em uso |
+| 6 ✅ | Financeiro | T20 a T30, D08, D09, D10, D14, abas Financeiro de T11 e T15 | Tarefas T7 e T8 |
+| 7 ✅ | Administração | T32 a T39, D11, auditoria nas fichas | Tarefa T9 |
+| 8 ✅ | Documentos | `jd-upload` nas abas Documentos de T11, T15, T19 e T28 | HU33 |
+
+**Situação (10/12/2026):** as etapas 1 a 8 estão construídas nos PRs #13 a #54. Ficaram de fora `*jdSePode` e o interceptor de erros (➖ em [§4](#4-fundação-o-que-toda-tela-usa)), e `jd-estado`, `jd-badge`, `jd-linha-tempo` e `jd-seletor-entidade` continuam locais em cada tela. A coluna "Pronto quando" ainda **não foi medida**: depende do teste de usabilidade, e nenhuma tela foi aberta no navegador durante a construção.
 
 As tarefas T1 a T10 são as do roteiro de teste em [08 §2](08-validacao-e-metricas.md#2-roteiro-do-teste-de-usabilidade-modelo). Cada tela só fecha com o checklist de [09 §4](09-implementacao-angular.md#4-definição-de-pronto-de-uma-tela-ux).
 
@@ -573,9 +648,9 @@ As tarefas T1 a T10 são as do roteiro de teste em [08 §2](08-validacao-e-metri
 | T16, T19 Atividades | `AtividadeResponse` traz só IDs de responsável, cliente e processo | A tela precisa cruzar com outras listas para mostrar nomes | Backend: resumo `{id, nome}`; até lá, cache de usuários na sessão |
 | T32 Meu perfil | `GET /api/usuarios/{id}/permissoes` é só do proprietário | A especificação previa usá-lo para todos | Corrigida: a tela usa `perfil.permissoes` ([notificacoes-e-perfil §2](05-telas/notificacoes-e-perfil.md#2-meu-perfil)) |
 | T35 Grupos | Lista com `USUARIO_GERENCIAR`, detalhe só com `PROPRIETARIO` | Gerente vê a lista e leva 403 ao abrir um grupo | Lista somente leitura para quem não é proprietário |
-| T12 Processos | A descrição do parâmetro `busca` no `ProcessoController` não cita o nome do cliente, embora a busca já o use | O cliente gerado e a documentação da API ficam desatualizados | Backend: corrigir a descrição e gerar o cliente de novo |
+| T12 Processos | `ProcessoResponse.clientes` traz só `{id, nome}`, sem a situação do cliente | A coluna Cliente(s) não marca o cliente desativado | Backend, se fizer falta: `situacao` no resumo |
 | T09 Novo cliente | CEP → endereço depende de serviço externo (ViaCEP ou similar) | Nenhum endpoint do backend faz isso | Decidir o serviço e tratar falha sem bloquear o formulário |
-| T30 Relatórios | Biblioteca de gráficos ainda não escolhida | — | Escolher antes da etapa 6, avaliando acessibilidade e peso no bundle |
+| T30 Relatórios | Biblioteca de gráficos | — | Resolvida sem biblioteca: barras em HTML/CSS com `aria-hidden`, e a tabela abaixo delas é o que o leitor de tela usa (PR #34) |
 
 ## 9. Como manter este inventário
 
