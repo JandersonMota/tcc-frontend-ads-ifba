@@ -32,7 +32,10 @@ export const AREAS: [string, [string, string][]][] = [
   [
     'Equipes',
     [
-      ['EQUIPE_GERENCIAR', 'ver · criar · editar · excluir'],
+      ['EQUIPE_VISUALIZAR', 'ver'],
+      ['EQUIPE_CRIAR', 'criar'],
+      ['EQUIPE_EDITAR', 'editar'],
+      ['EQUIPE_EXCLUIR', 'excluir'],
       ['EQUIPE_GERENCIAR', 'gerenciar'],
     ],
   ],
