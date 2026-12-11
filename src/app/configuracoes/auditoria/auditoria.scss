@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  max-width: 960px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+.secundario {
+  margin: 4px 0;
+  color: var(--jd-texto-secundario);
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 16px 0 8px;
+}
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.lista {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lista li {
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 4px;
+  cursor: pointer;
+}
+summary time {
+  margin: 0;
+  white-space: nowrap;
+}
+details[open] {
+  padding-bottom: 12px;
+}
+.diff {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.diff th,
+.diff td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--jd-divisoria);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.diff thead th {
+  color: var(--jd-texto-secundario);
+  font-weight: 600;
+}
+.diff tbody th {
+  width: 25%;
+  font-weight: 500;
+}
+.estado {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--jd-texto-secundario);
+}

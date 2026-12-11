@@ -1,0 +1,136 @@
+<h1>Auditoria</h1>
+<p class="secundario">Quem alterou o quê no escritório, e quando. Os registros não mudam.</p>
+
+<div class="filtros" role="search" aria-label="Filtrar a auditoria">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>O que mudou</mat-label>
+    <mat-select
+      [value]="entidade()"
+      (selectionChange)="filtrar({ entidade: $event.value || null })"
+    >
+      <mat-option value="">Tudo</mat-option>
+      @for (e of entidades; track e[0]) {
+        <mat-option [value]="e[0]">{{ e[1] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  @if (pessoas().length > 1) {
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Quem fez</mat-label>
+      <mat-select
+        [value]="usuario()"
+        (selectionChange)="filtrar({ usuario: $event.value || null })"
+      >
+        <mat-option value="">Todos</mat-option>
+        @for (p of pessoas(); track p.id) {
+          <mat-option [value]="p.id">{{ p.nome }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>De</mat-label>
+    <input matInput type="date" [value]="de()" (change)="filtrarData('de', $event)" />
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Até</mat-label>
+    <input matInput type="date" [value]="ate()" (change)="filtrarData('ate', $event)" />
+  </mat-form-field>
+  @if (filtrado()) {
+    <button mat-button type="button" (click)="limpar()">Limpar filtros</button>
+  }
+</div>
+@if (entidadeId()) {
+  <p class="aviso" role="status">
+    <mat-icon aria-hidden="true">filter_alt</mat-icon>
+    Mostrando só o histórico de um registro.
+    <button mat-button type="button" (click)="filtrar({ entidade: null, entidadeId: null })">
+      Ver tudo
+    </button>
+  </p>
+}
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando a auditoria…</p>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso à auditoria. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar a auditoria.</p>
+      <button mat-stroked-button type="button" (click)="recarregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    @if (resultado(); as r) {
+      @if (!r.content.length) {
+        <div class="estado">
+          <mat-icon aria-hidden="true">history</mat-icon>
+          <p>{{ filtrado() ? 'Nenhum registro com estes filtros.' : 'Nenhum registro ainda.' }}</p>
+        </div>
+      }
+      <ul class="lista">
+        @for (item of r.content; track item.id) {
+          <li>
+            <details>
+              <summary>
+                <span>
+                  <strong>{{ quem(item) }}</strong> {{ acao(item.acao) }}
+                  @if (identificacao(item.antes, item.depois); as nome) {
+                    <strong>{{ nome }}</strong>
+                  }
+                </span>
+                <time class="secundario" [attr.datetime]="item.ocorridoEm">
+                  {{ item.ocorridoEm | date: 'dd/MM/yyyy HH:mm' }}
+                </time>
+              </summary>
+              @if (diferencas(item); as mudancas) {
+                @if (mudancas.length) {
+                  <table class="diff" aria-label="O que mudou">
+                    <thead>
+                      <tr>
+                        <th scope="col">Campo</th>
+                        <th scope="col">Antes</th>
+                        <th scope="col">Depois</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (m of mudancas; track m.campo) {
+                        <tr>
+                          <th scope="row">{{ m.campo }}</th>
+                          <td>{{ m.antes }}</td>
+                          <td>{{ m.depois }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                } @else {
+                  <p class="secundario">Sem detalhes dos campos.</p>
+                }
+              }
+              @if (ficha(item.entidade, item.entidadeId); as link) {
+                <a mat-button [routerLink]="link">Abrir o registro</a>
+              }
+            </details>
+          </li>
+        }
+      </ul>
+      @if (r.page.totalElements > r.page.size) {
+        <mat-paginator
+          [length]="r.page.totalElements"
+          [pageIndex]="r.page.number"
+          [pageSize]="r.page.size"
+          [hidePageSize]="true"
+          (page)="paginar($event)"
+          aria-label="Páginas da auditoria"
+        />
+      }
+    }
+  }
+}

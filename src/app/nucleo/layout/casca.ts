@@ -110,6 +110,12 @@ import { Sessao } from '../sessao/sessao';
               Categorias e centros de custo
             </a>
           }
+          @if (sessao.pode('AUDITORIA_VISUALIZAR')) {
+            <a mat-menu-item routerLink="/configuracoes/auditoria">
+              <mat-icon aria-hidden="true">history</mat-icon>
+              Auditoria
+            </a>
+          }
           <button mat-menu-item (click)="sessao.sair()">
             <mat-icon aria-hidden="true">logout</mat-icon>
             Sair

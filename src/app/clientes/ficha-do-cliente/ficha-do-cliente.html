@@ -41,7 +41,11 @@
             Editar
           </a>
         }
-        @if (sessao.pode('CLIENTE_EDITAR') || sessao.pode('CLIENTE_EXCLUIR')) {
+        @if (
+          sessao.pode('CLIENTE_EDITAR') ||
+          sessao.pode('CLIENTE_EXCLUIR') ||
+          sessao.pode('AUDITORIA_VISUALIZAR')
+        ) {
           <button
             mat-icon-button
             type="button"
@@ -69,6 +73,16 @@
                 <mat-icon aria-hidden="true">delete</mat-icon>
                 Excluir
               </button>
+            }
+            @if (sessao.pode('AUDITORIA_VISUALIZAR')) {
+              <a
+                mat-menu-item
+                routerLink="/configuracoes/auditoria"
+                [queryParams]="{ entidade: 'CLIENTE', entidadeId: c.id }"
+              >
+                <mat-icon aria-hidden="true">history</mat-icon>
+                Ver histórico de alterações
+              </a>
             }
           </mat-menu>
         }
