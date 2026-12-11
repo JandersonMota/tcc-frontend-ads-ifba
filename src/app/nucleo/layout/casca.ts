@@ -7,10 +7,11 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { NaoLidas } from '../../notificacoes/nao-lidas';
 import { Sessao } from '../sessao/sessao';
+import { BuscaGlobal } from './busca-global';
 
 /**
  * Casca da área autenticada (docs/ux-ui/02 §2): cabeçalho com a marca, as seções, o sino e o menu do usuário.
- * shortcut: seções no cabeçalho em vez do menu lateral, e sem busca global; trocar quando houver 4+ seções.
+ * shortcut: seções no cabeçalho em vez do menu lateral; trocar quando houver 4+ seções.
  */
 @Component({
   selector: 'app-casca',
@@ -21,6 +22,7 @@ import { Sessao } from '../sessao/sessao';
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
+    BuscaGlobal,
   ],
   template: `
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -53,6 +55,9 @@ import { Sessao } from '../sessao/sessao';
         }
       </nav>
       <span class="espaco"></span>
+      @if (sessao.pode('CLIENTE_VISUALIZAR') || sessao.pode('PROCESSO_VISUALIZAR')) {
+        <app-busca-global />
+      }
       <a
         mat-icon-button
         class="sino"
