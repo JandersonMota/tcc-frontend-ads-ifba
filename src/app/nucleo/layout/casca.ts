@@ -98,6 +98,12 @@ import { Sessao } from '../sessao/sessao';
               Grupos e permissões
             </a>
           }
+          @if (sessao.pode('ATIVIDADE_VISUALIZAR')) {
+            <a mat-menu-item routerLink="/configuracoes/equipes">
+              <mat-icon aria-hidden="true">groups</mat-icon>
+              Equipes
+            </a>
+          }
           <button mat-menu-item (click)="sessao.sair()">
             <mat-icon aria-hidden="true">logout</mat-icon>
             Sair

@@ -1,0 +1,79 @@
+<div class="topo">
+  <h1>Equipes</h1>
+  @if (estado() === 'pronto' && sessao.pode('EQUIPE_GERENCIAR')) {
+    <button mat-flat-button type="button" (click)="abrir()">
+      <mat-icon aria-hidden="true">group_add</mat-icon>
+      Nova equipe
+    </button>
+  }
+</div>
+<p class="secundario">
+  Atividades delegadas a uma equipe ficam numa fila que qualquer membro pode assumir.
+</p>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando as equipes…</p>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso às equipes. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar as equipes.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    @if (!equipes().length) {
+      <div class="estado">
+        <mat-icon aria-hidden="true">groups</mat-icon>
+        <p>Nenhuma equipe criada ainda.</p>
+      </div>
+    }
+    <ul class="lista">
+      @for (e of equipes(); track e.id) {
+        <li>
+          <div class="cabeca">
+            <h2>{{ e.nome }}</h2>
+            @if (sessao.pode('EQUIPE_GERENCIAR')) {
+              <div>
+                <button
+                  mat-icon-button
+                  type="button"
+                  [attr.aria-label]="'Editar a equipe ' + e.nome"
+                  (click)="abrir(e)"
+                >
+                  <mat-icon aria-hidden="true">edit</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  [attr.aria-label]="'Excluir a equipe ' + e.nome"
+                  (click)="excluir(e)"
+                >
+                  <mat-icon aria-hidden="true">delete</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+          @if (e.descricao) {
+            <p class="secundario">{{ e.descricao }}</p>
+          }
+          <div class="membros">
+            <span class="avatares" aria-hidden="true">
+              @for (m of e.membros.slice(0, 5); track m.id) {
+                <span class="avatar" [title]="m.nome">{{ iniciais(m.nome) }}</span>
+              }
+            </span>
+            <span>{{ nomes(e) }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

@@ -167,6 +167,11 @@ export const routes: Routes = [
         canDeactivate: [(tela: Grupos) => tela.podeSair()],
       },
       {
+        path: 'configuracoes/equipes',
+        title: 'Equipes · Juridora',
+        loadComponent: () => import('./configuracoes/equipes/equipes').then((m) => m.Equipes),
+      },
+      {
         path: 'perfil',
         title: 'Meu perfil · Juridora',
         loadComponent: () => import('./perfil/perfil').then((m) => m.Perfil),
