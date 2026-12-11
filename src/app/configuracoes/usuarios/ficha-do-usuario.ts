@@ -1,8 +1,10 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Api } from '../../api/api';
@@ -18,12 +20,20 @@ import { resumoDasPermissoes } from '../../compartilhado/permissoes';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
 import { ehDoProprietario } from './grupos';
+import { PermissoesDoUsuario } from './permissoes-do-usuario';
 import { DadosTrocarGrupo, TrocarGrupo } from './trocar-grupo';
 
-/** Ficha do usuário (T34, HU08, HU10): dados, grupo, trocar grupo, desativar e reativar. */
+/** Ficha do usuário (T34, HU08, HU10, HU30): dados, grupo, situação e, para o proprietário, permissões. */
 @Component({
   selector: 'app-ficha-do-usuario',
-  imports: [MatButtonModule, MatIconModule, RouterLink],
+  imports: [
+    NgTemplateOutlet,
+    MatButtonModule,
+    MatIconModule,
+    MatTabsModule,
+    RouterLink,
+    PermissoesDoUsuario,
+  ],
   templateUrl: './ficha-do-usuario.html',
   styleUrl: './usuarios.scss',
 })
