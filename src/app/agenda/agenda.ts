@@ -17,7 +17,7 @@ import { listarUsuario } from '../api/fn/usuarios/listar-usuario';
 import { AudienciaResponse } from '../api/models/audiencia-response';
 import { PrazoResponse } from '../api/models/prazo-response';
 import { ProcessoResponse } from '../api/models/processo-response';
-import { quando } from '../compartilhado/formatos';
+import { quando, somarDias } from '../compartilhado/formatos';
 import { PRIORIDADE, TIPO_AUDIENCIA, rotulo } from '../compartilhado/rotulos';
 import { ERRO_DE_REDE, lerProblema } from '../nucleo/http/problema';
 import { Sessao } from '../nucleo/sessao/sessao';
@@ -42,11 +42,6 @@ const PARALELOS = 6;
 const PAGINAS = 5;
 
 const hojeLocal = () => new Date().toLocaleDateString('sv-SE');
-
-export function somarDias(dia: string, dias: number): string {
-  const [a, m, d] = dia.split('-').map(Number);
-  return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
-}
 
 /**
  * Agrupa por dia: "Vencidos" (prazos pendentes antes de hoje) e um grupo por dia até `ate`.

@@ -1,0 +1,188 @@
+<div class="topo">
+  <h1>Atividades</h1>
+  @if (sessao.pode('ATIVIDADE_CRIAR')) {
+    <a mat-flat-button routerLink="/atividades/nova">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Nova atividade
+    </a>
+  }
+</div>
+
+<mat-tab-group
+  [selectedIndex]="indiceAba()"
+  (selectedIndexChange)="mudarVisao($event)"
+  mat-stretch-tabs="false"
+  animationDuration="0ms"
+>
+  @for (v of visoes(); track v) {
+    <mat-tab
+      [label]="
+        v === 'minhas'
+          ? 'Minhas'
+          : v === 'fila'
+            ? 'Fila das minhas equipes (' + fila() + ')'
+            : 'Todas'
+      "
+    />
+  }
+</mat-tab-group>
+
+<ng-template #prioridade let-a>
+  @let p = PRIORIDADE[a.prioridade];
+  <span [class]="'badge ' + (p?.familia ?? 'neutro')">
+    <mat-icon aria-hidden="true">{{ p?.icone ?? 'drag_handle' }}</mat-icon>
+    {{ p?.rotulo ?? a.prioridade }}
+  </span>
+</ng-template>
+
+<ng-template #prazo let-a>
+  @if (a.prazo) {
+    <span
+      class="prazo"
+      [class.atrasado]="a.prazo.slice(0, 10) < HOJE"
+      [attr.title]="a.prazo.slice(8, 10) + '/' + a.prazo.slice(5, 7) + '/' + a.prazo.slice(0, 4)"
+      >{{ quando(HOJE, a.prazo.slice(0, 10)) }}</span
+    >
+  }
+</ng-template>
+
+<ng-template #menu let-a>
+  @let outras = acoes(a.status).outras;
+  @if (podeMudar(a) && outras.length) {
+    <button
+      mat-icon-button
+      type="button"
+      [matMenuTriggerFor]="menuAcoes"
+      [attr.aria-label]="'Mais ações para ' + a.titulo"
+    >
+      <mat-icon aria-hidden="true">more_vert</mat-icon>
+    </button>
+    <mat-menu #menuAcoes="matMenu" xPosition="before">
+      @for (t of outras; track t) {
+        <button mat-menu-item type="button" (click)="transicao(a, t)">{{ ROTULO[t] }}</button>
+      }
+    </mat-menu>
+  }
+</ng-template>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando as atividades…</p>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso às atividades. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar as atividades.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    @switch (visao()) {
+      @case ('minhas') {
+        @for (grupo of grupos(); track grupo.titulo) {
+          <section class="grupo" [attr.aria-labelledby]="'grupo-' + $index">
+            <h2 [id]="'grupo-' + $index" [class.atrasadas]="grupo.atrasadas">
+              {{ grupo.titulo }} ({{ grupo.itens.length }})
+            </h2>
+            <ul class="lista">
+              @for (a of grupo.itens; track a.id) {
+                @let primaria = acoes(a.status).primaria;
+                <li>
+                  <ng-container *ngTemplateOutlet="prioridade; context: { $implicit: a }" />
+                  <a class="titulo" [routerLink]="['/atividades', a.id]">{{ a.titulo }}</a>
+                  @if (a.status !== 'A_FAZER') {
+                    <span class="secundario">{{ STATUS[a.status]?.rotulo ?? a.status }}</span>
+                  }
+                  <ng-container *ngTemplateOutlet="prazo; context: { $implicit: a }" />
+                  <span class="botoes">
+                    @if (primaria && podeMudar(a)) {
+                      <button mat-stroked-button type="button" (click)="transicao(a, primaria)">
+                        {{ ROTULO[primaria] }}
+                      </button>
+                    }
+                    <ng-container *ngTemplateOutlet="menu; context: { $implicit: a }" />
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+        } @empty {
+          <div class="estado">
+            <mat-icon aria-hidden="true">task_alt</mat-icon>
+            <p>Nada pendente para você. 🎉</p>
+            @if (fila()) {
+              <a routerLink="/atividades" [queryParams]="{ visao: 'fila' }"
+                >Ver a fila das minhas equipes ({{ fila() }})</a
+              >
+            }
+          </div>
+        }
+      }
+      @case ('fila') {
+        <ul class="lista">
+          @for (a of atividades(); track a.id) {
+            <li>
+              <ng-container *ngTemplateOutlet="prioridade; context: { $implicit: a }" />
+              <a class="titulo" [routerLink]="['/atividades', a.id]">{{ a.titulo }}</a>
+              <ng-container *ngTemplateOutlet="prazo; context: { $implicit: a }" />
+              <span class="botoes">
+                <button mat-stroked-button type="button" (click)="assumir(a)">Assumir</button>
+              </span>
+            </li>
+          } @empty {
+            <li class="estado">A fila das suas equipes está vazia.</li>
+          }
+        </ul>
+      }
+      @case ('todas') {
+        <div class="quadro">
+          @for (coluna of colunas(); track coluna.status) {
+            @let s = STATUS[coluna.status];
+            <section class="coluna" [attr.aria-labelledby]="'coluna-' + coluna.status">
+              <h2 [id]="'coluna-' + coluna.status">
+                {{ s?.rotulo }}{{ coluna.status === 'CONCLUIDA' ? ' (recentes)' : '' }}
+                <span class="contagem">({{ coluna.itens.length }})</span>
+              </h2>
+              <ul>
+                @for (a of coluna.itens; track a.id) {
+                  @let primaria = acoes(a.status).primaria;
+                  <li class="cartao">
+                    <a class="titulo" [routerLink]="['/atividades', a.id]">{{ a.titulo }}</a>
+                    <ng-container *ngTemplateOutlet="prioridade; context: { $implicit: a }" />
+                    <span class="secundario">
+                      <mat-icon aria-hidden="true">person</mat-icon>
+                      {{
+                        a.responsavelId
+                          ? (nomes()[a.responsavelId] ?? 'Outra pessoa')
+                          : 'Na fila da equipe'
+                      }}
+                    </span>
+                    <div class="rodape">
+                      <ng-container *ngTemplateOutlet="prazo; context: { $implicit: a }" />
+                      <span class="botoes">
+                        @if (primaria && podeMudar(a)) {
+                          <button mat-button type="button" (click)="transicao(a, primaria)">
+                            {{ ROTULO[primaria] }}
+                          </button>
+                        }
+                        <ng-container *ngTemplateOutlet="menu; context: { $implicit: a }" />
+                      </span>
+                    </div>
+                  </li>
+                } @empty {
+                  <li class="vazio">Nenhuma.</li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+    }
+  }
+}

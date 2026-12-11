@@ -31,6 +31,14 @@ export const routes: Routes = [
         loadComponent: () => import('./agenda/agenda').then((m) => m.Agenda),
       },
       {
+        path: 'atividades',
+        title: 'Atividades · Juridora',
+        loadComponent: () =>
+          import('./atividades/lista-de-atividades/lista-de-atividades').then(
+            (m) => m.ListaDeAtividades,
+          ),
+      },
+      {
         path: 'clientes',
         title: 'Clientes · Juridora',
         loadComponent: () =>

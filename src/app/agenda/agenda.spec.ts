@@ -5,7 +5,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Sessao } from '../nucleo/sessao/sessao';
-import { Agenda, Item, agrupar, somarDias } from './agenda';
+import { somarDias } from '../compartilhado/formatos';
+import { Agenda, Item, agrupar } from './agenda';
 
 const esperar = () => new Promise((r) => setTimeout(r));
 const hoje = new Date().toLocaleDateString('sv-SE');
