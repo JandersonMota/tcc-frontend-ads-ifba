@@ -78,6 +78,10 @@ import { Sessao } from '../sessao/sessao';
         </button>
         <mat-menu #menuUsuario="matMenu" xPosition="before">
           <p class="email" mat-menu-item disabled>{{ perfil.email }}</p>
+          <a mat-menu-item routerLink="/perfil">
+            <mat-icon aria-hidden="true">person</mat-icon>
+            Meu perfil
+          </a>
           <button mat-menu-item (click)="sessao.sair()">
             <mat-icon aria-hidden="true">logout</mat-icon>
             Sair
