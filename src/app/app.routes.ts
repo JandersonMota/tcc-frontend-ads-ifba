@@ -128,6 +128,12 @@ export const routes: Routes = [
         loadComponent: () => import('./notificacoes/notificacoes').then((m) => m.Notificacoes),
       },
       {
+        path: 'configuracoes/escritorio',
+        title: 'Escritório · Juridora',
+        loadComponent: () =>
+          import('./configuracoes/escritorio/escritorio').then((m) => m.Escritorio),
+      },
+      {
         path: 'perfil',
         title: 'Meu perfil · Juridora',
         loadComponent: () => import('./perfil/perfil').then((m) => m.Perfil),

@@ -1,0 +1,75 @@
+<h1>Escritório</h1>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando os dados do escritório…</p>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar os dados do escritório.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    @let e = escritorio()!;
+    @if (sessao.perfil()?.proprietario) {
+      <form class="nome" [formGroup]="form" (ngSubmit)="salvar()">
+        <mat-form-field>
+          <mat-label>Nome do escritório</mat-label>
+          <input matInput formControlName="nome" maxlength="200" autocomplete="organization" />
+          @if (form.controls.nome.hasError('required')) {
+            <mat-error>Informe o nome do escritório.</mat-error>
+          } @else if (form.controls.nome.hasError('servidor')) {
+            <mat-error>{{ form.controls.nome.getError('servidor') }}</mat-error>
+          }
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="salvando() || form.pristine">
+          {{ salvando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </form>
+      @if (erro()) {
+        <p class="alerta" role="alert">{{ erro() }}</p>
+      }
+    } @else {
+      <p class="nome-fixo">
+        <strong>{{ e.nome }}</strong>
+        <span class="secundario">Só o proprietário do escritório altera o nome.</span>
+      </p>
+    }
+
+    <section aria-labelledby="titulo-plano">
+      <h2 id="titulo-plano">Plano Free</h2>
+      <dl class="uso">
+        @for (m of medidores(); track m.rotulo) {
+          <dt>{{ m.rotulo }}</dt>
+          <dd>
+            @if (m.usado !== null) {
+              <span
+                class="barra"
+                role="meter"
+                [attr.aria-label]="m.rotulo"
+                aria-valuemin="0"
+                [attr.aria-valuemax]="m.limite"
+                [attr.aria-valuenow]="m.usado"
+                [attr.aria-valuetext]="m.texto"
+              >
+                <span [style.width.%]="m.limite ? (100 * m.usado) / m.limite : 100"></span>
+              </span>
+            }
+            {{ m.texto }}
+            @if (m.usado !== null && m.usado >= m.limite) {
+              <strong class="atingido">Limite atingido</strong>
+            }
+          </dd>
+        }
+        <dt>Documentos</dt>
+        <dd>até {{ tamanho(e.limites.armazenamentoBytes) }}</dd>
+      </dl>
+      <p class="secundario">
+        Ao atingir um limite, só o cadastro de novos itens é bloqueado. Consultar, editar, desativar
+        e exportar continuam liberados.
+      </p>
+    </section>
+  }
+}
