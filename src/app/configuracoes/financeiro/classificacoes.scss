@@ -1,0 +1,64 @@
+:host {
+  display: block;
+  max-width: 640px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+h2 {
+  margin: 24px 0 4px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.secundario {
+  margin: 4px 0;
+  color: var(--jd-texto-secundario);
+}
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lista li {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+}
+.nome {
+  flex: 1;
+}
+.campo {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--jd-borda);
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  background: var(--jd-superficie);
+}
+.campo[aria-invalid='true'] {
+  border-color: var(--jd-erro);
+}
+.novo {
+  gap: 8px;
+  margin-top: 8px;
+}
+.erro {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--jd-erro-texto);
+}
+.estado {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--jd-texto-secundario);
+}

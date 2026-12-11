@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  max-width: 800px;
+}
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+h2 {
+  margin: 24px 0 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--jd-texto-secundario);
+}
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 4px 8px;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.tipo {
+  flex: none;
+  color: var(--jd-texto-secundario);
+}
+.mensagem {
+  flex: 1;
+  padding: 8px 0;
+  color: var(--jd-texto);
+  text-decoration: none;
+}
+.mensagem:hover {
+  text-decoration: underline;
+}
+.nao-lida .mensagem {
+  font-weight: 600;
+}
+.marcador {
+  margin-right: 4px;
+  color: var(--jd-primaria);
+}
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+time {
+  flex: none;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.secundario {
+  color: var(--jd-texto-secundario);
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}
+.rodape {
+  margin-top: 24px;
+  font-size: 0.875rem;
+}

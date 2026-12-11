@@ -1,0 +1,210 @@
+<header class="topo">
+  <h1>Clientes</h1>
+  @if (sessao.pode('CLIENTE_CRIAR')) {
+    @if (noLimite(); as uso) {
+      <!-- No limite o botão continua visível e explica o porquê (D02, docs/ux-ui/04 §9). -->
+      <button
+        mat-flat-button
+        type="button"
+        data-atalho="n"
+        (click)="avisarLimite(dialog, { recurso: 'clientes', limite: uso.limite })"
+      >
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Novo cliente
+      </button>
+    } @else {
+      <a mat-flat-button routerLink="/clientes/novo" data-atalho="n">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Novo cliente
+      </a>
+    }
+  }
+</header>
+
+@if (estado() === 'sem-permissao') {
+  <div class="estado">
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    <p>Você não tem acesso aos clientes. Fale com o proprietário do escritório.</p>
+  </div>
+} @else {
+  @if (pertoDoLimite(); as limite) {
+    <p class="faixa-limite" role="status">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      Você usou {{ limite.total }} de {{ limite.limite }} clientes do plano. Ao chegar ao limite,
+      ainda será possível consultar, editar e desativar.
+    </p>
+  }
+
+  <div class="filtros">
+    <mat-form-field class="busca" subscriptSizing="dynamic">
+      <mat-label>Buscar por nome, CPF ou CNPJ</mat-label>
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+      <input matInput type="search" [formControl]="campoBusca" autocomplete="off" />
+    </mat-form-field>
+    <mat-button-toggle-group
+      aria-label="Situação"
+      [value]="situacao()"
+      (change)="mudarSituacao($event.value)"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="ATIVO">Ativos</mat-button-toggle>
+      <mat-button-toggle value="DESATIVADO">Desativados</mat-button-toggle>
+      <mat-button-toggle value="TODOS">Todos</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  @if (estado() === 'erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar os clientes.</p>
+      <button mat-stroked-button type="button" (click)="recarregar()">Tentar de novo</button>
+    </div>
+  } @else if (resultado(); as r) {
+    <p class="total" aria-live="polite">
+      {{ r.page.totalElements }} {{ r.page.totalElements === 1 ? 'cliente' : 'clientes' }}
+    </p>
+    <div class="carregando">
+      @if (estado() === 'carregando') {
+        <mat-progress-bar mode="indeterminate" aria-label="Atualizando a lista" />
+      }
+    </div>
+
+    @if (r.page.totalElements === 0) {
+      @if (nadaCadastrado() && !busca()) {
+        <div class="estado">
+          <mat-icon aria-hidden="true">group</mat-icon>
+          <p>Nenhum cliente cadastrado ainda.</p>
+          @if (sessao.pode('CLIENTE_CRIAR')) {
+            <a mat-flat-button routerLink="/clientes/novo">Cadastrar o primeiro cliente</a>
+          }
+        </div>
+      } @else {
+        <div class="estado">
+          <mat-icon aria-hidden="true">search_off</mat-icon>
+          <p>
+            @if (busca()) {
+              Nenhum cliente encontrado para “{{ busca() }}”.
+            } @else if (situacao() === 'DESATIVADO') {
+              Nenhum cliente desativado.
+            } @else {
+              Nenhum cliente ativo.
+            }
+          </p>
+          <div class="acoes-estado">
+            <button mat-stroked-button type="button" (click)="limparFiltros()">
+              Limpar filtros
+            </button>
+            @if (busca() && sessao.pode('CLIENTE_CRIAR')) {
+              <a mat-button routerLink="/clientes/novo" [queryParams]="{ nome: busca() }">
+                Cadastrar cliente “{{ busca() }}”
+              </a>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <div class="tabela">
+        <table mat-table [dataSource]="r.content">
+          <caption class="oculto">
+            Clientes
+          </caption>
+          <ng-container matColumnDef="nome">
+            <th mat-header-cell *matHeaderCellDef>Nome</th>
+            <td mat-cell *matCellDef="let c">
+              <span class="nome">
+                <mat-icon
+                  [attr.aria-label]="c.tipo === 'PF' ? 'Pessoa física' : 'Pessoa jurídica'"
+                  role="img"
+                  >{{ c.tipo === 'PF' ? 'person' : 'domain' }}</mat-icon
+                >
+                <a [routerLink]="['/clientes', c.id]">{{ c.nome }}</a>
+              </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="documento">
+            <th mat-header-cell *matHeaderCellDef>CPF/CNPJ</th>
+            <td mat-cell *matCellDef="let c" class="numero">{{ c.documento | documento }}</td>
+          </ng-container>
+          <ng-container matColumnDef="telefone">
+            <th mat-header-cell *matHeaderCellDef>Telefone</th>
+            <td mat-cell *matCellDef="let c" class="numero">
+              @if (c.telefones[0]; as telefone) {
+                <a [href]="'tel:+' + (telefone.length > 11 ? telefone : '55' + telefone)">{{
+                  telefone | telefone
+                }}</a>
+              } @else {
+                <span class="vazio">—</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="situacao">
+            <th mat-header-cell *matHeaderCellDef>Situação</th>
+            <td mat-cell *matCellDef="let c">
+              <span class="badge" [class.desativado]="!c.ativo">
+                <mat-icon aria-hidden="true">{{ c.ativo ? 'check_circle' : 'block' }}</mat-icon>
+                {{ c.ativo ? 'Ativo' : 'Desativado' }}
+              </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="acoes">
+            <th mat-header-cell *matHeaderCellDef><span class="oculto">Ações</span></th>
+            <td mat-cell *matCellDef="let c" class="acoes">
+              @if (sessao.pode('CLIENTE_EDITAR') || sessao.pode('CLIENTE_EXCLUIR')) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  [matMenuTriggerFor]="menu"
+                  [attr.aria-label]="'Ações para ' + c.nome"
+                >
+                  <mat-icon aria-hidden="true">more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu" xPosition="before">
+                  @if (sessao.pode('CLIENTE_EDITAR')) {
+                    <a mat-menu-item [routerLink]="['/clientes', c.id, 'editar']">
+                      <mat-icon aria-hidden="true">edit</mat-icon>
+                      Editar
+                    </a>
+                    @if (c.ativo) {
+                      <button mat-menu-item type="button" (click)="desativar(c)">
+                        <mat-icon aria-hidden="true">block</mat-icon>
+                        Desativar
+                      </button>
+                    } @else {
+                      <button mat-menu-item type="button" (click)="reativar(c)">
+                        <mat-icon aria-hidden="true">settings_backup_restore</mat-icon>
+                        Reativar
+                      </button>
+                    }
+                  }
+                  @if (sessao.pode('CLIENTE_EXCLUIR')) {
+                    <button mat-menu-item type="button" (click)="excluir(c)">
+                      <mat-icon aria-hidden="true">delete</mat-icon>
+                      Excluir
+                    </button>
+                  }
+                </mat-menu>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="colunas()"></tr>
+          <tr mat-row *matRowDef="let c; columns: colunas()" (click)="abrir(c, $event)"></tr>
+        </table>
+      </div>
+      <mat-paginator
+        [length]="r.page.totalElements"
+        [pageIndex]="r.page.number"
+        [pageSize]="r.page.size"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="paginar($event)"
+        aria-label="Páginas de clientes"
+      />
+    }
+  } @else {
+    <div class="esqueleto" aria-busy="true">
+      <span class="oculto">Carregando os clientes…</span>
+      @for (linha of [1, 2, 3, 4, 5]; track linha) {
+        <div></div>
+      }
+    </div>
+  }
+}

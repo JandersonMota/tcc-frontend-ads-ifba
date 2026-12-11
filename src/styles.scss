@@ -1,9 +1,55 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Tema do Juridora (docs/ux-ui/03-design-system.md): Material 3 com a paleta própria,
+// cujos pares de cor foram validados no contraste AA da WCAG 2.2.
 @use '@angular/material' as mat;
+
+// Cada token tem o valor claro e o escuro: light-dark() escolhe pelo color-scheme do <html>,
+// que a classe do tema define (nucleo/layout/preferencias.ts). O Material 22 usa o mesmo mecanismo.
+// shortcut: no escuro, só fundo, texto, texto secundário, primária e borda vêm validados em 03 §1;
+// os demais foram escolhidos para AA, sem medição formal.
+:root {
+  --jd-primaria: light-dark(#1f4e8c, #9ec2ff);
+  --jd-fundo: light-dark(#f6f7f9, #14171c);
+  --jd-superficie: light-dark(#ffffff, #1d2128);
+  --jd-texto: light-dark(#1a1d23, #e6e8ec);
+  --jd-texto-secundario: light-dark(#4a5160, #a9b0bc);
+  --jd-borda: light-dark(#7a8394, #6b7380);
+  --jd-divisoria: light-dark(#e2e5ea, #2c313a);
+  --jd-foco: light-dark(#1f4e8c, #9ec2ff);
+  --jd-erro: light-dark(#b3261e, #f2b8b5);
+  --jd-erro-fundo: light-dark(#fde7e6, #3d1d1b);
+  --jd-erro-texto: light-dark(#a1201a, #f6c4c1);
+  --jd-info-fundo: light-dark(#e4eefb, #1c2b42);
+  --jd-info-texto: light-dark(#1b4f91, #b9d3ff);
+  --jd-alerta-fundo: light-dark(#fff1d6, #3a2c10);
+  --jd-alerta-texto: light-dark(#7a4b00, #ffd98f);
+  --jd-sucesso: light-dark(#1e7a46, #86d6a4);
+  --jd-neutro-fundo: light-dark(#eceef1, #2c313a);
+  --jd-neutro-texto: light-dark(#424854, #c9ced6);
+  // Texto sobre a cor de erro ou primária (botão destrutivo, contador do sino).
+  --jd-sobre-cor: light-dark(#ffffff, #14171c);
+}
+
+html {
+  color-scheme: light dark; // Automático: segue o sistema
+}
+html.claro {
+  color-scheme: light;
+}
+html.escuro {
+  color-scheme: dark;
+}
+
+// Tabelas compactas (03 §2, densidade -2), escolhidas em Meu perfil. As tabelas simples têm o
+// padding no estilo de cada tela, por isso o !important; a mat-table usa os tokens do Material.
+html.compacta {
+  --mat-table-row-item-container-height: 36px;
+  --mat-table-header-container-height: 40px;
+  td,
+  th {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+}
 
 html {
   height: 100%;
@@ -13,27 +59,54 @@ html {
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: 'Inter, system-ui, sans-serif',
+        brand-family: 'Inter, system-ui, sans-serif',
+      ),
       density: 0,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#1f4e8c, #9ec2ff),
+      on-primary: light-dark(#ffffff, #0f2a4d),
+      error: light-dark(#b3261e, #f2b8b5),
+      outline: light-dark(#7a8394, #6b7380),
+      on-surface: light-dark(#1a1d23, #e6e8ec),
+      on-surface-variant: light-dark(#4a5160, #a9b0bc),
+      surface: light-dark(#ffffff, #1d2128),
+    )
+  );
+  // Anel de foco visível em todo componente do Material (WCAG 2.4.7).
+  @include mat.strong-focus-indicators(
+    (
+      border-color: light-dark(#1f4e8c, #9ec2ff),
     )
   );
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
+  background-color: var(--jd-fundo);
+  color: var(--jd-texto);
+  font: var(--mat-sys-body-large);
   margin: 0;
   height: 100%;
 }
-/* You can add global styles to this file, and also import other style files */
+
+a {
+  color: var(--jd-primaria);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--jd-foco);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

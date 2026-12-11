@@ -1,0 +1,201 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/financeiro/contratos">Contratos</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page">{{ contrato()?.objeto ?? 'Contrato' }}</span>
+</nav>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando o contrato…</p>
+  }
+  @case ('nao-encontrado') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">search_off</mat-icon>
+      <p>Este contrato não existe ou foi excluído.</p>
+      <a mat-stroked-button routerLink="/financeiro/contratos">Voltar aos contratos</a>
+    </div>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso ao financeiro. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar o contrato.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+}
+
+@if (estado() === 'pronto' && contrato(); as c) {
+  @let s = STATUS[situacao(c)];
+  @let pode = sessao.pode('FINANCEIRO_EDITAR');
+  <header class="topo">
+    <h1>{{ c.objeto }}</h1>
+    <div class="acoes">
+      @if (pode && c.status === 'VIGENTE') {
+        <a mat-stroked-button [routerLink]="['/financeiro/contratos', c.id, 'editar']">Editar</a>
+      }
+      @if (pode && c.status !== 'VIGENTE') {
+        <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="mudar('reabrir')">
+          Reabrir
+        </button>
+      }
+      @if (
+        (pode && c.status === 'VIGENTE') ||
+        sessao.pode('FINANCEIRO_EXCLUIR') ||
+        sessao.pode('AUDITORIA_VISUALIZAR')
+      ) {
+        <button mat-icon-button type="button" aria-label="Mais ações" [matMenuTriggerFor]="menu">
+          <mat-icon aria-hidden="true">more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+          @if (pode && c.status === 'VIGENTE') {
+            <button mat-menu-item type="button" (click)="mudar('encerrar')">Encerrar</button>
+            <button mat-menu-item type="button" (click)="mudar('cancelar')">
+              Cancelar contrato
+            </button>
+          }
+          @if (sessao.pode('FINANCEIRO_EXCLUIR')) {
+            <button
+              mat-menu-item
+              type="button"
+              [disabled]="honorarios()?.length !== 0"
+              (click)="excluir()"
+            >
+              Excluir{{ honorarios()?.length ? ' (tem honorários)' : '' }}
+            </button>
+          }
+          @if (sessao.pode('AUDITORIA_VISUALIZAR')) {
+            <a
+              mat-menu-item
+              routerLink="/configuracoes/auditoria"
+              [queryParams]="{ entidade: 'CONTRATO', entidadeId: c.id }"
+            >
+              Ver histórico de alterações
+            </a>
+          }
+        </mat-menu>
+      }
+    </div>
+  </header>
+
+  <p class="resumo">
+    <span [class]="'badge ' + (s?.familia ?? 'neutro')">
+      <mat-icon aria-hidden="true">{{ s?.icone ?? 'help' }}</mat-icon>
+      {{ s?.rotulo ?? c.status }}
+    </span>
+  </p>
+
+  @if (situacao(c) === 'VENCIDO') {
+    <div class="alerta" role="status">
+      <mat-icon aria-hidden="true">event_busy</mat-icon>
+      <span
+        >A vigência terminou em {{ c.fim | date: 'dd/MM/yyyy' : 'UTC' }}. Se o trabalho acabou,
+        encerre o contrato.</span
+      >
+      @if (pode) {
+        <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="mudar('encerrar')">
+          Encerrar
+        </button>
+      }
+    </div>
+  }
+
+  <dl class="dados">
+    <dt>Cliente</dt>
+    <dd>
+      <a [routerLink]="['/clientes', c.clienteId]">{{ cliente() ?? 'ver ficha' }}</a>
+    </dd>
+    <dt>Processo</dt>
+    <dd>
+      @if (c.processoId) {
+        <a class="numero" [routerLink]="['/processos', c.processoId]">{{
+          processo() ?? 'ver ficha'
+        }}</a>
+      } @else {
+        <span class="secundario">Todos os processos do cliente</span>
+      }
+    </dd>
+    <dt>Vigência</dt>
+    <dd class="numero">
+      {{ c.inicio | date: 'dd/MM/yyyy' : 'UTC' }} –
+      {{ c.fim ? (c.fim | date: 'dd/MM/yyyy' : 'UTC') : 'sem fim definido' }}
+    </dd>
+  </dl>
+
+  <section class="valores" aria-label="Valores">
+    <div>
+      <span class="rotulo">Valor do contrato</span>
+      <strong class="numero">{{ moeda(c.valor) }}</strong>
+    </div>
+    <div>
+      <span class="rotulo">Em honorários</span>
+      <strong class="numero">{{ moeda(c.valorHonorarios) }}</strong>
+    </div>
+    <div>
+      <span class="rotulo">Disponível</span>
+      <strong class="numero">{{ moeda(c.valorDisponivel) }}</strong>
+    </div>
+    <span
+      class="barra"
+      role="img"
+      [attr.aria-label]="moeda(c.valorHonorarios) + ' em honorários de ' + moeda(c.valor)"
+      ><span [style.width.%]="(c.valorHonorarios / c.valor) * 100"></span
+    ></span>
+  </section>
+
+  <section>
+    <h2>Honorários</h2>
+    @if (erroHonorarios()) {
+      <div class="estado" role="alert">
+        <p>Não foi possível carregar os honorários.</p>
+        <button mat-stroked-button type="button" (click)="carregarHonorarios()">
+          Tentar de novo
+        </button>
+      </div>
+    } @else if (honorarios(); as lista) {
+      @if (lista.length) {
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Descrição</th>
+                <th scope="col">Tipo</th>
+                <th scope="col" class="num">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (h of lista; track h.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/financeiro/honorarios', h.id]">{{ h.descricao }}</a>
+                  </td>
+                  <td>{{ TIPO[h.tipo] ?? h.tipo }}</td>
+                  <td class="num">{{ moeda(h.valor) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="secundario">Nenhum honorário ligado a este contrato.</p>
+      }
+    } @else {
+      <p class="secundario" role="status">Carregando os honorários…</p>
+    }
+  </section>
+
+  <section>
+    <h2>Documentos{{ totalDocumentos() ? ' ' + totalDocumentos() : '' }}</h2>
+    <app-documentos
+      vinculo="contrato"
+      [id]="c.id"
+      [podeEditar]="pode"
+      (total)="totalDocumentos.set($event)"
+    />
+  </section>
+}

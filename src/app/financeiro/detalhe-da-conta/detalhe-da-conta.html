@@ -1,0 +1,176 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/financeiro">Financeiro</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <a [routerLink]="lista()">{{ receber() ? 'A receber' : 'A pagar' }}</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page">{{ conta()?.descricao ?? 'Conta' }}</span>
+</nav>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando a conta…</p>
+  }
+  @case ('nao-encontrado') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">search_off</mat-icon>
+      <p>Esta conta não existe ou foi excluída.</p>
+      <a mat-stroked-button [routerLink]="lista()">Voltar às contas</a>
+    </div>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso ao financeiro. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar a conta.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+}
+
+@if (estado() === 'pronto' && conta(); as c) {
+  @let s = STATUS_CONTA[c.status];
+  <header class="cabecalho">
+    <div class="titulo">
+      <h1>{{ c.descricao }}</h1>
+      <div class="acoes">
+        @if (emAberto() && sessao.pode('FINANCEIRO_PAGAMENTO_REGISTRAR')) {
+          <button mat-flat-button type="button" (click)="registrar()">
+            {{ receber() ? 'Registrar recebimento' : 'Registrar pagamento' }}
+          </button>
+        }
+        @if (sessao.pode('FINANCEIRO_EDITAR')) {
+          <a mat-stroked-button [routerLink]="[lista(), c.id, 'editar']">
+            {{ emAberto() ? 'Editar' : 'Classificar' }}
+          </a>
+          @if (emAberto()) {
+            <button mat-button type="button" (click)="cancelar()">Cancelar conta</button>
+          }
+        }
+      </div>
+    </div>
+    <p class="resumo">
+      <span [class]="'badge ' + (s?.familia ?? 'neutro')">
+        <mat-icon aria-hidden="true">{{ s?.icone ?? 'help' }}</mat-icon>
+        {{ s?.rotulo ?? c.status }}
+      </span>
+      <span>Vence em {{ c.vencimento | date: 'dd/MM/yyyy' : 'UTC' }}</span>
+      <span>
+        @if (clienteId(); as cid) {
+          Cliente <a [routerLink]="['/clientes', cid]">{{ cliente() ?? 'ver ficha' }}</a>
+        } @else {
+          Fornecedor <strong>{{ fornecedor() }}</strong>
+        }
+      </span>
+    </p>
+  </header>
+
+  <section class="valores" aria-label="Valores">
+    <div>
+      <span class="rotulo">Valor</span>
+      <strong class="numero">{{ moeda(c.valor) }}</strong>
+    </div>
+    <div>
+      <span class="rotulo">{{ receber() ? 'Recebido' : 'Pago' }}</span>
+      <strong class="numero">{{ moeda(c.valorPago) }}</strong>
+    </div>
+    <div>
+      <span class="rotulo">Saldo</span>
+      <strong class="numero">{{ moeda(c.saldo) }}</strong>
+    </div>
+    @if (c.valor > 0) {
+      <span
+        class="barra"
+        role="img"
+        [attr.aria-label]="
+          (receber() ? 'Recebido ' : 'Pago ') + moeda(c.valorPago) + ' de ' + moeda(c.valor)
+        "
+        ><span [style.width.%]="(c.valorPago / c.valor) * 100"></span
+      ></span>
+    }
+  </section>
+
+  <dl class="dados">
+    @if (honorario(); as h) {
+      <dt>Honorário</dt>
+      <dd>
+        <a [routerLink]="['/financeiro/honorarios', honorarioId()]">{{ h.descricao }}</a> ·
+        {{ moeda(h.valor) }}
+      </dd>
+    }
+    <dt>Categoria</dt>
+    <dd>{{ categoria() ?? (c.categoriaId ? '—' : 'Sem categoria') }}</dd>
+    <dt>Centro de custo</dt>
+    <dd>{{ centroCusto() ?? (c.centroCustoId ? '—' : 'Sem centro de custo') }}</dd>
+    <dt>Registrada em</dt>
+    <dd>{{ c.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+  </dl>
+
+  @if (parcelas().length) {
+    <section>
+      <h2>Parcelamento ({{ parcelas().length }} parcelas)</h2>
+      <ol class="parcelas">
+        @for (p of parcelas(); track p.id) {
+          <li [class.atual]="p.id === c.id">
+            <span class="numero">{{ p.parcela }}/{{ parcelas().length }}</span>
+            <span class="numero">{{ p.vencimento | date: 'dd/MM/yyyy' : 'UTC' }}</span>
+            <span class="numero">{{ moeda(p.valor) }}</span>
+            <span>{{ STATUS_CONTA[p.status]?.rotulo ?? p.status }}</span>
+            @if (p.id === c.id) {
+              <span class="secundario">(esta)</span>
+            } @else {
+              <a [routerLink]="[lista(), p.id]">Abrir</a>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+
+  <section>
+    <h2>{{ receber() ? 'Recebimentos' : 'Pagamentos' }}</h2>
+    @if (erroPagamentos()) {
+      <div class="estado" role="alert">
+        <p>Não foi possível carregar os {{ nomeDoPagamento() }}s.</p>
+        <button mat-stroked-button type="button" (click)="carregarPagamentos()">
+          Tentar de novo
+        </button>
+      </div>
+    } @else if (pagamentos(); as lista) {
+      @if (lista.length) {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Data</th>
+              <th scope="col">Forma</th>
+              <th scope="col" class="num">Valor</th>
+              <th scope="col"><span class="visualmente-oculto">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of lista; track p.id) {
+              <tr>
+                <td class="numero">{{ p.data | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                <td>{{ FORMA[p.forma] ?? p.forma }}</td>
+                <td class="num">{{ moeda(p.valor) }}</td>
+                <td class="acoes-linha">
+                  @if (sessao.pode('FINANCEIRO_PAGAMENTO_REGISTRAR')) {
+                    <button mat-button type="button" (click)="estornar(p)">Estornar</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="secundario">Nenhum {{ nomeDoPagamento() }} registrado.</p>
+      }
+    } @else {
+      <p class="secundario" role="status">Carregando…</p>
+    }
+  </section>
+}

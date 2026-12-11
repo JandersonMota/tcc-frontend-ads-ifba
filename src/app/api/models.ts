@@ -22,6 +22,7 @@ export type { CentroCustoRequest } from './models/centro-custo-request';
 export type { CentroCustoResponse } from './models/centro-custo-response';
 export type { ClassificacaoRequest } from './models/classificacao-request';
 export type { Cliente } from './models/cliente';
+export type { ClienteDoProcesso } from './models/cliente-do-processo';
 export type { ClienteRequest } from './models/cliente-request';
 export type { ClienteResponse } from './models/cliente-response';
 export type { Clientes } from './models/clientes';

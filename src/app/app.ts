@@ -1,12 +1,10 @@
 import { Component } from '@angular/core';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterOutlet } from '@angular/router';
 
-/** Casca da aplicação: barra superior e a área das rotas. */
+/** Raiz da aplicação: cada rota desenha a própria tela (a casca com menu vem com o painel). */
 @Component({
-  imports: [RouterOutlet, MatToolbarModule],
+  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {}

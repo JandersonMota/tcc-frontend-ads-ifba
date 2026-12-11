@@ -1,0 +1,168 @@
+// Ordem visual = ordem de urgência (05-telas/painel.md); uma coluna no celular.
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+h3 {
+  margin: 24px 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+section {
+  margin-top: 32px;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+mat-icon {
+  font-size: 1.125rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  vertical-align: -3px;
+}
+.apoio,
+.meta,
+.rotulo {
+  color: var(--jd-texto-secundario);
+  font-weight: 400;
+}
+.apoio {
+  margin: 4px 0 0;
+}
+.bloco,
+.indicador,
+.estado {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--jd-superficie);
+  box-shadow: var(--mat-sys-level1);
+}
+.atencao {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--jd-alerta-fundo);
+  color: var(--jd-alerta-texto);
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 4px 0;
+  }
+  a {
+    color: inherit;
+  }
+}
+.dia {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  section {
+    margin-top: 32px;
+  }
+}
+.lista li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.875rem;
+}
+.mais {
+  display: inline-block;
+  margin-top: 12px;
+}
+.badge {
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  &.erro {
+    background: var(--jd-erro-fundo);
+    color: var(--jd-erro-texto);
+  }
+  &.alerta {
+    background: var(--jd-alerta-fundo);
+    color: var(--jd-alerta-texto);
+  }
+  &.neutro {
+    background: var(--jd-neutro-fundo);
+    color: var(--jd-neutro-texto);
+  }
+}
+.atrasado {
+  color: var(--jd-erro);
+  font-weight: 500;
+}
+.numero {
+  font-variant-numeric: tabular-nums;
+}
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  strong {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.titulo-financeiro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  h2 {
+    margin: 0;
+  }
+}
+.passos {
+  li {
+    display: flex;
+    gap: 8px;
+    padding: 6px 0;
+  }
+  .feito {
+    color: var(--jd-sucesso);
+  }
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}
+.esqueleto div {
+  height: 120px;
+  margin-top: 24px;
+  border-radius: 8px;
+  background: var(--jd-divisoria);
+}
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

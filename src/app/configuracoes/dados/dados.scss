@@ -1,0 +1,98 @@
+:host {
+  display: block;
+  max-width: 960px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+h2 {
+  margin: 24px 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.secundario {
+  margin: 4px 0;
+  color: var(--jd-texto-secundario);
+}
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.cartoes section {
+  padding: 0 16px 16px;
+  border: 1px solid var(--jd-divisoria);
+  border-radius: 8px;
+}
+fieldset {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+legend {
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+.conjuntos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+.formatos {
+  display: flex;
+  flex-direction: column;
+}
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.pedidos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pedidos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 110px;
+  font-weight: 500;
+}
+.status mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+.CONCLUIDA {
+  color: var(--jd-sucesso);
+}
+.FALHOU {
+  color: var(--jd-erro-texto);
+}
+.EXPIRADA {
+  color: var(--jd-texto-secundario);
+}
+.detalhes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.detalhes .secundario {
+  margin: 0;
+}
+.estado {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--jd-texto-secundario);
+}

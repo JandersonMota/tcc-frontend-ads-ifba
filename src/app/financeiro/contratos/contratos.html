@@ -1,0 +1,100 @@
+<app-abas-do-financeiro>
+  <header class="topo">
+    <h1>Contratos</h1>
+    @if (sessao.pode('FINANCEIRO_CRIAR')) {
+      <a mat-flat-button routerLink="/financeiro/contratos/novo" data-atalho="n">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Novo contrato
+      </a>
+    }
+  </header>
+  <p class="secundario">
+    O contrato registra o valor combinado com o cliente. Os honorários ligados a ele somam até esse
+    valor.
+  </p>
+
+  @if (estado() === 'sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso ao financeiro. Fale com o proprietário do escritório.</p>
+    </div>
+  } @else {
+    <mat-button-toggle-group
+      aria-label="Situação"
+      [value]="filtro()"
+      (change)="filtrar($event.value)"
+      hideSingleSelectionIndicator
+    >
+      @for (f of filtros; track f.chave) {
+        <mat-button-toggle [value]="f.chave">{{ f.rotulo }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    @if (estado() === 'erro') {
+      <div class="estado" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>Não foi possível carregar os contratos.</p>
+        <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+      </div>
+    } @else if (contratos(); as lista) {
+      <p class="total" aria-live="polite">
+        {{ total() }} {{ total() === 1 ? 'contrato' : 'contratos' }}
+      </p>
+      @if (lista.length) {
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Objeto</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Vigência</th>
+                <th scope="col" class="num">Valor</th>
+                <th scope="col" class="num">Disponível</th>
+                <th scope="col">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of lista; track c.id) {
+                @let s = STATUS[situacao(c)];
+                <tr>
+                  <td>
+                    <a [routerLink]="['/financeiro/contratos', c.id]">{{ c.objeto }}</a>
+                  </td>
+                  <td>{{ clientes()[c.clienteId] ?? 'Cliente' }}</td>
+                  <td class="numero">
+                    {{ c.inicio | date: 'dd/MM/yyyy' : 'UTC' }} –
+                    {{ c.fim ? (c.fim | date: 'dd/MM/yyyy' : 'UTC') : 'sem fim' }}
+                  </td>
+                  <td class="num">{{ moeda(c.valor) }}</td>
+                  <td class="num">{{ moeda(c.valorDisponivel) }}</td>
+                  <td>
+                    <span [class]="'badge ' + (s?.familia ?? 'neutro')">
+                      <mat-icon aria-hidden="true">{{ s?.icone ?? 'help' }}</mat-icon>
+                      {{ s?.rotulo ?? c.status }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="estado">
+          <mat-icon aria-hidden="true">description</mat-icon>
+          <p>
+            {{
+              filtro() === 'vigentes'
+                ? 'Nenhum contrato vigente.'
+                : 'Nenhum contrato nesta situação.'
+            }}
+          </p>
+          @if (filtro() === 'vigentes' && sessao.pode('FINANCEIRO_CRIAR')) {
+            <a mat-flat-button routerLink="/financeiro/contratos/novo">Registrar um contrato</a>
+          }
+        </div>
+      }
+    } @else {
+      <p class="estado" role="status">Carregando os contratos…</p>
+    }
+  }
+</app-abas-do-financeiro>

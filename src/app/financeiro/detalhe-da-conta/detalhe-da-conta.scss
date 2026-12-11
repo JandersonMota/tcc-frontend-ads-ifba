@@ -1,0 +1,166 @@
+:host {
+  display: block;
+  max-width: 880px;
+}
+.trilha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--jd-texto-secundario);
+}
+.trilha mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.cabecalho {
+  margin: 8px 0 16px;
+}
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+h2 {
+  margin: 24px 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.badge mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.badge.sucesso {
+  color: var(--jd-sucesso);
+}
+.badge.erro {
+  color: var(--jd-erro-texto);
+}
+.badge.informacao {
+  color: var(--jd-info-texto);
+}
+.badge.neutro,
+.secundario,
+.rotulo,
+dt {
+  color: var(--jd-texto-secundario);
+}
+.valores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  padding: 16px;
+  border: 1px solid var(--jd-divisoria);
+  border-radius: 8px;
+}
+.valores > div {
+  display: flex;
+  flex-direction: column;
+}
+.valores strong {
+  font-size: 1.25rem;
+}
+.rotulo {
+  font-size: 0.875rem;
+}
+.barra {
+  flex: 1 0 100%;
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--jd-divisoria);
+  overflow: hidden;
+}
+.barra span {
+  display: block;
+  height: 100%;
+  background: var(--jd-sucesso);
+}
+.numero,
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.dados {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 16px 0 0;
+}
+dd {
+  margin: 0;
+}
+.parcelas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.parcelas li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.parcelas li.atual {
+  font-weight: 600;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--jd-divisoria);
+  text-align: left;
+}
+th {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--jd-texto-secundario);
+}
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.acoes-linha {
+  text-align: right;
+}
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}

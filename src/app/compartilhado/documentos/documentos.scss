@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.nome-arquivo {
+  display: inline-flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.botoes {
+  margin-left: auto;
+}
+.secundario {
+  color: var(--jd-texto-secundario);
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}

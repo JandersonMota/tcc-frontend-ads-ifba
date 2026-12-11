@@ -1,0 +1,103 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/configuracoes/usuarios">Usuários</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page">{{ usuario()?.nome ?? 'Usuário' }}</span>
+</nav>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando o usuário…</p>
+  }
+  @case ('nao-encontrado') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">search_off</mat-icon>
+      <p>Este usuário não existe.</p>
+      <a mat-stroked-button routerLink="/configuracoes/usuarios">Voltar para a lista</a>
+    </div>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso aos usuários. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar o usuário.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+}
+
+@if (estado() === 'pronto' && usuario(); as u) {
+  <div class="titulo">
+    <h1>
+      {{ u.nome }}
+      @if (u.proprietario) {
+        <span class="selo">Proprietário</span>
+      }
+    </h1>
+    @if (sessao.pode('USUARIO_GERENCIAR')) {
+      <a mat-stroked-button [routerLink]="['/configuracoes/usuarios', u.id, 'editar']">
+        <mat-icon aria-hidden="true">edit</mat-icon>
+        Editar
+      </a>
+    }
+  </div>
+  <p>
+    {{ u.email }} ·
+    <span class="badge" [class.desativado]="!u.ativo">
+      <mat-icon aria-hidden="true">{{ u.ativo ? 'check_circle' : 'block' }}</mat-icon>
+      {{ u.ativo ? 'Ativo' : 'Desativado' }}
+    </span>
+  </p>
+
+  @if (sessao.perfil()?.proprietario && !u.proprietario) {
+    <mat-tab-group mat-stretch-tabs="false" animationDuration="0">
+      <mat-tab label="Dados"><ng-container [ngTemplateOutlet]="dados" /></mat-tab>
+      <mat-tab label="Permissões">
+        <ng-template matTabContent>
+          <app-permissoes-do-usuario [usuarioId]="u.id" />
+        </ng-template>
+      </mat-tab>
+    </mat-tab-group>
+  } @else {
+    <ng-container [ngTemplateOutlet]="dados" />
+  }
+  <ng-template #dados>
+    <h2>Grupo</h2>
+    <p>
+      <strong>{{ grupo()?.nome ?? (u.proprietario ? 'Proprietário' : '—') }}</strong>
+      @if (resumo(); as r) {
+        <br /><span class="secundario">{{ r }}</span>
+      }
+    </p>
+    @if (gerenciavel() && grupos().length) {
+      <button mat-stroked-button type="button" (click)="trocarGrupo()">
+        <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+        Trocar grupo
+      </button>
+    }
+
+    @if (gerenciavel()) {
+      <h2>Acesso</h2>
+      @if (u.ativo) {
+        <p class="secundario">
+          Ao desativar, a pessoa perde o acesso na hora. As atividades dela continuam atribuídas a
+          ela.
+        </p>
+        <button mat-stroked-button type="button" (click)="desativar()">
+          <mat-icon aria-hidden="true">block</mat-icon>
+          Desativar
+        </button>
+      } @else {
+        <p class="secundario">Ao reativar, a pessoa volta a entrar com o mesmo e-mail e senha.</p>
+        <button mat-stroked-button type="button" (click)="reativar()">
+          <mat-icon aria-hidden="true">restart_alt</mat-icon>
+          Reativar
+        </button>
+      }
+    }
+  </ng-template>
+}

@@ -1,0 +1,262 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/clientes">Clientes</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page">{{ cliente()?.nome ?? 'Cliente' }}</span>
+</nav>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando o cliente…</p>
+  }
+  @case ('nao-encontrado') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">search_off</mat-icon>
+      <p>Este cliente não existe ou foi excluído.</p>
+      <a mat-stroked-button routerLink="/clientes">Voltar para a lista</a>
+    </div>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso aos clientes. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar o cliente.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+}
+
+@if (estado() === 'pronto' && cliente(); as c) {
+  <header class="cabecalho">
+    <div class="titulo">
+      <h1>{{ c.nome }}</h1>
+      <div class="acoes">
+        @if (sessao.pode('CLIENTE_EDITAR')) {
+          <a mat-stroked-button [routerLink]="['/clientes', c.id, 'editar']">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            Editar
+          </a>
+        }
+        @if (
+          sessao.pode('CLIENTE_EDITAR') ||
+          sessao.pode('CLIENTE_EXCLUIR') ||
+          sessao.pode('AUDITORIA_VISUALIZAR')
+        ) {
+          <button
+            mat-icon-button
+            type="button"
+            [matMenuTriggerFor]="menu"
+            aria-label="Mais ações para o cliente"
+          >
+            <mat-icon aria-hidden="true">more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu" xPosition="before">
+            @if (sessao.pode('CLIENTE_EDITAR')) {
+              @if (c.ativo) {
+                <button mat-menu-item type="button" (click)="desativar()">
+                  <mat-icon aria-hidden="true">block</mat-icon>
+                  Desativar
+                </button>
+              } @else {
+                <button mat-menu-item type="button" (click)="reativar()">
+                  <mat-icon aria-hidden="true">settings_backup_restore</mat-icon>
+                  Reativar
+                </button>
+              }
+            }
+            @if (sessao.pode('CLIENTE_EXCLUIR')) {
+              <button mat-menu-item type="button" (click)="excluir()">
+                <mat-icon aria-hidden="true">delete</mat-icon>
+                Excluir
+              </button>
+            }
+            @if (sessao.pode('AUDITORIA_VISUALIZAR')) {
+              <a
+                mat-menu-item
+                routerLink="/configuracoes/auditoria"
+                [queryParams]="{ entidade: 'CLIENTE', entidadeId: c.id }"
+              >
+                <mat-icon aria-hidden="true">history</mat-icon>
+                Ver histórico de alterações
+              </a>
+            }
+          </mat-menu>
+        }
+      </div>
+    </div>
+    <p class="resumo">
+      <span>{{ c.tipo === 'PF' ? 'Pessoa física' : 'Pessoa jurídica' }}</span>
+      <span class="numero"
+        >{{ c.tipo === 'PF' ? 'CPF' : 'CNPJ' }} {{ c.documento | documento }}</span
+      >
+      @if (c.telefones[0]; as telefone) {
+        <a class="numero" [href]="'tel:+' + internacional(telefone)">{{ telefone | telefone }}</a>
+      }
+      @if (c.email) {
+        <a [href]="'mailto:' + c.email">{{ c.email }}</a>
+      }
+    </p>
+    <p class="situacao">
+      <span class="badge" [class.desativado]="!c.ativo">
+        <mat-icon aria-hidden="true">{{ c.ativo ? 'check_circle' : 'block' }}</mat-icon>
+        {{ c.ativo ? 'Ativo' : 'Desativado' }}
+      </span>
+      · cliente desde {{ c.cadastradoEm | date: 'dd/MM/yyyy' }}
+    </p>
+  </header>
+
+  @if (!c.ativo) {
+    <div class="faixa" role="status">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>Cliente desativado. Ele não aparece nas buscas para novos processos e cobranças.</span>
+      @if (sessao.pode('CLIENTE_EDITAR')) {
+        <button mat-button type="button" (click)="reativar()">Reativar</button>
+      }
+    </div>
+  }
+
+  <mat-tab-group
+    [selectedIndex]="indiceAba()"
+    (selectedIndexChange)="mudarAba($event)"
+    mat-stretch-tabs="false"
+    animationDuration="0ms"
+  >
+    <mat-tab label="Dados">
+      <div class="aba dados">
+        <section>
+          <h2>Telefones</h2>
+          <ul class="telefones">
+            @for (telefone of c.telefones; track telefone) {
+              <li>
+                <a class="numero" [href]="'tel:+' + internacional(telefone)">{{
+                  telefone | telefone
+                }}</a>
+                <a
+                  mat-button
+                  [href]="'https://wa.me/' + internacional(telefone)"
+                  target="_blank"
+                  rel="noopener"
+                  [attr.aria-label]="'Abrir ' + (telefone | telefone) + ' no WhatsApp'"
+                  >WhatsApp</a
+                >
+              </li>
+            }
+          </ul>
+          <dl>
+            <dt>E-mail</dt>
+            <dd>{{ c.email || '—' }}</dd>
+          </dl>
+        </section>
+
+        @if (c.tipo === 'PF') {
+          <section>
+            <h2>Qualificação</h2>
+            <dl>
+              <dt>Nacionalidade</dt>
+              <dd>{{ c.nacionalidade || '—' }}</dd>
+              <dt>Estado civil</dt>
+              <dd>{{ c.estadoCivil ? estadoCivil(c.estadoCivil) : '—' }}</dd>
+              <dt>Profissão</dt>
+              <dd>{{ c.profissao || '—' }}</dd>
+            </dl>
+          </section>
+        }
+
+        <section>
+          <h2>Endereço</h2>
+          @if (c.endereco; as e) {
+            <address>
+              @if (e.logradouro) {
+                {{ e.logradouro }}{{ e.numero ? ', ' + e.numero : ''
+                }}{{ e.complemento ? ' – ' + e.complemento : '' }}<br />
+              }
+              @if (e.bairro) {
+                {{ e.bairro }}<br />
+              }
+              @if (e.cidade || e.uf) {
+                {{ e.cidade }}{{ e.cidade && e.uf ? ' – ' : '' }}{{ e.uf }}<br />
+              }
+              @if (e.cep) {
+                <span class="numero">CEP {{ e.cep.slice(0, 5) }}-{{ e.cep.slice(5) }}</span>
+              }
+            </address>
+          } @else {
+            <p class="vazio">Não informado.</p>
+          }
+        </section>
+      </div>
+    </mat-tab>
+
+    <mat-tab [label]="'Processos' + (processos() ? ' ' + processos()!.page.totalElements : '')">
+      <div class="aba">
+        @if (sessao.pode('PROCESSO_CRIAR') && c.ativo) {
+          <div class="acoes-aba">
+            <a mat-flat-button routerLink="/processos/novo" [queryParams]="{ cliente: c.id }">
+              <mat-icon aria-hidden="true">add</mat-icon>
+              Novo processo para este cliente
+            </a>
+          </div>
+        }
+        @if (erroProcessos()) {
+          <div class="estado" role="alert">
+            <p>Não foi possível carregar os processos.</p>
+            <button mat-stroked-button type="button" (click)="carregarProcessos()">
+              Tentar de novo
+            </button>
+          </div>
+        } @else if (processos(); as p) {
+          @if (p.content.length === 0) {
+            <p class="estado">Nenhum processo deste cliente.</p>
+          } @else {
+            <ul class="lista">
+              @for (processo of p.content; track processo.id) {
+                @let s = STATUS_PROCESSO[processo.status];
+                <li>
+                  <a class="numero" [routerLink]="['/processos', processo.id]">{{
+                    processo.numeroCnj
+                  }}</a>
+                  <span class="secundario">
+                    {{ processo.classe ?? '' }}{{ processo.classe && processo.assunto ? ' · ' : ''
+                    }}{{ processo.assunto ?? '' }}
+                  </span>
+                  <span class="secundario">{{ processo.tribunal }}</span>
+                  <span [class]="'badge ' + (s?.familia ?? 'neutro')">
+                    <mat-icon aria-hidden="true">{{ s?.icone ?? 'help' }}</mat-icon>
+                    {{ s?.rotulo ?? processo.status }}
+                  </span>
+                </li>
+              }
+            </ul>
+            @if (p.page.totalElements > p.content.length) {
+              <p class="secundario">
+                Mostrando {{ p.content.length }} de {{ p.page.totalElements }} processos.
+              </p>
+            }
+          }
+        } @else {
+          <p class="estado" role="status">Carregando os processos…</p>
+        }
+      </div>
+    </mat-tab>
+
+    @if (sessao.pode('FINANCEIRO_VISUALIZAR')) {
+      <mat-tab label="Financeiro">
+        <app-financeiro-do-vinculo class="aba" vinculo="cliente" [id]="c.id" />
+      </mat-tab>
+    }
+
+    <mat-tab [label]="'Documentos' + (totalDocumentos() === null ? '' : ' ' + totalDocumentos())">
+      <app-documentos
+        class="aba"
+        vinculo="cliente"
+        [id]="c.id"
+        [podeEditar]="sessao.pode('CLIENTE_EDITAR')"
+        (total)="totalDocumentos.set($event)"
+      />
+    </mat-tab>
+  </mat-tab-group>
+}

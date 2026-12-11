@@ -1,0 +1,158 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/financeiro/honorarios">Honorários</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page">{{ id() ? 'Editar' : 'Novo' }}</span>
+</nav>
+<h1>{{ id() ? 'Editar honorário' : 'Novo honorário' }}</h1>
+
+@if (semPermissao()) {
+  <div class="estado">
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    <p>
+      Você não tem permissão para {{ id() ? 'editar' : 'registrar' }} honorários. Fale com o
+      proprietário do escritório.
+    </p>
+  </div>
+} @else if (estado() === 'carregando') {
+  <p class="estado" role="status">Carregando o honorário…</p>
+} @else if (estado() === 'nao-encontrado') {
+  <div class="estado">
+    <mat-icon aria-hidden="true">search_off</mat-icon>
+    <p>Este honorário não existe ou foi excluído.</p>
+    <a mat-stroked-button routerLink="/financeiro/honorarios">Voltar aos honorários</a>
+  </div>
+} @else if (estado() === 'erro') {
+  <div class="estado" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>Não foi possível carregar o honorário.</p>
+    <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+  </div>
+} @else {
+  @if (aviso(); as texto) {
+    <div class="aviso" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ texto }}</span>
+    </div>
+  }
+
+  <form class="formulario" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    @if (clienteEscolhido(); as c) {
+      <div class="escolhido">
+        <span class="rotulo">Cliente</span>
+        <span>{{ c.nome }}</span>
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Trocar o cliente"
+          (click)="tirarCliente()"
+        >
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Cliente</mat-label>
+        <input
+          matInput
+          aria-label="Buscar cliente"
+          [formControl]="buscaCliente"
+          [matAutocomplete]="clientes"
+          placeholder="Buscar por nome ou CPF/CNPJ"
+          autocomplete="off"
+        />
+        <mat-autocomplete
+          #clientes="matAutocomplete"
+          (optionSelected)="escolherCliente($event.option.value)"
+        >
+          @for (c of sugestoes(); track c.id) {
+            <mat-option [value]="c">
+              {{ c.nome }} <span class="secundario">· {{ c.documento | documento }}</span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>Só clientes ativos.</mat-hint>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Processo</mat-label>
+      <mat-select formControlName="processo">
+        @for (p of processos(); track p.id) {
+          <mat-option [value]="p.id"
+            ><span class="numero">{{ p.numeroCnj }}</span>
+            @if (p.classe) {
+              <span class="secundario"> · {{ p.classe }}</span>
+            }
+          </mat-option>
+        }
+      </mat-select>
+      @if (clienteEscolhido() && !processos().length) {
+        <mat-hint>Este cliente não tem processo ativo ou suspenso.</mat-hint>
+      } @else if (!clienteEscolhido()) {
+        <mat-hint>Escolha o cliente primeiro: aparecem os processos dele.</mat-hint>
+      }
+      <mat-error>{{ erro('processo') }}</mat-error>
+    </mat-form-field>
+
+    <fieldset>
+      <legend>Tipo</legend>
+      <mat-button-toggle-group formControlName="tipo" hideSingleSelectionIndicator>
+        @for (t of tipos; track t[0]) {
+          <mat-button-toggle [value]="t[0]">{{ t[1] }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </fieldset>
+
+    <div class="linha">
+      <mat-form-field appearance="outline">
+        <mat-label>Valor total</mat-label>
+        <span matTextPrefix>R$&nbsp;</span>
+        <input
+          matInput
+          class="valor"
+          formControlName="valor"
+          inputmode="decimal"
+          autocomplete="off"
+        />
+        <mat-error>{{ erro('valor') }}</mat-error>
+      </mat-form-field>
+      @if (contratos().length) {
+        <mat-form-field appearance="outline">
+          <mat-label>Contrato (opcional)</mat-label>
+          <mat-select formControlName="contrato">
+            <mat-option value="">Sem contrato</mat-option>
+            @for (c of contratos(); track c.id) {
+              <mat-option [value]="c.id">{{ c.objeto }} · {{ moeda(c.valor) }}</mat-option>
+            }
+          </mat-select>
+          @if (disponivel() !== null) {
+            <mat-hint>{{ moeda(disponivel()!) }} disponíveis no contrato.</mat-hint>
+          } @else {
+            <mat-hint>Só contratos vigentes do cliente.</mat-hint>
+          }
+        </mat-form-field>
+      }
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descrição</mat-label>
+      <input
+        matInput
+        formControlName="descricao"
+        placeholder="Honorários da fase de conhecimento"
+      />
+      <mat-error>{{ erro('descricao') }}</mat-error>
+    </mat-form-field>
+
+    <div class="acoes-form">
+      <a
+        mat-button
+        [routerLink]="id() ? ['/financeiro/honorarios', id()] : '/financeiro/honorarios'"
+        >Cancelar</a
+      >
+      <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
+        {{ enviando() ? 'Salvando…' : id() ? 'Salvar alterações' : 'Registrar honorário' }}
+      </button>
+    </div>
+  </form>
+}

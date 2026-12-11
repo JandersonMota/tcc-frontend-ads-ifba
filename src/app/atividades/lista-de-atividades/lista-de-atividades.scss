@@ -1,0 +1,157 @@
+:host {
+  display: block;
+}
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+.grupo h2 {
+  margin: 24px 0 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--jd-texto-secundario);
+}
+.grupo h2.atrasadas {
+  color: var(--jd-erro-texto);
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lista {
+  max-width: 960px;
+}
+.lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--jd-divisoria);
+}
+.titulo {
+  flex: 1 1 240px;
+  color: var(--jd-texto);
+  font-weight: 500;
+  text-decoration: none;
+}
+.titulo:hover {
+  text-decoration: underline;
+}
+.botoes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.secundario {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--jd-texto-secundario);
+}
+.secundario mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.prazo {
+  white-space: nowrap;
+  color: var(--jd-texto-secundario);
+}
+.prazo.atrasado {
+  color: var(--jd-erro-texto);
+  font-weight: 500;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.badge mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.badge.erro {
+  color: var(--jd-erro-texto);
+}
+.badge.alerta {
+  color: var(--jd-alerta-texto);
+}
+.badge.neutro {
+  color: var(--jd-texto-secundario);
+}
+.quadro {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.coluna {
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--jd-fundo);
+}
+.coluna h2 {
+  margin: 4px 4px 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.contagem {
+  font-weight: 400;
+  color: var(--jd-texto-secundario);
+}
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--jd-superficie);
+  box-shadow: var(--mat-sys-level1);
+}
+.cartao .titulo {
+  flex: none;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.rodape {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.vazio {
+  padding: 8px;
+  color: var(--jd-texto-secundario);
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}
+/* No celular, as colunas ficam uma abaixo da outra: cinco colunas não cabem. */
+@media (max-width: 720px) {
+  .quadro {
+    grid-template-columns: 1fr;
+  }
+}

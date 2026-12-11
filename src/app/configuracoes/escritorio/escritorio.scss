@@ -1,0 +1,72 @@
+:host {
+  display: block;
+  max-width: 720px;
+}
+h1 {
+  margin: 0 0 16px;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+h2 {
+  margin: 24px 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+.nome mat-form-field {
+  flex: 1 1 320px;
+}
+.nome-fixo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+.secundario {
+  color: var(--jd-texto-secundario);
+}
+.alerta {
+  margin: 0;
+  color: var(--jd-erro);
+}
+.uso {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 12px 24px;
+  align-items: center;
+  margin: 0 0 16px;
+}
+dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+}
+.barra {
+  display: inline-block;
+  width: 200px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--jd-divisoria);
+}
+.barra span {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  background: var(--mat-sys-primary, currentColor);
+}
+.atingido {
+  color: var(--jd-erro);
+}
+.estado {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--jd-texto-secundario);
+}

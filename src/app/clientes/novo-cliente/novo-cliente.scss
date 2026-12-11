@@ -1,0 +1,100 @@
+:host {
+  display: block;
+  max-width: 720px;
+}
+.trilha {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--jd-texto-secundario);
+}
+.trilha mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+h1 {
+  margin: 8px 0 24px;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tipo {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.tipo legend {
+  margin-bottom: 8px;
+  color: var(--jd-texto-secundario);
+}
+.curto {
+  max-width: 320px;
+}
+.telefones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.linha {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+}
+.linha .curto {
+  flex: 1;
+}
+.linha button {
+  margin-top: 8px;
+}
+mat-accordion {
+  margin-bottom: 16px;
+}
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  column-gap: 16px;
+}
+.largo {
+  grid-column: span 2;
+}
+.aviso,
+.informacao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+.aviso {
+  background: var(--jd-erro-fundo);
+  color: var(--jd-erro-texto);
+}
+.informacao {
+  background: var(--jd-info-fundo);
+  color: var(--jd-info-texto);
+}
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.estado {
+  margin-top: 32px;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .curto {
+    max-width: none;
+  }
+  .largo {
+    grid-column: auto;
+  }
+}

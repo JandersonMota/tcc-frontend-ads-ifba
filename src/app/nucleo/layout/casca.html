@@ -1,0 +1,119 @@
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="cabecalho">
+  @if (estreito()) {
+    <button mat-button type="button" class="abrir-menu" (click)="gaveta.toggle()">
+      <mat-icon aria-hidden="true">menu</mat-icon>
+      Menu
+    </button>
+  }
+  <a class="marca" routerLink="/painel">Juridora</a>
+  <span class="espaco"></span>
+  @if (sessao.pode('CLIENTE_VISUALIZAR') || sessao.pode('PROCESSO_VISUALIZAR')) {
+    <app-busca-global />
+  }
+  <a
+    mat-icon-button
+    class="sino"
+    routerLink="/notificacoes"
+    [attr.aria-label]="
+      naoLidas.total() ? 'Notificações, ' + naoLidas.total() + ' não lidas' : 'Notificações'
+    "
+  >
+    <mat-icon aria-hidden="true">{{
+      naoLidas.total() ? 'notifications_active' : 'notifications_none'
+    }}</mat-icon>
+    @if (naoLidas.total()) {
+      <span class="contagem" aria-hidden="true">{{
+        naoLidas.total() > 99 ? '99+' : naoLidas.total()
+      }}</span>
+    }
+  </a>
+  @if (sessao.perfil(); as perfil) {
+    <button
+      mat-button
+      [matMenuTriggerFor]="menuUsuario"
+      class="usuario"
+      [attr.aria-label]="estreito() ? 'Conta de ' + perfil.nome : null"
+    >
+      <mat-icon aria-hidden="true">account_circle</mat-icon>
+      @if (!estreito()) {
+        <span>{{ perfil.nome }}</span>
+      }
+      @if (!estreito()) {
+        <mat-icon aria-hidden="true" iconPositionEnd>arrow_drop_down</mat-icon>
+      }
+    </button>
+    <mat-menu #menuUsuario="matMenu" xPosition="before">
+      <p class="email" mat-menu-item disabled>{{ perfil.email }}</p>
+      <a mat-menu-item routerLink="/perfil">
+        <mat-icon aria-hidden="true">person</mat-icon>
+        Meu perfil
+      </a>
+      <button mat-menu-item (click)="verAtalhos()">
+        <mat-icon aria-hidden="true">keyboard</mat-icon>
+        Atalhos de teclado
+      </button>
+      <button mat-menu-item (click)="sessao.sair()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        Sair
+      </button>
+    </mat-menu>
+  }
+</header>
+
+<mat-sidenav-container class="corpo">
+  <mat-sidenav
+    #gaveta
+    [mode]="estreito() ? 'over' : 'side'"
+    [opened]="!estreito()"
+    [fixedInViewport]="true"
+    [fixedTopGap]="estreito() ? 0 : 56"
+    class="lateral"
+  >
+    <nav aria-label="Seções">
+      @for (item of secoes(); track item.rota) {
+        <a
+          [routerLink]="item.rota"
+          routerLinkActive="ativa"
+          ariaCurrentWhenActive="page"
+          (click)="fecharSeEstreito()"
+        >
+          <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
+          {{ item.rotulo }}
+        </a>
+      }
+      <h2 id="titulo-configuracoes">Configurações</h2>
+      <ul aria-labelledby="titulo-configuracoes">
+        @for (item of configuracoes(); track item.rota) {
+          <li>
+            <a
+              [routerLink]="item.rota"
+              routerLinkActive="ativa"
+              ariaCurrentWhenActive="page"
+              (click)="fecharSeEstreito()"
+            >
+              <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
+              {{ item.rotulo }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <main id="conteudo" tabindex="-1" [class.com-barra]="estreito()">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+@if (estreito() && rapidas().length) {
+  <nav class="barra-inferior" aria-label="Atalhos">
+    @for (item of rapidas(); track item.rota) {
+      <a [routerLink]="item.rota" routerLinkActive="ativa" ariaCurrentWhenActive="page">
+        <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
+        {{ item.rotulo }}
+      </a>
+    }
+  </nav>
+}

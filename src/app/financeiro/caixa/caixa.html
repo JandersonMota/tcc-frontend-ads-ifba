@@ -1,0 +1,156 @@
+<app-abas-do-financeiro>
+  <header class="topo">
+    <h1>Caixa</h1>
+    @if (sessao.pode('FINANCEIRO_CRIAR')) {
+      <div class="acoes">
+        <button mat-flat-button type="button" data-atalho="n" (click)="lancar('RECEITA')">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          Receita
+        </button>
+        <button mat-stroked-button type="button" (click)="lancar('DESPESA')">
+          <mat-icon aria-hidden="true">remove</mat-icon>
+          Despesa
+        </button>
+      </div>
+    }
+  </header>
+  <p class="secundario">
+    O que de fato entrou e saiu. Recebimentos e pagamentos de contas entram aqui sozinhos.
+  </p>
+
+  @if (estado() === 'sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso ao financeiro. Fale com o proprietário do escritório.</p>
+    </div>
+  } @else {
+    <div class="filtros">
+      <div class="mes" role="group" aria-label="Mês">
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Mês anterior"
+          (click)="navegar({ mes: outroMes(mes(), -1) })"
+        >
+          <mat-icon aria-hidden="true">chevron_left</mat-icon>
+        </button>
+        <strong aria-live="polite">{{ inicioDoMes() | date: 'MMMM yyyy' : 'UTC' }}</strong>
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Próximo mês"
+          [disabled]="noMesAtual()"
+          (click)="navegar({ mes: outroMes(mes(), 1) })"
+        >
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      </div>
+      <mat-button-toggle-group
+        aria-label="Origem"
+        [value]="origem() ?? 'TODAS'"
+        (change)="navegar({ origem: $event.value === 'TODAS' ? null : $event.value })"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="TODAS">Todas</mat-button-toggle>
+        <mat-button-toggle value="AVULSA">Lançadas à mão</mat-button-toggle>
+        <mat-button-toggle value="PAGAMENTO">De pagamentos</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    @if (estado() === 'erro') {
+      <div class="estado" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>Não foi possível carregar o caixa.</p>
+        <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+      </div>
+    } @else if (estado() === 'carregando') {
+      <p class="estado" role="status">Carregando o caixa…</p>
+    } @else {
+      <section class="valores" aria-label="Resumo do mês">
+        <div>
+          <span class="rotulo">Receitas</span>
+          <strong class="numero entrada">{{ moeda(totalReceitas()) }}</strong>
+        </div>
+        <div>
+          <span class="rotulo">Despesas</span>
+          <strong class="numero saida">{{ moeda(totalDespesas()) }}</strong>
+        </div>
+        <div>
+          <span class="rotulo">Saldo do mês</span>
+          <strong class="numero" [class.saida]="saldo() < 0">{{ moeda(saldo()) }}</strong>
+        </div>
+      </section>
+
+      <div class="colunas">
+        @for (
+          lado of [
+            { tipo: 'RECEITA', titulo: 'Receitas', lista: receitas(), vazio: 'Nenhuma receita' },
+            { tipo: 'DESPESA', titulo: 'Despesas', lista: despesas(), vazio: 'Nenhuma despesa' },
+          ];
+          track lado.tipo
+        ) {
+          <section [attr.aria-label]="lado.titulo">
+            <h2>{{ lado.titulo }} ({{ lado.lista.length }})</h2>
+            @if (lado.lista.length) {
+              <ul class="lancamentos">
+                @for (l of lado.lista; track l.id) {
+                  <li>
+                    <span class="data numero">{{ l.data | date: 'dd/MM' : 'UTC' }}</span>
+                    <span class="corpo">
+                      <span>{{ l.descricao }}</span>
+                      @if (l.origem === 'PAGAMENTO') {
+                        <span class="secundario origem">
+                          <mat-icon aria-hidden="true">link</mat-icon>
+                          Gerada por {{ lado.tipo === 'RECEITA' ? 'recebimento' : 'pagamento' }} de
+                          conta. Para alterar, estorne o pagamento na conta.
+                        </span>
+                      } @else if (l.categoriaId || l.centroCustoId) {
+                        <span class="secundario">
+                          {{ l.categoriaId ? (nomes()[l.categoriaId] ?? 'Categoria') : '' }}
+                          {{ l.categoriaId && l.centroCustoId ? '·' : '' }}
+                          {{
+                            l.centroCustoId ? (nomes()[l.centroCustoId] ?? 'Centro de custo') : ''
+                          }}
+                        </span>
+                      }
+                    </span>
+                    <span class="num">{{ moeda(l.valor) }}</span>
+                    @if (
+                      l.origem === 'AVULSA' &&
+                      (sessao.pode('FINANCEIRO_EDITAR') || sessao.pode('FINANCEIRO_EXCLUIR'))
+                    ) {
+                      <button
+                        mat-icon-button
+                        type="button"
+                        [attr.aria-label]="'Ações de ' + l.descricao"
+                        [matMenuTriggerFor]="menu"
+                      >
+                        <mat-icon aria-hidden="true">more_vert</mat-icon>
+                      </button>
+                      <mat-menu #menu="matMenu">
+                        @if (sessao.pode('FINANCEIRO_EDITAR')) {
+                          <button mat-menu-item type="button" (click)="lancar($any(lado.tipo), l)">
+                            Editar
+                          </button>
+                        }
+                        @if (sessao.pode('FINANCEIRO_EXCLUIR')) {
+                          <button mat-menu-item type="button" (click)="excluir($any(lado.tipo), l)">
+                            Excluir
+                          </button>
+                        }
+                      </mat-menu>
+                    } @else {
+                      <span class="sem-acoes"></span>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="secundario">{{ lado.vazio }} neste mês.</p>
+            }
+          </section>
+        }
+      </div>
+    }
+  }
+</app-abas-do-financeiro>

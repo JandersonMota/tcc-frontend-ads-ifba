@@ -724,6 +724,22 @@
         ],
         "type": "object"
       },
+      "ClienteDoProcesso": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome"
+        ],
+        "type": "object"
+      },
       "ClienteRequest": {
         "properties": {
           "documento": {
@@ -3726,6 +3742,12 @@
               "null"
             ]
           },
+          "clientes": {
+            "items": {
+              "$ref": "#/components/schemas/ClienteDoProcesso"
+            },
+            "type": "array"
+          },
           "comarca": {
             "type": [
               "string",
@@ -3774,6 +3796,7 @@
           "assunto",
           "cadastradoEm",
           "classe",
+          "clientes",
           "comarca",
           "dataDistribuicao",
           "id",
@@ -5438,6 +5461,28 @@
           }
         },
         "security": [],
+        "tags": [
+          "Autenticação"
+        ]
+      }
+    },
+    "/api/autenticacao/renovar": {
+      "post": {
+        "description": "Troca o token da requisição, ainda válido, por um novo com as permissões atuais; o antigo é revogado. A sessão dura no máximo `juridora.seguranca.jwt.duracao-maxima-sessao` (12 h) desde o login: o último token expira nesse limite (`expiraEm` menor) e depois disso a renovação responde 401 `sessao-expirada`.",
+        "operationId": "renovar",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Renova a sessão",
         "tags": [
           "Autenticação"
         ]
@@ -9782,7 +9827,7 @@
     },
     "/api/processos": {
       "get": {
-        "description": "Todos os status, do cadastrado mais recente ao mais antigo, salvo outra ordenação. busca: trecho do número CNJ (com ou sem pontuação), da classe ou do assunto. sort aceita numeroCnj, tribunal, status, dataDistribuicao e cadastradoEm.",
+        "description": "Todos os status, do cadastrado mais recente ao mais antigo, salvo outra ordenação. busca: trecho do número CNJ (com ou sem pontuação), da classe, do assunto ou do nome de um cliente vinculado. sort aceita numeroCnj, tribunal, status, dataDistribuicao e cadastradoEm.",
         "operationId": "listarProcesso",
         "parameters": [
           {

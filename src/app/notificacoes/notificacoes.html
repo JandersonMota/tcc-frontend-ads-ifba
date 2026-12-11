@@ -1,0 +1,103 @@
+<div class="topo">
+  <h1>Notificações</h1>
+  @if (estado() === 'pronto' && temNaoLida()) {
+    <button mat-stroked-button type="button" (click)="marcarTodas()">
+      <mat-icon aria-hidden="true">done_all</mat-icon>
+      Marcar todas como lidas
+    </button>
+  }
+</div>
+
+<mat-button-toggle-group
+  aria-label="Mostrar"
+  hideSingleSelectionIndicator
+  [value]="filtro()"
+  (change)="mudarFiltro($event.value)"
+>
+  <mat-button-toggle value="nao-lidas"
+    >Não lidas{{ naoLidas.total() ? ' (' + naoLidas.total() + ')' : '' }}</mat-button-toggle
+  >
+  <mat-button-toggle value="todas">Todas</mat-button-toggle>
+</mat-button-toggle-group>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando as notificações…</p>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar as notificações.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    @for (g of grupos(); track g.titulo) {
+      <section>
+        <h2>{{ g.titulo }}</h2>
+        <ul class="lista">
+          @for (n of g.itens; track n.id) {
+            @let d = destino(n);
+            <li [class.nao-lida]="!n.lida">
+              <mat-icon class="tipo" aria-hidden="true">{{
+                ICONE[n.tipo] ?? 'notifications'
+              }}</mat-icon>
+              <a
+                class="mensagem"
+                [routerLink]="d.link"
+                [queryParams]="d.aba ? { aba: d.aba } : {}"
+                (click)="abrir(n)"
+              >
+                @if (!n.lida) {
+                  <span class="marcador" aria-hidden="true">●</span>
+                  <span class="visualmente-oculto">não lida:</span>
+                }
+                {{ n.mensagem }}
+              </a>
+              <time
+                class="secundario"
+                [attr.datetime]="n.ocorridaEm"
+                [title]="n.ocorridaEm | date: 'dd/MM/yyyy HH:mm'"
+                >{{ haQuanto(agora(), n.ocorridaEm) }}</time
+              >
+              <button
+                mat-icon-button
+                type="button"
+                [matMenuTriggerFor]="menu"
+                [attr.aria-label]="'Ações para a notificação: ' + n.mensagem"
+              >
+                <mat-icon aria-hidden="true">more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu" xPosition="before">
+                @if (!n.lida) {
+                  <button mat-menu-item type="button" (click)="marcar(n)">
+                    <mat-icon aria-hidden="true">done</mat-icon>
+                    Marcar como lida
+                  </button>
+                }
+                <button mat-menu-item type="button" (click)="excluir(n)">
+                  <mat-icon aria-hidden="true">delete</mat-icon>
+                  Excluir
+                </button>
+              </mat-menu>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <div class="estado">
+        <mat-icon aria-hidden="true">notifications_none</mat-icon>
+        @if (filtro() === 'nao-lidas') {
+          <p>
+            <strong>Você está em dia.</strong> As notificações aparecem quando alguém delega,
+            comenta ou agenda algo para você.
+          </p>
+          <button mat-button type="button" (click)="mudarFiltro('todas')">Ver todas</button>
+        } @else {
+          <p>Nenhuma notificação.</p>
+        }
+      </div>
+    }
+    <p class="rodape secundario">Notificações lidas são apagadas depois de 90 dias.</p>
+  }
+}

@@ -9,13 +9,22 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link
       href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined"
       rel="stylesheet"
     />
+    <script>
+      // Preferências de Meu perfil, antes do Angular carregar (nucleo/layout/preferencias.ts).
+      try {
+        var tema = localStorage.getItem('juridora:tema');
+        if (tema === 'claro' || tema === 'escuro') document.documentElement.classList.add(tema);
+        if (localStorage.getItem('juridora:tabelas') === 'compacta')
+          document.documentElement.classList.add('compacta');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <app-root></app-root>

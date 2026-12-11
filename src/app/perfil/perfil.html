@@ -1,0 +1,72 @@
+<h1>Meu perfil</h1>
+
+@if (sessao.perfil(); as perfil) {
+  <p class="quem">
+    <strong>{{ perfil.nome }}</strong>
+    <span>{{ perfil.email }}</span>
+    @if (perfil.proprietario) {
+      <span>Proprietário do escritório</span>
+    }
+    @if (escritorio()) {
+      <span>{{ escritorio() }}</span>
+    }
+  </p>
+  @if (!sessao.pode('USUARIO_GERENCIAR')) {
+    <p class="dica">Para alterar seus dados, fale com o proprietário do escritório.</p>
+  }
+
+  <section aria-labelledby="titulo-permissoes">
+    <h2 id="titulo-permissoes">O que você pode fazer no Juridora</h2>
+    <dl class="permissoes">
+      @for (p of permissoesPorArea(perfil.permissoes); track p.area) {
+        <dt>{{ p.area }}</dt>
+        <dd [class.sem-acesso]="!p.acoes.length">
+          {{ p.acoes.length ? p.acoes.join(' · ') : 'sem acesso' }}
+        </dd>
+      }
+    </dl>
+    <p class="dica">Alterações de permissão valem a partir do próximo login.</p>
+  </section>
+
+  <section aria-labelledby="titulo-preferencias">
+    <h2 id="titulo-preferencias">Preferências</h2>
+    <p class="preferencia">
+      <span id="rotulo-tema">Tema</span>
+      <mat-button-toggle-group
+        aria-labelledby="rotulo-tema"
+        [value]="preferencias.tema()"
+        (change)="preferencias.escolherTema($event.value)"
+      >
+        <mat-button-toggle value="automatico">Automático</mat-button-toggle>
+        <mat-button-toggle value="claro">Claro</mat-button-toggle>
+        <mat-button-toggle value="escuro">Escuro</mat-button-toggle>
+      </mat-button-toggle-group>
+    </p>
+    <p class="dica">Automático segue o tema do seu sistema.</p>
+    <p class="preferencia">
+      <span id="rotulo-tabelas">Tabelas</span>
+      <mat-button-toggle-group
+        aria-labelledby="rotulo-tabelas"
+        [value]="preferencias.tabelas()"
+        (change)="preferencias.escolherTabelas($event.value)"
+      >
+        <mat-button-toggle value="confortavel">Confortável</mat-button-toggle>
+        <mat-button-toggle value="compacta">Compacta</mat-button-toggle>
+      </mat-button-toggle-group>
+    </p>
+    <p class="dica">Compacta mostra mais linhas por tela nas listas.</p>
+  </section>
+
+  <button mat-stroked-button type="button" (click)="sessao.sair()">
+    <mat-icon aria-hidden="true">logout</mat-icon>
+    Sair do Juridora
+  </button>
+} @else if (erro()) {
+  <div class="estado" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>Não foi possível carregar o seu perfil.</p>
+    <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+  </div>
+} @else {
+  <p class="estado" role="status">Carregando o seu perfil…</p>
+}

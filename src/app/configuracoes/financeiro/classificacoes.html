@@ -1,0 +1,119 @@
+<h1>Categorias e centros de custo</h1>
+<p class="secundario">
+  Classificam contas, receitas e despesas nos relatórios. O tipo de uma categoria (receita ou
+  despesa) não muda depois de criada.
+</p>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando…</p>
+  }
+  @case ('sem-permissao') {
+    <div class="estado">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <p>Você não tem acesso ao financeiro. Fale com o proprietário do escritório.</p>
+    </div>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar as categorias e os centros de custo.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    @for (l of listas(); track l.chave) {
+      <section [attr.aria-labelledby]="'titulo-' + l.chave">
+        <h2 [id]="'titulo-' + l.chave">{{ l.titulo }}</h2>
+        <ul class="lista">
+          @for (item of l.itens; track item.id) {
+            <li>
+              @if (editando() === item.id) {
+                <div class="linha">
+                  <input
+                    #edicao
+                    class="campo"
+                    [value]="item.nome"
+                    maxlength="100"
+                    [attr.aria-label]="'Novo nome de ' + item.nome"
+                    [attr.aria-invalid]="!!erroEm(item.id)"
+                    [attr.aria-describedby]="erroEm(item.id) ? 'erro-' + item.id : null"
+                    (keydown.enter)="renomear(l, item, edicao)"
+                    (keydown.escape)="cancelar()"
+                  />
+                  <button
+                    mat-icon-button
+                    type="button"
+                    aria-label="Salvar o nome"
+                    [disabled]="salvando()"
+                    (click)="renomear(l, item, edicao)"
+                  >
+                    <mat-icon aria-hidden="true">check</mat-icon>
+                  </button>
+                  <button mat-icon-button type="button" aria-label="Cancelar" (click)="cancelar()">
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                  </button>
+                </div>
+                @if (erroEm(item.id); as texto) {
+                  <p class="erro" role="alert" [id]="'erro-' + item.id">{{ texto }}</p>
+                }
+              } @else {
+                <div class="linha">
+                  <span class="nome">{{ item.nome }}</span>
+                  @if (sessao.pode('FINANCEIRO_EDITAR')) {
+                    <button
+                      mat-icon-button
+                      type="button"
+                      [attr.aria-label]="'Renomear ' + item.nome"
+                      (click)="editar(item)"
+                    >
+                      <mat-icon aria-hidden="true">edit</mat-icon>
+                    </button>
+                  }
+                  @if (sessao.pode('FINANCEIRO_EXCLUIR')) {
+                    <button
+                      mat-icon-button
+                      type="button"
+                      [attr.aria-label]="'Excluir ' + item.nome"
+                      (click)="excluir(l, item)"
+                    >
+                      <mat-icon aria-hidden="true">delete</mat-icon>
+                    </button>
+                  }
+                </div>
+              }
+            </li>
+          } @empty {
+            <li class="secundario">{{ l.vazio }}</li>
+          }
+        </ul>
+        @if (sessao.pode('FINANCEIRO_CRIAR')) {
+          <div class="linha novo">
+            <input
+              #novo
+              class="campo"
+              maxlength="100"
+              [placeholder]="l.novo"
+              [attr.aria-label]="l.novo"
+              [attr.aria-invalid]="!!erroEm(l.chave)"
+              [attr.aria-describedby]="erroEm(l.chave) ? 'erro-' + l.chave : null"
+              (keydown.enter)="criar(l, novo)"
+              (keydown.escape)="novo.value = ''"
+            />
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="salvando()"
+              (click)="criar(l, novo)"
+            >
+              Adicionar
+            </button>
+          </div>
+          @if (erroEm(l.chave); as texto) {
+            <p class="erro" role="alert" [id]="'erro-' + l.chave">{{ texto }}</p>
+          }
+        }
+      </section>
+    }
+  }
+}

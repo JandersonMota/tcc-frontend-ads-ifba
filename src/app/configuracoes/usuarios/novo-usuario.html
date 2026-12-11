@@ -1,0 +1,98 @@
+<nav class="trilha" aria-label="Trilha">
+  <a routerLink="/configuracoes/usuarios">Usuários</a>
+  <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  <span aria-current="page">{{ id() ? 'Editar usuário' : 'Novo usuário' }}</span>
+</nav>
+<h1>{{ id() ? 'Editar usuário' : 'Novo usuário' }}</h1>
+
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando…</p>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar o formulário.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      @if (erro()) {
+        <p class="alerta" role="alert">{{ erro() }}</p>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="nome" maxlength="200" autocomplete="off" />
+        <mat-error>{{ mensagem('nome') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>E-mail</mat-label>
+        <input matInput type="email" formControlName="email" maxlength="254" autocomplete="off" />
+        <mat-error>{{ mensagem('email') }}</mat-error>
+      </mat-form-field>
+
+      @if (!id()) {
+        <div class="senha">
+          <mat-form-field appearance="outline">
+            <mat-label>Senha inicial</mat-label>
+            <input
+              matInput
+              [type]="mostrarSenha() ? 'text' : 'password'"
+              formControlName="senha"
+              maxlength="72"
+              autocomplete="new-password"
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              [attr.aria-pressed]="mostrarSenha()"
+              aria-label="Mostrar senha"
+              (click)="mostrarSenha.set(!mostrarSenha())"
+            >
+              <mat-icon aria-hidden="true">{{
+                mostrarSenha() ? 'visibility_off' : 'visibility'
+              }}</mat-icon>
+            </button>
+            <mat-hint
+              >Mínimo de 8 caracteres. Passe para a pessoa trocar no primeiro acesso.</mat-hint
+            >
+            <mat-error>{{ mensagem('senha') }}</mat-error>
+          </mat-form-field>
+          <button mat-stroked-button type="button" (click)="gerar()">Gerar senha</button>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="!form.controls.senha.value"
+            (click)="copiar()"
+          >
+            {{ copiada() ? 'Copiada' : 'Copiar' }}
+          </button>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Grupo</mat-label>
+          <mat-select formControlName="grupoId">
+            @for (g of grupos(); track g.id) {
+              <mat-option [value]="g.id">{{ g.nome }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ mensagem('grupoId') }}</mat-error>
+        </mat-form-field>
+        <p class="resumo" aria-live="polite">{{ resumo() ?? '' }}</p>
+      }
+
+      <div class="botoes">
+        <button mat-flat-button type="submit" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando…' : id() ? 'Salvar' : 'Cadastrar usuário' }}
+        </button>
+        <a
+          mat-button
+          [routerLink]="id() ? ['/configuracoes/usuarios', id()] : ['/configuracoes/usuarios']"
+          >Cancelar</a
+        >
+      </div>
+    </form>
+  }
+}

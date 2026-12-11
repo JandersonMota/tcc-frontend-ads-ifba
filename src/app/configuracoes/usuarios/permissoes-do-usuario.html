@@ -1,0 +1,77 @@
+@switch (estado()) {
+  @case ('carregando') {
+    <p class="estado" role="status">Carregando as permissões…</p>
+  }
+  @case ('erro') {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Não foi possível carregar as permissões.</p>
+      <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+    </div>
+  }
+  @case ('pronto') {
+    <p class="legenda">
+      <span><span class="marca grupo" aria-hidden="true">●</span> Do grupo</span>
+      <span><span class="marca concedida" aria-hidden="true">+</span> Concedida a esta pessoa</span>
+      <span><span class="marca revogada" aria-hidden="true">−</span> Revogada desta pessoa</span>
+    </p>
+    <table class="matriz">
+      <thead>
+        <tr>
+          <th scope="col">Área</th>
+          <th scope="col">Ações</th>
+          <th scope="col">Pode</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of AREAS; track a[0]) {
+          <tr>
+            <th scope="row">{{ a[0] }}</th>
+            <td class="acoes">
+              @for (acao of a[1]; track acao[0]) {
+                @let o = origem(acao[0]);
+                <mat-checkbox
+                  [class.grupo]="o === 'grupo'"
+                  [checked]="efetivas().has(acao[0])"
+                  (change)="marcar(acao[0], $event.checked)"
+                  [aria-label]="rotulo(a[0], acao[1], o)"
+                >
+                  {{ acao[1] }}
+                  @if (o === 'concedida') {
+                    <span class="marca concedida" aria-hidden="true">+</span>
+                  } @else if (o === 'revogada') {
+                    <span class="marca revogada" aria-hidden="true">−</span>
+                  }
+                </mat-checkbox>
+              }
+            </td>
+            <td>{{ valemNa(a[1]) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (erro()) {
+      <p class="alerta" role="alert">{{ erro() }}</p>
+    }
+    <div class="rodape">
+      <span aria-live="polite">
+        @if (alteracoes()) {
+          {{ alteracoes() }}
+          {{ alteracoes() === 1 ? 'alteração não salva' : 'alterações não salvas' }}
+          · vale a partir do próximo login
+        }
+      </span>
+      <button mat-button type="button" [disabled]="!alteracoes()" (click)="descartar()">
+        Descartar
+      </button>
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="!alteracoes() || salvando()"
+        (click)="salvar()"
+      >
+        {{ salvando() ? 'Salvando…' : 'Salvar permissões' }}
+      </button>
+    </div>
+  }
+}
