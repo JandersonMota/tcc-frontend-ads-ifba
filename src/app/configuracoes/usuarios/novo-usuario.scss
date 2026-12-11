@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  max-width: 640px;
+}
+.trilha {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--jd-texto-secundario);
+}
+.trilha mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+h1 {
+  margin: 8px 0 16px;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.senha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+.senha mat-form-field {
+  flex: 1 1 280px;
+}
+.resumo {
+  margin: -8px 0 0;
+  color: var(--jd-texto-secundario);
+}
+.botoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+}
+.alerta {
+  margin: 0;
+  color: var(--jd-erro);
+}
+.estado {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--jd-texto-secundario);
+}

@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Perfil, permissoesPorArea } from './perfil';
+import { permissoesPorArea } from '../compartilhado/permissoes';
+import { Perfil } from './perfil';
 
 const esperar = () => new Promise((r) => setTimeout(r));
 
