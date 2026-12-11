@@ -1,7 +1,7 @@
 <div class="topo">
   <h1>Grupos e permissões</h1>
   @if (estado() === 'pronto' && proprietario()) {
-    <button mat-flat-button type="button" (click)="novo()">
+    <button mat-flat-button type="button" data-atalho="n" (click)="novo()">
       <mat-icon aria-hidden="true">add</mat-icon>
       Novo grupo
     </button>

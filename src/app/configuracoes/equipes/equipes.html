@@ -1,7 +1,7 @@
 <div class="topo">
   <h1>Equipes</h1>
   @if (estado() === 'pronto' && sessao.pode('EQUIPE_GERENCIAR')) {
-    <button mat-flat-button type="button" (click)="abrir()">
+    <button mat-flat-button type="button" data-atalho="n" (click)="abrir()">
       <mat-icon aria-hidden="true">group_add</mat-icon>
       Nova equipe
     </button>

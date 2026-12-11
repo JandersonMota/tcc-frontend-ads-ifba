@@ -2,6 +2,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
@@ -11,7 +12,8 @@ import { NaoLidas } from '../../notificacoes/nao-lidas';
 import { PerfilResponse } from '../../api/models/perfil-response';
 import { PROPRIETARIO, tem } from '../sessao/permissao.guard';
 import { Sessao } from '../sessao/sessao';
-import { BuscaGlobal } from './busca-global';
+import { Atalhos, IR_PARA } from './atalhos';
+import { BuscaGlobal, ehAtalho } from './busca-global';
 
 export interface Item {
   rota: string;
@@ -104,6 +106,7 @@ export const visiveis = (itens: Item[], perfil: PerfilResponse | null) =>
     MatSidenavModule,
     BuscaGlobal,
   ],
+  host: { '(document:keydown)': 'atalho($event)' },
   templateUrl: './casca.html',
   styleUrl: './casca.scss',
 })
@@ -111,6 +114,10 @@ export class Casca {
   readonly sessao = inject(Sessao);
   readonly naoLidas = inject(NaoLidas);
   private readonly gaveta = viewChild.required<MatSidenav>('gaveta');
+  private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
+  /** Momento do último "g", para o par "g" + tecla. */
+  private g = 0;
 
   readonly estreito = toSignal(
     inject(BreakpointObserver)
@@ -127,7 +134,7 @@ export class Casca {
     void this.naoLidas.atualizar();
     const visivel = () => document.visibilityState === 'visible';
     merge(
-      inject(Router).events.pipe(filter((e) => e instanceof NavigationEnd)),
+      this.router.events.pipe(filter((e) => e instanceof NavigationEnd)),
       interval(60_000).pipe(filter(visivel)),
       fromEvent(document, 'visibilitychange').pipe(filter(visivel)),
     )
@@ -135,6 +142,31 @@ export class Casca {
       .subscribe(() => void this.naoLidas.atualizar());
     // Sem perfil, o cabeçalho só não mostra o nome; cada tela trata o próprio erro.
     this.sessao.carregarPerfil().catch(() => undefined);
+  }
+
+  verAtalhos(): void {
+    this.dialog.open(Atalhos, { maxWidth: 480 });
+  }
+
+  /** Atalhos de teclado (docs/ux-ui/06 §3). A busca cuida do "/"; Esc é do próprio Material. */
+  atalho(evento: KeyboardEvent): void {
+    if (this.dialog.openDialogs.length || !ehAtalho(evento, evento.key)) return;
+    const depoisDoG = Date.now() - this.g < 1500;
+    this.g = 0;
+    const rota = depoisDoG ? IR_PARA[evento.key] : undefined;
+    if (rota) {
+      // Só vai para a seção que o menu mostra; as outras levariam a "sem acesso".
+      if (this.secoes().some((i) => i.rota === rota)) void this.router.navigateByUrl(rota);
+    } else if (evento.key === 'g') {
+      this.g = Date.now();
+    } else if (evento.key === 'n') {
+      document.querySelector<HTMLElement>('main [data-atalho="n"]')?.click();
+    } else if (evento.key === '?') {
+      this.verAtalhos();
+    } else {
+      return;
+    }
+    evento.preventDefault();
   }
 
   /** Na gaveta do celular, escolher um item fecha o menu. */

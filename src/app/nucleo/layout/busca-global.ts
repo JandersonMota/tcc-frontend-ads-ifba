@@ -19,12 +19,12 @@ import { Sessao } from '../sessao/sessao';
 const MINIMO = 2;
 const POR_GRUPO = 5;
 
-/** O "/" só vira atalho fora de campos de texto, para não roubar a tecla de quem digita. */
-export function ehAtalho(evento: KeyboardEvent): boolean {
+/** Atalho de uma tecla só fora de campos de texto, para não roubar a tecla de quem digita. */
+export function ehAtalho(evento: KeyboardEvent, tecla = '/'): boolean {
   const alvo = evento.target as HTMLElement | null;
   const digitando =
     !!alvo && (alvo.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName));
-  return evento.key === '/' && !evento.ctrlKey && !evento.metaKey && !evento.altKey && !digitando;
+  return evento.key === tecla && !evento.ctrlKey && !evento.metaKey && !evento.altKey && !digitando;
 }
 
 /**
