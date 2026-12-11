@@ -8,6 +8,7 @@ import type { Grupos } from './configuracoes/grupos/grupos';
 import type { NovoUsuario } from './configuracoes/usuarios/novo-usuario';
 import type { NovoProcesso } from './processos/novo-processo/novo-processo';
 import { autenticadoGuard } from './nucleo/sessao/autenticado.guard';
+import { permissaoGuard } from './nucleo/sessao/permissao.guard';
 
 export const routes: Routes = [
   {
@@ -23,9 +24,15 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [autenticadoGuard],
+    canActivateChild: [permissaoGuard],
     loadComponent: () => import('./nucleo/layout/casca').then((m) => m.Casca),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
+      {
+        path: 'sem-acesso',
+        title: 'Sem acesso · Juridora',
+        loadComponent: () => import('./nucleo/layout/sem-acesso').then((m) => m.SemAcesso),
+      },
       { path: 'financeiro', redirectTo: 'financeiro/a-receber', pathMatch: 'full' },
       {
         path: 'financeiro/relatorios',
