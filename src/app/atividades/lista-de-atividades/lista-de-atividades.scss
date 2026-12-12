@@ -138,8 +138,17 @@ ul {
 }
 .rodape {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
+}
+.rodape .botoes {
+  align-self: stretch;
+  margin-left: 0;
+}
+/* O menu de mais ações (⋮) fica na ponta direita do cartão. */
+.rodape .botoes > [mat-icon-button] {
+  margin-left: auto;
 }
 .vazio {
   padding: 8px;
