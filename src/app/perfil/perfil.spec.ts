@@ -14,7 +14,7 @@ describe('permissoesPorArea', () => {
       'CLIENTE_CRIAR',
       'FINANCEIRO_PAGAMENTO_REGISTRAR',
     ]);
-    expect(areas.find((a) => a.area === 'Clientes')?.acoes).toEqual(['ver', 'cadastrar']);
+    expect(areas.find((a) => a.area === 'Clientes')?.acoes).toEqual(['ver', 'criar']);
     expect(areas.find((a) => a.area === 'Financeiro')?.acoes).toEqual(['registrar pagamentos']);
     expect(areas.find((a) => a.area === 'Processos')?.acoes).toEqual([]);
   });

@@ -44,17 +44,17 @@ Grupos                                                    [+ Novo grupo]
 Proprietário (padrão, protegido) · Gerente (padrão) · Advogado (padrão) · Estagiário (padrão) · Usuário (padrão) · Secretaria
 
 Grupo: Gerente                                         [Salvar alterações]
-┌──────────────┬───────────┬───────┬────────┬─────────┬──────────────────────┐
-│ Recurso      │ Ver       │ Criar │ Editar │ Excluir │ Outras               │
-├──────────────┼───────────┼───────┼────────┼─────────┼──────────────────────┤
-│ Clientes     │    ☑      │  ☑    │   ☑    │   ☐     │                      │
-│ Atividades   │    ☑      │  ☑    │   ☑    │   ☐     │ ☑ Delegar            │
-│ Financeiro   │    ☑      │  ☑    │   ☑    │   ☐     │ ☑ Registrar pagamento│
-│ Equipes      │           │       │        │         │ ☑ Gerenciar          │
-│ Usuários     │    ☑      │       │        │         │ ☐ Gerenciar          │
-│ Painel       │    ☑      │       │        │         │                      │
-│ Auditoria    │    ☐      │       │        │         │                      │
-└──────────────┴───────────┴───────┴────────┴─────────┴──────────────────────┘
+┌──────────────┬───────────┬───────┬────────┬─────────┬───────────────────────────────────────────────┐
+│ Recurso      │ Ver       │ Criar │ Editar │ Excluir │ Outras                                        │
+├──────────────┼───────────┼───────┼────────┼─────────┼───────────────────────────────────────────────┤
+│ Clientes     │    ☑      │  ☑    │   ☑    │   ☐     │                                               │
+│ Atividades   │    ☑      │  ☑    │   ☑    │   ☐     │ ☑ Delegar                                     │
+│ Financeiro   │    ☑      │  ☑    │   ☑    │   ☐     │ ☑ Registrar pagamento                         │
+│ Equipes      │           │       │        │         │ ☑ Criar, editar, excluir e definir os membros │
+│ Usuários     │    ☑      │       │        │         │ ☐ Criar, editar, trocar o grupo e desativar   │
+│ Painel       │    ☑      │       │        │         │                                               │
+│ Auditoria    │    ☐      │       │        │         │                                               │
+└──────────────┴───────────┴───────┴────────┴─────────┴───────────────────────────────────────────────┘
 3 alterações não salvas · Afeta 2 usuários, a partir do próximo login.
 ```
 
