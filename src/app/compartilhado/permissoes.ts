@@ -5,7 +5,7 @@ export const AREAS: [string, [string, string][]][] = [
     'Clientes',
     [
       ['CLIENTE_VISUALIZAR', 'ver'],
-      ['CLIENTE_CRIAR', 'cadastrar'],
+      ['CLIENTE_CRIAR', 'criar'],
       ['CLIENTE_EDITAR', 'editar'],
       ['CLIENTE_EXCLUIR', 'excluir'],
     ],
@@ -14,7 +14,7 @@ export const AREAS: [string, [string, string][]][] = [
     'Processos',
     [
       ['PROCESSO_VISUALIZAR', 'ver'],
-      ['PROCESSO_CRIAR', 'cadastrar'],
+      ['PROCESSO_CRIAR', 'criar'],
       ['PROCESSO_EDITAR', 'editar'],
       ['PROCESSO_EXCLUIR', 'excluir'],
     ],
@@ -29,21 +29,13 @@ export const AREAS: [string, [string, string][]][] = [
       ['ATIVIDADE_DELEGAR', 'delegar'],
     ],
   ],
-  [
-    'Equipes',
-    [
-      ['EQUIPE_VISUALIZAR', 'ver'],
-      ['EQUIPE_CRIAR', 'criar'],
-      ['EQUIPE_EDITAR', 'editar'],
-      ['EQUIPE_EXCLUIR', 'excluir'],
-      ['EQUIPE_GERENCIAR', 'gerenciar'],
-    ],
-  ],
+  // Ver as equipes vem de ATIVIDADE_VISUALIZAR; o resto é um só código no backend.
+  ['Equipes', [['EQUIPE_GERENCIAR', 'criar · editar · excluir · definir os membros']]],
   [
     'Financeiro',
     [
       ['FINANCEIRO_VISUALIZAR', 'ver'],
-      ['FINANCEIRO_CRIAR', 'registrar'],
+      ['FINANCEIRO_CRIAR', 'criar'],
       ['FINANCEIRO_EDITAR', 'editar'],
       ['FINANCEIRO_EXCLUIR', 'excluir'],
       ['FINANCEIRO_PAGAMENTO_REGISTRAR', 'registrar pagamentos'],
@@ -52,8 +44,8 @@ export const AREAS: [string, [string, string][]][] = [
   [
     'Usuários',
     [
-      ['USUARIO_VISUALIZAR', 'ver · criar · editar · excluir'],
-      ['USUARIO_GERENCIAR', 'gerenciar'],
+      ['USUARIO_VISUALIZAR', 'ver'],
+      ['USUARIO_GERENCIAR', 'criar · editar · trocar o grupo · desativar'],
     ],
   ],
   ['Auditoria', [['AUDITORIA_VISUALIZAR', 'ver']]],
@@ -67,7 +59,7 @@ export function permissoesPorArea(codigos: string[]): { area: string; acoes: str
   }));
 }
 
-/** "Clientes: ver, cadastrar · Atividades: ver · sem acesso a Financeiro, Usuários". */
+/** "Clientes: ver, criar · Atividades: ver · sem acesso a Financeiro, Usuários". */
 export function resumoDasPermissoes(codigos: string[]): string {
   const areas = permissoesPorArea(codigos);
   const com = areas.filter((a) => a.acoes.length).map((a) => `${a.area}: ${a.acoes.join(', ')}`);

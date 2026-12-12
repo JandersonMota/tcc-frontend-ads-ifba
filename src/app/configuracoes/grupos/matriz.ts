@@ -30,8 +30,8 @@ export const MATRIZ: Linha[] = [
   crud('Processos', 'PROCESSO'),
   crud('Atividades', 'ATIVIDADE', [['ATIVIDADE_DELEGAR', 'Delegar']]),
   crud('Financeiro', 'FINANCEIRO', [['FINANCEIRO_PAGAMENTO_REGISTRAR', 'Registrar pagamento']]),
-  { recurso: 'Equipes', outras: [['EQUIPE_GERENCIAR', 'Gerenciar']] },
-  { recurso: 'Usuários', ver: 'USUARIO_VISUALIZAR', outras: [['USUARIO_GERENCIAR', 'Gerenciar']] },
+  { recurso: 'Equipes', outras: [['EQUIPE_GERENCIAR', 'Criar, editar, excluir e definir os membros']] },
+  { recurso: 'Usuários', ver: 'USUARIO_VISUALIZAR', outras: [['USUARIO_GERENCIAR', 'Criar, editar, trocar o grupo e desativar']] },
   { recurso: 'Painel', ver: 'DASHBOARD_VISUALIZAR', outras: [] },
   { recurso: 'Auditoria', ver: 'AUDITORIA_VISUALIZAR', outras: [] },
 ];

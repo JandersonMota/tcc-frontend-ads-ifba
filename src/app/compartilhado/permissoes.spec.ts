@@ -15,6 +15,6 @@ describe('permissões em linguagem natural', () => {
         ['PROCESSO_VISUALIZAR', 'FINANCEIRO_VISUALIZAR'],
         ['PROCESSO_VISUALIZAR', 'PROCESSO_CRIAR'],
       ),
-    ).toEqual({ ganha: ['Processos: cadastrar'], perde: ['Financeiro: ver'] });
+    ).toEqual({ ganha: ['Processos: criar'], perde: ['Financeiro: ver'] });
   });
 });
