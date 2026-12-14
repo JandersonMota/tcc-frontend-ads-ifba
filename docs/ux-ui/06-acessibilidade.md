@@ -49,13 +49,16 @@ Acessibilidade aqui não é público de nicho. Advogados trabalham horas lendo t
 
 São opcionais, aparecem em "?" (diálogo de atalhos) e nunca são o único caminho (Shneiderman, regra 2: atalhos para experientes).
 
+- **Descoberta junto da ação:** a busca mostra <kbd>/</kbd>, os botões "Novo…" têm o tooltip "Atalho: N" e `aria-keyshortcuts`, e o item do menu da conta mostra <kbd>?</kbd>. As dicas somem em telas sem teclado físico (`hover: none`), e o item do menu some abaixo de 600 px.
+- **Desligar:** Meu perfil → Preferências → Atalhos de teclado (Ligados/Desligados), com o link "Ver atalhos". Desligados, nenhuma tecla única age e as dicas somem.
+
 | Atalho | Ação |
 |---|---|
 | `/` | Foco na busca global |
 | `g` + `p` / `c` / `a` / `f` | Ir para Painel / Clientes / Atividades / Financeiro |
 | `n` | "Novo …" da lista atual (se houver permissão) |
 | `?` | Mostrar atalhos |
-| `Esc` | Fechar diálogo, menu ou painel |
+| `Esc` | Fechar janela |
 
 ## 4. Como testar
 

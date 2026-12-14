@@ -65,6 +65,8 @@ Público (sem login)
 | **Contextual** | Links cruzados: cliente na lista de processos → ficha do cliente; processo na atividade → ficha do processo; conta → honorário → contrato | Todo ID que a API devolve (`clienteId`, `processoId`, `honorarioId`) vira link com o **nome**, nunca o UUID |
 | **Trilha** | Breadcrumb em telas de 2º e 3º nível: `Processos › 0001234-91.2026.8.05.0001 › Editar` | Responde "onde estou?" no teste do porta-malas (Krug) |
 
+**Computador (≥ 600 px):** o menu lateral fica sempre aberto e `Esc` não o fecha, porque não há botão para reabri-lo.
+
 **Celular (< 600 px):** o menu lateral vira gaveta (`mat-sidenav` em modo `over`) aberta por um botão com rótulo "Menu". Painel, Atividades e Agenda vão para uma **barra inferior**, porque são as consultas rápidas do fórum (guia de interface §7; Lei de Fitts: polegar).
 
 ## 3. Rotulagem
