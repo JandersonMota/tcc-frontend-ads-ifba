@@ -22,6 +22,7 @@ import { Sessao } from '../../nucleo/sessao/sessao';
 import { ehDoProprietario } from '../usuarios/grupos';
 import { COLUNAS, Linha, MATRIZ, diferencas, marcar } from './matriz';
 import { NomeDoGrupo } from './nome-do-grupo';
+import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
 
 /**
  * Grupos e permissões (T35, HU09, docs/ux-ui/05-telas/configuracoes.md §3).
@@ -29,7 +30,7 @@ import { NomeDoGrupo } from './nome-do-grupo';
  */
 @Component({
   selector: 'app-grupos',
-  imports: [MatButtonModule, MatCheckboxModule, MatIconModule],
+  imports: [DicaDeAtalho, MatButtonModule, MatCheckboxModule, MatIconModule],
   templateUrl: './grupos.html',
   styleUrl: './grupos.scss',
 })

@@ -102,6 +102,22 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* Dica de atalho junto da ação (docs/ux-ui/06 §3); some onde não há teclado físico. */
+kbd.tecla {
+  margin-left: 12px;
+  padding: 0 6px;
+  border: 1px solid var(--jd-divisoria);
+  border-radius: 4px;
+  font: var(--mat-sys-label-medium);
+  color: var(--jd-texto-secundario);
+}
+
+@media (hover: none) {
+  kbd.tecla {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

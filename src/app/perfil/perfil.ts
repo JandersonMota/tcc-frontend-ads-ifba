@@ -1,10 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { Api } from '../api/api';
 import { consultarEscritorio } from '../api/fn/escritorio/consultar-escritorio';
 import { permissoesPorArea } from '../compartilhado/permissoes';
+import { Atalhos } from '../nucleo/layout/atalhos';
 import { Preferencias } from '../nucleo/layout/preferencias';
 import { Sessao } from '../nucleo/sessao/sessao';
 
@@ -22,12 +24,17 @@ export class Perfil {
   readonly preferencias = inject(Preferencias);
   readonly sessao = inject(Sessao);
   private readonly api = inject(Api);
+  private readonly dialog = inject(MatDialog);
   readonly escritorio = signal<string | null>(null);
   readonly erro = signal(false);
   readonly permissoesPorArea = permissoesPorArea;
 
   constructor() {
     void this.carregar();
+  }
+
+  verAtalhos(): void {
+    this.dialog.open(Atalhos, { maxWidth: 480 });
   }
 
   async carregar(): Promise<void> {

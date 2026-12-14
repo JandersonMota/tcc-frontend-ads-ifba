@@ -54,9 +54,12 @@ export function porUrgencia(atividades: AtividadeResponse[], hoje: string): Grup
 }
 
 /** Atividades (HU20, HU21, HU28): Minhas, Fila das minhas equipes e Todas (docs/ux-ui/05-telas/atividades.md §1 a §3). */
+import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
+
 @Component({
   selector: 'app-lista-de-atividades',
   imports: [
+    DicaDeAtalho,
     NgTemplateOutlet,
     RouterLink,
     MatButtonModule,

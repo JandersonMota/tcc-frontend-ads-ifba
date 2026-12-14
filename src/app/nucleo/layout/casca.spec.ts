@@ -2,11 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSidenav } from '@angular/material/sidenav';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import { PerfilResponse } from '../../api/models/perfil-response';
 import { NaoLidas } from '../../notificacoes/nao-lidas';
 import { Sessao } from '../sessao/sessao';
 import { Atalhos } from './atalhos';
+import { CHAVE_ATALHOS, Preferencias } from './preferencias';
 import { CONFIGURACOES, Casca, SECOES, visiveis } from './casca';
 
 const perfil = (permissoes: string[], proprietario = false): PerfilResponse => ({
@@ -52,6 +55,13 @@ describe('Casca', () => {
       '/configuracoes/auditoria',
     ]);
     expect(tela.nativeElement.querySelector('.barra-inferior')).toBeNull();
+
+    // No computador não há botão "Menu" para reabrir: Esc não pode fechar o menu lateral.
+    const lateral = tela.debugElement.query(By.directive(MatSidenav));
+    lateral.nativeElement.dispatchEvent(
+      new KeyboardEvent('keydown', { keyCode: 27 } as KeyboardEventInit),
+    );
+    expect(lateral.injector.get(MatSidenav).opened).toBe(true);
   });
 
   it('atualiza o sino a cada 60 s e ao voltar à aba', async () => {
@@ -115,5 +125,12 @@ describe('Casca', () => {
     const abrir = vi.spyOn(TestBed.inject(MatDialog), 'open');
     expect(tecla('?').defaultPrevented).toBe(true);
     expect(abrir).toHaveBeenCalledWith(Atalhos, { maxWidth: 480 });
+
+    // Desligados no perfil (WCAG 2.1.4): nenhuma tecla age.
+    TestBed.inject(Preferencias).escolherAtalhos(false);
+    localStorage.removeItem(CHAVE_ATALHOS);
+    expect(tecla('?').defaultPrevented).toBe(false);
+    tecla('n');
+    expect(clique).toHaveBeenCalledTimes(1);
   });
 });

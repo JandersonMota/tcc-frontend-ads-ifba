@@ -15,6 +15,7 @@ import { ClienteResponse } from '../../api/models/cliente-response';
 import { ProcessoResponse } from '../../api/models/processo-response';
 import { DocumentoPipe } from '../../compartilhado/formatos';
 import { Sessao } from '../sessao/sessao';
+import { Preferencias } from './preferencias';
 
 const MINIMO = 2;
 const POR_GRUPO = 5;
@@ -44,9 +45,12 @@ export function ehAtalho(evento: KeyboardEvent, tecla = '/'): boolean {
         [formControl]="termo"
         [matAutocomplete]="resultados"
         placeholder="Buscar cliente ou processo"
-        aria-label="Buscar cliente ou processo (atalho: /)"
-        aria-keyshortcuts="/"
+        aria-label="Buscar cliente ou processo"
+        [attr.aria-keyshortcuts]="preferencias.atalhos() ? '/' : null"
       />
+      @if (preferencias.atalhos()) {
+        <kbd class="tecla" aria-hidden="true">/</kbd>
+      }
     </div>
     <mat-autocomplete
       #resultados="matAutocomplete"
@@ -100,6 +104,9 @@ export function ehAtalho(evento: KeyboardEvent, tecla = '/'): boolean {
       outline: 2px solid var(--jd-foco);
       outline-offset: 1px;
     }
+    .caixa:focus-within .tecla {
+      display: none;
+    }
     mat-icon {
       color: var(--jd-texto-secundario);
     }
@@ -123,6 +130,7 @@ export class BuscaGlobal {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
   private readonly sessao = inject(Sessao);
+  readonly preferencias = inject(Preferencias);
   private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
 
   readonly termo = new FormControl('', { nonNullable: true });
@@ -138,7 +146,7 @@ export class BuscaGlobal {
   }
 
   atalho(evento: KeyboardEvent): void {
-    if (!ehAtalho(evento)) return;
+    if (!this.preferencias.atalhos() || !ehAtalho(evento)) return;
     evento.preventDefault();
     this.campo().nativeElement.focus();
   }

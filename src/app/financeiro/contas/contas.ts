@@ -32,6 +32,7 @@ import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
 import { AbasDoFinanceiro } from '../abas';
 import { TipoConta, abrirRegistrarPagamento } from './registrar-pagamento';
+import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
 
 type Status = ContaReceberResponse['status'];
 type Conta = ContaReceberResponse | ContaPagarResponse;
@@ -75,6 +76,7 @@ export function totais(contas: Conta[]): { emAberto: number; atrasado: number } 
 @Component({
   selector: 'app-contas',
   imports: [
+    DicaDeAtalho,
     DatePipe,
     ReactiveFormsModule,
     RouterLink,

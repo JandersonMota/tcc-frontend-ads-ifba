@@ -13,6 +13,7 @@ import { TIPO_HONORARIO } from '../../compartilhado/rotulos';
 import { lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
 import { AbasDoFinanceiro } from '../abas';
+import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
 
 type Tipo = HonorarioResponse['tipo'];
 const TIPOS = Object.keys(TIPO_HONORARIO) as Tipo[];
@@ -22,7 +23,14 @@ const TAMANHO = 200;
 /** Lista de honorários (T25, HU22), em docs/ux-ui/05-telas/financeiro.md §4. */
 @Component({
   selector: 'app-honorarios',
-  imports: [RouterLink, MatButtonModule, MatButtonToggleModule, MatIconModule, AbasDoFinanceiro],
+  imports: [
+    DicaDeAtalho,
+    RouterLink,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatIconModule,
+    AbasDoFinanceiro,
+  ],
   templateUrl: './honorarios.html',
   styleUrl: './honorarios.scss',
 })
