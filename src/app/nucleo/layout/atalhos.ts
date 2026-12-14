@@ -33,7 +33,7 @@ export const IR_PARA: Record<string, string> = {
         <dt><kbd>?</kbd></dt>
         <dd>Mostrar estes atalhos</dd>
         <dt><kbd>Esc</kbd></dt>
-        <dd>Fechar diálogo, menu ou painel</dd>
+        <dd>Fechar janela</dd>
       </dl>
       <p class="dica">Os atalhos não funcionam enquanto você digita num campo.</p>
     </mat-dialog-content>

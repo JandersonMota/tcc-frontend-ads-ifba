@@ -49,10 +49,15 @@
         <mat-icon aria-hidden="true">person</mat-icon>
         Meu perfil
       </a>
-      <button mat-menu-item (click)="verAtalhos()">
-        <mat-icon aria-hidden="true">keyboard</mat-icon>
-        Atalhos de teclado
-      </button>
+      @if (!estreito()) {
+        <button mat-menu-item (click)="verAtalhos()">
+          <mat-icon aria-hidden="true">keyboard</mat-icon>
+          Atalhos de teclado
+          @if (preferencias.atalhos()) {
+            <kbd class="tecla" aria-hidden="true">?</kbd>
+          }
+        </button>
+      }
       <button mat-menu-item (click)="sessao.sair()">
         <mat-icon aria-hidden="true">logout</mat-icon>
         Sair
@@ -66,6 +71,7 @@
     #gaveta
     [mode]="estreito() ? 'over' : 'side'"
     [opened]="!estreito()"
+    [disableClose]="!estreito()"
     [fixedInViewport]="true"
     [fixedTopGap]="estreito() ? 0 : 56"
     class="lateral"

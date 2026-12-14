@@ -22,6 +22,7 @@ import { Sessao } from '../../nucleo/sessao/sessao';
 import { AbasDoFinanceiro } from '../abas';
 import { fimDoMes } from '../contas/contas';
 import { TipoLancamento, abrirLancamento } from './lancamento';
+import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
 
 type Origem = 'AVULSA' | 'PAGAMENTO';
 const mesAtual = () => new Date().toLocaleDateString('sv-SE').slice(0, 7);
@@ -41,6 +42,7 @@ export const somar = (lista: LancamentoResponse[]) =>
 @Component({
   selector: 'app-caixa',
   imports: [
+    DicaDeAtalho,
     DatePipe,
     MatButtonModule,
     MatButtonToggleModule,

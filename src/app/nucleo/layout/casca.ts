@@ -14,6 +14,7 @@ import { PROPRIETARIO, tem } from '../sessao/permissao.guard';
 import { Sessao } from '../sessao/sessao';
 import { Atalhos, IR_PARA } from './atalhos';
 import { BuscaGlobal, ehAtalho } from './busca-global';
+import { Preferencias } from './preferencias';
 
 export interface Item {
   rota: string;
@@ -113,6 +114,7 @@ export const visiveis = (itens: Item[], perfil: PerfilResponse | null) =>
 export class Casca {
   readonly sessao = inject(Sessao);
   readonly naoLidas = inject(NaoLidas);
+  readonly preferencias = inject(Preferencias);
   private readonly gaveta = viewChild.required<MatSidenav>('gaveta');
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
@@ -150,6 +152,7 @@ export class Casca {
 
   /** Atalhos de teclado (docs/ux-ui/06 §3). A busca cuida do "/"; Esc é do próprio Material. */
   atalho(evento: KeyboardEvent): void {
+    if (!this.preferencias.atalhos()) return;
     if (this.dialog.openDialogs.length || !ehAtalho(evento, evento.key)) return;
     const depoisDoG = Date.now() - this.g < 1500;
     this.g = 0;

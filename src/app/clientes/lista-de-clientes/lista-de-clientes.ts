@@ -35,9 +35,12 @@ type Estado = 'carregando' | 'pronto' | 'erro' | 'sem-permissao';
 const TAMANHO_PADRAO = 20;
 
 /** Lista de clientes (HU13), especificada em docs/ux-ui/05-telas/clientes.md §1. Os filtros vivem na URL. */
+import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
+
 @Component({
   selector: 'app-lista-de-clientes',
   imports: [
+    DicaDeAtalho,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,

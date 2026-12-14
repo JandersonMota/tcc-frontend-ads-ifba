@@ -35,9 +35,12 @@ const ORDENAVEIS = ['numeroCnj', 'tribunal', 'status', 'dataDistribuicao', 'cada
 const CLIENTES_VISIVEIS = 2;
 
 /** Lista de processos (HU14), especificada em docs/ux-ui/05-telas/processos.md §1. Os filtros vivem na URL. */
+import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
+
 @Component({
   selector: 'app-lista-de-processos',
   imports: [
+    DicaDeAtalho,
     DatePipe,
     ReactiveFormsModule,
     RouterLink,

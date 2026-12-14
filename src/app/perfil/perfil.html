@@ -55,6 +55,22 @@
       </mat-button-toggle-group>
     </p>
     <p class="dica">Compacta mostra mais linhas por tela nas listas.</p>
+    <p class="preferencia">
+      <span id="rotulo-atalhos">Atalhos de teclado</span>
+      <mat-button-toggle-group
+        aria-labelledby="rotulo-atalhos"
+        [value]="preferencias.atalhos()"
+        (change)="preferencias.escolherAtalhos($event.value)"
+      >
+        <mat-button-toggle [value]="true">Ligados</mat-button-toggle>
+        <mat-button-toggle [value]="false">Desligados</mat-button-toggle>
+      </mat-button-toggle-group>
+    </p>
+    <p class="dica">
+      Teclas como <kbd>/</kbd> e <kbd>n</kbd> agem sozinhas fora dos campos. Desligue se usar
+      comando de voz.
+      <button mat-button type="button" (click)="verAtalhos()">Ver atalhos</button>
+    </p>
   </section>
 
   <button mat-stroked-button type="button" (click)="sessao.sair()">

@@ -13,6 +13,7 @@ import { STATUS_CONTRATO } from '../../compartilhado/rotulos';
 import { lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
 import { AbasDoFinanceiro } from '../abas';
+import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
 
 /** Vigente com o fim já passado aparece como Vencido. */
 export const situacaoDoContrato = (c: ContratoResponse) =>
@@ -32,6 +33,7 @@ const TAMANHO = 200;
 @Component({
   selector: 'app-contratos',
   imports: [
+    DicaDeAtalho,
     DatePipe,
     RouterLink,
     MatButtonModule,

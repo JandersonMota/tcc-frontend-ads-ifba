@@ -106,8 +106,8 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 | Leitura de Problem Details | Código `/problemas/<codigo>`, `campos`, `Retry-After` | ✅ | `nucleo/http/problema.ts` (`lerProblema`). Também lê o corpo que chega como texto: as operações sem resposta de sucesso (`DELETE`, `/desativar`) são geradas com `responseType: 'text'` |
 | Rótulos de enums | Valor da API → texto e família de cor | 🟨 | `compartilhado/rotulos.ts`: prioridade, situação do processo, da atividade, da conta e do contrato, tipo de audiência, estado civil, forma de pagamento e tipo de honorário. Falta o teste que falha quando a API traz um valor novo ([09 §5](09-implementacao-angular.md#5-testes)) |
 | Casca: cabeçalho e menu do usuário | Marca, nome, e-mail, Meu perfil, Sair, "Pular para o conteúdo" | ✅ | `nucleo/layout/casca.ts` |
-| Casca: menu lateral | Navegação entre seções, só com as que a pessoa pode ver | ✅ | `mat-sidenav` em `casca.html` (PR #49): seções e Configurações; abaixo de 600 px vira gaveta com o botão "Menu" e barra inferior (Painel, Atividades, Agenda). Não visto no celular |
-| Casca: busca global | "Cadê o processo do João?": clientes + processos em paralelo | ✅ | `nucleo/layout/busca-global.ts` (PR #48): até 5 de cada, cliente abre na aba Processos; atalho `/` |
+| Casca: menu lateral | Navegação entre seções, só com as que a pessoa pode ver | ✅ | `mat-sidenav` em `casca.html` (PR #49): seções e Configurações; abaixo de 600 px vira gaveta com o botão "Menu" e barra inferior (Painel, Atividades, Agenda); no computador, `Esc` não fecha o menu (`disableClose`). Não visto no celular |
+| Casca: busca global | "Cadê o processo do João?": clientes + processos em paralelo | ✅ | `nucleo/layout/busca-global.ts` (PR #48): até 5 de cada, cliente abre na aba Processos; atalho `/`, mostrado no campo |
 | Casca: sino de notificações | Contador de não lidas | ✅ | `notificacoes/nao-lidas.ts`; a casca atualiza a cada navegação, a cada 60 s com a aba visível e ao voltar à aba (PRs #25 e #50) |
 | Casca: trilha (breadcrumb) | "Clientes › Ana Souza" nas fichas | ✅ | Local em cada ficha e formulário (`<nav class="trilha">`), que já sabem o nome do registro |
 | Guard de permissão | Rota sem permissão → página "sem acesso" | ✅ | `nucleo/sessao/permissao.guard.ts` (PR #46): `canActivateChild` com uma tabela de prefixos, as mesmas regras do menu. Confere só a permissão de **ver** a seção |
@@ -177,7 +177,7 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 | HU | HU07 (Sair) |
 | Código | `src/app/nucleo/layout/casca.ts`, `casca.html`, `casca.scss`, `busca-global.ts`, `titulo.ts`, `preferencias.ts` |
 | API | `consultarPerfil` (`GET /api/perfil`, guardado em `Sessao.perfil`); `sair` (`POST /api/autenticacao/sair`); `contarNaoLidas`; `listarCliente` e `listarProcesso` (busca) |
-| Conteúdo | Link "Pular para o conteúdo"; cabeçalho fixo com a marca, a busca global, o sino e o menu do usuário (nome; e-mail; Meu perfil; Sair); menu lateral com as seções e as Configurações, filtrado por permissão; no celular, gaveta e barra inferior; `<main id="conteudo">` com largura máxima de 1.200 px |
+| Conteúdo | Link "Pular para o conteúdo"; cabeçalho fixo com a marca, a busca global, o sino e o menu do usuário (nome; e-mail; Meu perfil; Atalhos de teclado, só a partir de 600 px; Sair); menu lateral com as seções e as Configurações, filtrado por permissão; no celular, gaveta e barra inferior; `<main id="conteudo">` com largura máxima de 1.200 px |
 | PR | #9 (casca), #48 (busca), #49 (menu lateral), #50 (sino a cada 60 s), #51 (título) |
 
 **Pendências:** ver o layout no celular (cabeçalho com a busca e a barra inferior sobre rodapés fixos) e o atalho `?` (D12).
@@ -613,7 +613,7 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 | D09 | Parcelar | T20, T22 | `parcelarReceber`/`Pagar` | Prévia ao vivo com a regra da API (centavos na 1ª parcela, vencimento mensal); botão "Criar N contas" |
 | D10 | Estornar pagamento | T21, T23 | `estornarPagamentoDaContaReceber`/`Pagar` | Explica que a receita/despesa sai do caixa e a conta volta a ficar em aberto |
 | D11 | Trocar grupo do usuário | T34 | `trocarGrupo` | Mostra o que a pessoa ganha e perde; vale no próximo login |
-| D12 | Atalhos de teclado | Casca | — | Abre com `?` ([06 §3](06-acessibilidade.md#3-atalhos-de-teclado-para-usuários-frequentes)) |
+| D12 | Atalhos de teclado | Casca, Meu perfil | — | Abre com `?`, pelo menu da conta ou por [Ver atalhos] em Meu perfil; desligável em Preferências. Os botões "Novo…" mostram "Atalho: N" (`compartilhado/dica-de-atalho.ts`) ([06 §3](06-acessibilidade.md#3-atalhos-de-teclado-para-usuários-frequentes)) |
 | D13 | Sair sem salvar | Formulários | — | "Descartar alterações?" com [Continuar editando] em foco |
 | D14 | Nova categoria (atalho) | T24 | `criarCategoria` | Sem sair do formulário da conta |
 

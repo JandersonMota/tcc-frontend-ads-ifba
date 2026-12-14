@@ -9,6 +9,7 @@ import { listarUsuario } from '../../api/fn/usuarios/listar-usuario';
 import { UsuarioResponse } from '../../api/models/usuario-response';
 import { lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
+import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
 
 /**
  * Usuários (T34, docs/ux-ui/05-telas/configuracoes.md §2): quem acessa o escritório.
@@ -16,7 +17,7 @@ import { Sessao } from '../../nucleo/sessao/sessao';
  */
 @Component({
   selector: 'app-usuarios',
-  imports: [MatButtonModule, MatIconModule, RouterLink],
+  imports: [DicaDeAtalho, MatButtonModule, MatIconModule, RouterLink],
   templateUrl: './usuarios.html',
   styleUrl: './usuarios.scss',
 })

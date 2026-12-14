@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { CHAVE_TABELAS, CHAVE_TEMA, Preferencias } from './preferencias';
+import { CHAVE_ATALHOS, CHAVE_TABELAS, CHAVE_TEMA, Preferencias } from './preferencias';
 
 describe('Preferencias', () => {
   const html = document.documentElement.classList;
   afterEach(() => {
     localStorage.removeItem(CHAVE_TEMA);
     localStorage.removeItem(CHAVE_TABELAS);
+    localStorage.removeItem(CHAVE_ATALHOS);
     html.remove('claro', 'escuro', 'compacta');
   });
 
@@ -33,5 +34,13 @@ describe('Preferencias', () => {
     expect(localStorage.getItem(CHAVE_TABELAS)).toBe('compacta');
     preferencias.escolherTabelas('confortavel');
     expect(html.contains('compacta')).toBe(false);
+  });
+
+  it('atalhos começam ligados e a escolha fica guardada', () => {
+    const preferencias = TestBed.inject(Preferencias);
+    expect(preferencias.atalhos()).toBe(true);
+    preferencias.escolherAtalhos(false);
+    expect(preferencias.atalhos()).toBe(false);
+    expect(localStorage.getItem(CHAVE_ATALHOS)).toBe('desligados');
   });
 });

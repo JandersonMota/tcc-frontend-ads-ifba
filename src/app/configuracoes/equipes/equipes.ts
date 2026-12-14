@@ -14,6 +14,7 @@ import { confirmar } from '../../compartilhado/confirmacao';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
 import { DadosEquipeForm, EquipeForm } from './equipe-form';
+import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
 
 /** "Ana Souza" → "AS". */
 export const iniciais = (nome: string) =>
@@ -28,7 +29,7 @@ export const iniciais = (nome: string) =>
 /** Equipes (T36, HU28, docs/ux-ui/05-telas/configuracoes.md §4). Só leitura sem EQUIPE_GERENCIAR. */
 @Component({
   selector: 'app-equipes',
-  imports: [MatButtonModule, MatIconModule],
+  imports: [DicaDeAtalho, MatButtonModule, MatIconModule],
   templateUrl: './equipes.html',
   styleUrl: './equipes.scss',
 })
