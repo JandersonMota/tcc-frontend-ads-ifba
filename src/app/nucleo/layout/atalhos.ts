@@ -20,13 +20,13 @@ export const IR_PARA: Record<string, string> = {
       <dl>
         <dt><kbd>/</kbd></dt>
         <dd>Buscar clientes e processos</dd>
-        <dt><kbd>g</kbd> depois <kbd>p</kbd></dt>
+        <dt><kbd>g</kbd> + <kbd>p</kbd></dt>
         <dd>Ir para o Painel</dd>
-        <dt><kbd>g</kbd> depois <kbd>c</kbd></dt>
+        <dt><kbd>g</kbd> + <kbd>c</kbd></dt>
         <dd>Ir para Clientes</dd>
-        <dt><kbd>g</kbd> depois <kbd>a</kbd></dt>
+        <dt><kbd>g</kbd> + <kbd>a</kbd></dt>
         <dd>Ir para Atividades</dd>
-        <dt><kbd>g</kbd> depois <kbd>f</kbd></dt>
+        <dt><kbd>g</kbd> + <kbd>f</kbd></dt>
         <dd>Ir para o Financeiro</dd>
         <dt><kbd>n</kbd></dt>
         <dd>"Novo…" da lista aberta</dd>
