@@ -26,7 +26,7 @@ import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
 
 /**
  * Grupos e permissões (T35, HU09, docs/ux-ui/05-telas/configuracoes.md §3).
- * Quem tem USUARIO_GERENCIAR sem ser proprietário vê só os nomes: o detalhe é do proprietário.
+ * Quem tem USUARIO_EDITAR sem ser proprietário vê só os nomes: o detalhe é do proprietário.
  */
 @Component({
   selector: 'app-grupos',

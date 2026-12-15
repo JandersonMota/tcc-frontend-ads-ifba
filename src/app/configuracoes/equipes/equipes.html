@@ -1,6 +1,6 @@
 <div class="topo">
   <h1>Equipes</h1>
-  @if (estado() === 'pronto' && sessao.pode('EQUIPE_GERENCIAR')) {
+  @if (estado() === 'pronto' && sessao.pode('EQUIPE_CRIAR')) {
     <button mat-flat-button type="button" data-atalho="n" (click)="abrir()">
       <mat-icon aria-hidden="true">group_add</mat-icon>
       Nova equipe
@@ -40,24 +40,28 @@
         <li>
           <div class="cabeca">
             <h2>{{ e.nome }}</h2>
-            @if (sessao.pode('EQUIPE_GERENCIAR')) {
+            @if (sessao.pode('EQUIPE_EDITAR') || sessao.pode('EQUIPE_EXCLUIR')) {
               <div>
-                <button
-                  mat-icon-button
-                  type="button"
-                  [attr.aria-label]="'Editar a equipe ' + e.nome"
-                  (click)="abrir(e)"
-                >
-                  <mat-icon aria-hidden="true">edit</mat-icon>
-                </button>
-                <button
-                  mat-icon-button
-                  type="button"
-                  [attr.aria-label]="'Excluir a equipe ' + e.nome"
-                  (click)="excluir(e)"
-                >
-                  <mat-icon aria-hidden="true">delete</mat-icon>
-                </button>
+                @if (sessao.pode('EQUIPE_EDITAR')) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [attr.aria-label]="'Editar a equipe ' + e.nome"
+                    (click)="abrir(e)"
+                  >
+                    <mat-icon aria-hidden="true">edit</mat-icon>
+                  </button>
+                }
+                @if (sessao.pode('EQUIPE_EXCLUIR')) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [attr.aria-label]="'Excluir a equipe ' + e.nome"
+                    (click)="excluir(e)"
+                  >
+                    <mat-icon aria-hidden="true">delete</mat-icon>
+                  </button>
+                }
               </div>
             }
           </div>

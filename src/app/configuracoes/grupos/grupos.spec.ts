@@ -24,7 +24,11 @@ describe('matriz de permissões', () => {
       ...l.outras.map(([c]) => c),
     ]).filter(Boolean);
     expect(new Set(codigos).size).toBe(codigos.length);
-    expect(codigos.length).toBe(23);
+    expect(codigos.length).toBe(26);
+    // Criar, editar e excluir ficam nas colunas, nunca repetidos em "Outras".
+    for (const recurso of ['Equipes', 'Usuários']) {
+      expect(MATRIZ.find((l) => l.recurso === recurso)?.outras).toEqual([]);
+    }
   });
 
   it('marca o Ver junto e desmarca a linha ao tirar o Ver', () => {
@@ -55,7 +59,7 @@ describe('Grupos', () => {
       email: 'h@x.br',
       escritorioId: 'e1',
       proprietario,
-      permissoes: ['USUARIO_GERENCIAR'],
+      permissoes: ['USUARIO_EDITAR'],
     });
   }
 

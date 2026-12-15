@@ -29,8 +29,15 @@ export const AREAS: [string, [string, string][]][] = [
       ['ATIVIDADE_DELEGAR', 'delegar'],
     ],
   ],
-  // Ver as equipes vem de ATIVIDADE_VISUALIZAR; o resto é um só código no backend.
-  ['Equipes', [['EQUIPE_GERENCIAR', 'criar · editar · excluir · definir os membros']]],
+  // Ver as equipes vem de ATIVIDADE_VISUALIZAR.
+  [
+    'Equipes',
+    [
+      ['EQUIPE_CRIAR', 'criar'],
+      ['EQUIPE_EDITAR', 'editar · definir os membros'],
+      ['EQUIPE_EXCLUIR', 'excluir'],
+    ],
+  ],
   [
     'Financeiro',
     [
@@ -45,7 +52,9 @@ export const AREAS: [string, [string, string][]][] = [
     'Usuários',
     [
       ['USUARIO_VISUALIZAR', 'ver'],
-      ['USUARIO_GERENCIAR', 'criar · editar · trocar o grupo · desativar'],
+      ['USUARIO_CRIAR', 'criar'],
+      // Usuário não é excluído: desativar faz parte de editar, como em Clientes.
+      ['USUARIO_EDITAR', 'editar · trocar o grupo · desativar'],
     ],
   ],
   ['Auditoria', [['AUDITORIA_VISUALIZAR', 'ver']]],

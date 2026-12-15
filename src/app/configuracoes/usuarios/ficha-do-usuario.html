@@ -38,7 +38,7 @@
         <span class="selo">Proprietário</span>
       }
     </h1>
-    @if (sessao.pode('USUARIO_GERENCIAR')) {
+    @if (sessao.pode('USUARIO_EDITAR')) {
       <a mat-stroked-button [routerLink]="['/configuracoes/usuarios', u.id, 'editar']">
         <mat-icon aria-hidden="true">edit</mat-icon>
         Editar

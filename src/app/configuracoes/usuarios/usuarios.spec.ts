@@ -47,7 +47,7 @@ describe('Usuários', () => {
       email: 'h@x.br',
       escritorioId: 'e1',
       proprietario: true,
-      permissoes: ['USUARIO_VISUALIZAR', 'USUARIO_GERENCIAR'],
+      permissoes: ['USUARIO_VISUALIZAR', 'USUARIO_CRIAR', 'USUARIO_EDITAR'],
     });
   });
 

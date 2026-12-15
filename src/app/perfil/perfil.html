@@ -11,7 +11,7 @@
       <span>{{ escritorio() }}</span>
     }
   </p>
-  @if (!sessao.pode('USUARIO_GERENCIAR')) {
+  @if (!sessao.pode('USUARIO_EDITAR')) {
     <p class="dica">Para alterar seus dados, fale com o proprietário do escritório.</p>
   }
 
