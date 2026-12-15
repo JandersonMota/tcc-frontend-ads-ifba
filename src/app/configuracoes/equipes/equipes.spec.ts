@@ -61,7 +61,7 @@ describe('Equipes', () => {
     sessao(permissoes);
   }
 
-  it('lista com membros e, sem EQUIPE_GERENCIAR, só lê', async () => {
+  it('lista com membros e, sem EQUIPE_CRIAR, _EDITAR e _EXCLUIR, só lê', async () => {
     preparar(['ATIVIDADE_VISUALIZAR']);
     const tela = TestBed.createComponent(Equipes);
     await esperar();
@@ -76,9 +76,22 @@ describe('Equipes', () => {
     ).toBeNull();
   });
 
+  it('com só EQUIPE_EDITAR, edita mas não cria nem exclui', async () => {
+    preparar(['ATIVIDADE_VISUALIZAR', 'EQUIPE_EDITAR']);
+    const tela = TestBed.createComponent(Equipes);
+    await esperar();
+    http.expectOne((r) => r.url.endsWith('/api/equipes')).flush([equipe]);
+    await esperar();
+    tela.detectChanges();
+    const el = tela.nativeElement as HTMLElement;
+    expect(el.querySelector('[aria-label="Editar a equipe Contencioso"]')).not.toBeNull();
+    expect(el.querySelector('[aria-label="Excluir a equipe Contencioso"]')).toBeNull();
+    expect(el.textContent).not.toContain('Nova equipe');
+  });
+
   it('exclui depois de confirmar', async () => {
     const dialogo = { open: vi.fn(() => ({ afterClosed: () => of('confirmar') })) };
-    preparar(['ATIVIDADE_VISUALIZAR', 'EQUIPE_GERENCIAR'], dialogo);
+    preparar(['ATIVIDADE_VISUALIZAR', 'EQUIPE_EXCLUIR'], dialogo);
     const tela = TestBed.createComponent(Equipes);
     await esperar();
     http.expectOne((r) => r.url.endsWith('/api/equipes')).flush([equipe]);

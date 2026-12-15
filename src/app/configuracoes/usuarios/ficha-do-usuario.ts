@@ -60,7 +60,7 @@ export class FichaDoUsuario {
   });
   /** O proprietário não troca de grupo nem é desativado (HU10). */
   readonly gerenciavel = computed(
-    () => this.sessao.pode('USUARIO_GERENCIAR') && !this.usuario()?.proprietario,
+    () => this.sessao.pode('USUARIO_EDITAR') && !this.usuario()?.proprietario,
   );
 
   constructor() {
@@ -76,7 +76,7 @@ export class FichaDoUsuario {
       await this.sessao.carregarPerfil();
       const [usuario, grupos] = await Promise.all([
         this.api.invoke(buscarUsuario, { id: this.id() }),
-        this.sessao.pode('USUARIO_GERENCIAR')
+        this.sessao.pode('USUARIO_EDITAR')
           ? this.api.invoke(listarGrupo).catch(() => [])
           : Promise.resolve([]),
       ]);

@@ -89,11 +89,15 @@ export function ehAtalho(evento: KeyboardEvent, tecla = '/'): boolean {
     </mat-autocomplete>
   `,
   styles: `
+    :host {
+      flex: 0 1 320px;
+      min-width: 0;
+    }
     .caixa {
       display: flex;
       align-items: center;
       gap: 4px;
-      width: min(320px, 40vw);
+      width: 100%;
       height: 36px;
       padding: 0 8px;
       border: 1px solid var(--jd-borda);

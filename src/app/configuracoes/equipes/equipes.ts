@@ -26,7 +26,7 @@ export const iniciais = (nome: string) =>
     .join('')
     .toUpperCase();
 
-/** Equipes (T36, HU28, docs/ux-ui/05-telas/configuracoes.md §4). Só leitura sem EQUIPE_GERENCIAR. */
+/** Equipes (T36, HU28, docs/ux-ui/05-telas/configuracoes.md §4). Criar, editar e excluir seguem EQUIPE_CRIAR, _EDITAR e _EXCLUIR. */
 @Component({
   selector: 'app-equipes',
   imports: [DicaDeAtalho, MatButtonModule, MatIconModule],

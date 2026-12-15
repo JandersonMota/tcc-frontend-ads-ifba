@@ -27,7 +27,7 @@ export class Usuarios {
 
   readonly estado = signal<'carregando' | 'pronto' | 'erro' | 'sem-permissao'>('carregando');
   readonly usuarios = signal<UsuarioResponse[]>([]);
-  /** Nome do grupo por id; vazio para quem não tem USUARIO_GERENCIAR (a API recusa a lista). */
+  /** Nome do grupo por id; vazio sem USUARIO_CRIAR nem USUARIO_EDITAR (a API recusa a lista). */
   readonly grupos = signal(new Map<string, string>());
   readonly limite = signal<number | null>(null);
   readonly ativos = computed(() => this.usuarios().filter((u) => u.ativo).length);
@@ -43,7 +43,7 @@ export class Usuarios {
       await this.sessao.carregarPerfil();
       const [pagina, grupos, escritorio] = await Promise.all([
         this.api.invoke(listarUsuario, { size: 100, sort: ['nome,asc'] }),
-        this.sessao.pode('USUARIO_GERENCIAR')
+        this.sessao.pode('USUARIO_CRIAR') || this.sessao.pode('USUARIO_EDITAR')
           ? this.api.invoke(listarGrupo).catch(() => [])
           : Promise.resolve([]),
         this.api.invoke(consultarEscritorio).catch(() => null),

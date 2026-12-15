@@ -59,7 +59,7 @@ O frontend **nunca** mostra o valor cru do enum. Os rótulos ficam num único ar
 | Formato de exportação | `CSV` → CSV (abre no Excel) · `JSON` → JSON (para sistemas) |
 | Status da solicitação | `PENDENTE` → Na fila · `EM_ANDAMENTO` → Gerando… · `CONCLUIDA` → Pronto · `FALHOU` → Falhou · `EXPIRADA` → Expirado |
 
-**Permissões** (perfil, grupos): `*_VISUALIZAR` → ver · `*_CRIAR` → cadastrar/criar/registrar · `*_EDITAR` → editar · `*_EXCLUIR` → excluir · `ATIVIDADE_DELEGAR` → delegar · `FINANCEIRO_PAGAMENTO_REGISTRAR` → registrar pagamentos · `USUARIO_GERENCIAR` / `EQUIPE_GERENCIAR` → gerenciar · `DASHBOARD_VISUALIZAR` → ver o painel · `AUDITORIA_VISUALIZAR` → ver a auditoria.
+**Permissões** (perfil, grupos): `*_VISUALIZAR` → ver · `*_CRIAR` → cadastrar/criar/registrar · `*_EDITAR` → editar · `*_EXCLUIR` → excluir · `ATIVIDADE_DELEGAR` → delegar · `FINANCEIRO_PAGAMENTO_REGISTRAR` → registrar pagamentos · `EQUIPE_EDITAR` → editar · definir os membros · `USUARIO_EDITAR` → editar · trocar o grupo · desativar · `DASHBOARD_VISUALIZAR` → ver o painel · `AUDITORIA_VISUALIZAR` → ver a auditoria.
 
 ## 4. Catálogo de mensagens de erro
 

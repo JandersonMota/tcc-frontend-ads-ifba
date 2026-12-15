@@ -44,29 +44,32 @@ Grupos                                                    [+ Novo grupo]
 Proprietário (padrão, protegido) · Gerente (padrão) · Advogado (padrão) · Estagiário (padrão) · Usuário (padrão) · Secretaria
 
 Grupo: Gerente                                         [Salvar alterações]
-┌──────────────┬───────────┬───────┬────────┬─────────┬───────────────────────────────────────────────┐
-│ Recurso      │ Ver       │ Criar │ Editar │ Excluir │ Outras                                        │
-├──────────────┼───────────┼───────┼────────┼─────────┼───────────────────────────────────────────────┤
-│ Clientes     │    ☑      │  ☑    │   ☑    │   ☐     │                                               │
-│ Atividades   │    ☑      │  ☑    │   ☑    │   ☐     │ ☑ Delegar                                     │
-│ Financeiro   │    ☑      │  ☑    │   ☑    │   ☐     │ ☑ Registrar pagamento                         │
-│ Equipes      │           │       │        │         │ ☑ Criar, editar, excluir e definir os membros │
-│ Usuários     │    ☑      │       │        │         │ ☐ Criar, editar, trocar o grupo e desativar   │
-│ Painel       │    ☑      │       │        │         │                                               │
-│ Auditoria    │    ☐      │       │        │         │                                               │
-└──────────────┴───────────┴───────┴────────┴─────────┴───────────────────────────────────────────────┘
+┌──────────────┬───────────┬───────┬────────┬─────────┬───────────────────────┐
+│ Recurso      │ Ver       │ Criar │ Editar │ Excluir │ Outras                │
+├──────────────┼───────────┼───────┼────────┼─────────┼───────────────────────┤
+│ Clientes     │    ☑      │  ☑    │   ☑    │   ☐     │                       │
+│ Atividades   │    ☑      │  ☑    │   ☑    │   ☐     │ ☑ Delegar             │
+│ Financeiro   │    ☑      │  ☑    │   ☑    │   ☐     │ ☑ Registrar pagamento │
+│ Equipes      │           │  ☑    │   ☑    │   ☑     │                       │
+│ Usuários     │    ☑      │  ☐    │   ☐    │         │                       │
+│ Painel       │    ☑      │       │        │         │                       │
+│ Auditoria    │    ☐      │       │        │         │                       │
+└──────────────┴───────────┴───────┴────────┴─────────┴───────────────────────┘
+Equipes não têm Ver: quem vê as atividades vê as equipes. Em Usuários, Editar inclui
+trocar o grupo, desativar e reativar.
 3 alterações não salvas · Afeta 2 usuários, a partir do próximo login.
 ```
 
 - **Matriz recursos × ações.** É o modelo mental de "quem pode o quê" e reproduz o wireframe do `doc-mvp`. Cada checkbox tem um nome acessível completo ("Financeiro: excluir").
 - **Dependências viram restrições:** marcar "Criar", "Editar" ou "Excluir" marca "Ver" automaticamente, e desmarcar "Ver" desmarca as outras, com uma dica explicando ("Para criar, é preciso poder ver"). Isso impede combinações sem sentido.
+- **Cada ação na sua coluna.** Equipes e Usuários têm uma permissão por ação (`EQUIPE_CRIAR`, `_EDITAR`, `_EXCLUIR`; `USUARIO_CRIAR`, `_EDITAR`), como os demais recursos, e "Outras" fica só para o que não é ver, criar, editar ou excluir (Nielsen 4: consistência). Equipes não têm Ver porque ver as equipes vem de `ATIVIDADE_VISUALIZAR`. Usuários não têm Excluir porque usuário nunca é apagado: desativar e reativar fazem parte de Editar, como em Clientes.
 - **Rodapé com impacto:** quantas alterações estão pendentes e **quantos usuários serão afetados**. Isso transforma uma ação abstrata em consequência concreta.
 - **O grupo Proprietário** fica somente leitura, com cadeado e a dica "O grupo do proprietário tem todas as permissões e não pode ser alterado." (422 `grupo-proprietario-protegido`).
 - **Excluir grupo com usuários** → [04 §4](../04-padroes-de-interacao.md#4-ações-destrutivas-e-reversão).
 
 ## 4. Equipes (HU28)
 
-Lista de equipes com nome, descrição e membros (avatares + contagem). A tela de edição tem nome, descrição e **membros por autocomplete multisseleção** (só usuários ativos). Sem `EQUIPE_GERENCIAR`, é somente leitura. A dica explica o uso: "Atividades delegadas a uma equipe ficam numa fila que qualquer membro pode assumir."
+Lista de equipes com nome, descrição e membros (avatares + contagem). A tela de edição tem nome, descrição e **membros por autocomplete multisseleção** (só usuários ativos). Os botões seguem a permissão de cada ação: [Nova equipe] com `EQUIPE_CRIAR`, editar (inclusive os membros) com `EQUIPE_EDITAR` e excluir com `EQUIPE_EXCLUIR`. Sem nenhuma delas, é somente leitura. A dica explica o uso: "Atividades delegadas a uma equipe ficam numa fila que qualquer membro pode assumir."
 
 ## 5. Categorias e centros de custo (HU31)
 

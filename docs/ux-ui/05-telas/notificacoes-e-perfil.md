@@ -53,4 +53,4 @@ Teclas como / e n agem sozinhas fora dos campos. Desligue se usar comando de voz
 - **Permissões em linguagem natural,** não em códigos (`CLIENTE_CRIAR` → "cadastrar"). Responde "por que não consigo X?" sem precisar de suporte (Nielsen 10: ajuda e documentação no ponto de uso).
 - **As preferências** são locais (`localStorage`), por navegador, e se aplicam na hora (sem botão salvar). Mudanças pequenas e reversíveis dispensam confirmação.
 - **Atalhos de teclado** começam ligados. Desligados, nenhuma tecla única age e as dicas de atalho somem (WCAG 2.1.4, [06 §3](../06-acessibilidade.md#3-atalhos-de-teclado-para-usuários-frequentes)). [Ver atalhos] abre a mesma lista do `?`.
-- **Editar o próprio nome e e-mail:** pela API atual, só quem tem `USUARIO_GERENCIAR` consegue. Para os demais, o perfil é somente leitura, com a dica "Para alterar seus dados, fale com o proprietário do escritório."
+- **Editar o próprio nome e e-mail:** pela API atual, só quem tem `USUARIO_EDITAR` consegue. Para os demais, o perfil é somente leitura, com a dica "Para alterar seus dados, fale com o proprietário do escritório."

@@ -1,6 +1,6 @@
 <div class="topo">
   <h1>Usuários</h1>
-  @if (estado() === 'pronto' && sessao.pode('USUARIO_GERENCIAR')) {
+  @if (estado() === 'pronto' && sessao.pode('USUARIO_CRIAR')) {
     @if (noLimite()) {
       <button mat-flat-button type="button" disabled>
         <mat-icon aria-hidden="true">person_add</mat-icon>
@@ -33,7 +33,7 @@
     </div>
   }
   @case ('pronto') {
-    @if (noLimite() && sessao.pode('USUARIO_GERENCIAR')) {
+    @if (noLimite() && sessao.pode('USUARIO_CRIAR')) {
       <p class="faixa" role="status">
         <mat-icon aria-hidden="true">info</mat-icon>
         O plano permite {{ limite() }} usuários ativos. Para cadastrar outro usuário, desative um

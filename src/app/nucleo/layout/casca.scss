@@ -10,6 +10,18 @@
   background: var(--jd-superficie);
   border-bottom: 1px solid var(--jd-divisoria);
 }
+@media (max-width: 599.98px) {
+  .cabecalho {
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .usuario {
+    min-width: 0;
+  }
+  .cabecalho .sino {
+    margin-left: 16px;
+  }
+}
 .marca {
   font-size: 1.25rem;
   font-weight: 600;
@@ -25,6 +37,8 @@
 }
 .sino {
   position: relative;
+  /* gap + margem = 20px, o raio do botão (40px), longe da caixa de busca */
+  margin-left: 12px;
 }
 .contagem {
   position: absolute;
