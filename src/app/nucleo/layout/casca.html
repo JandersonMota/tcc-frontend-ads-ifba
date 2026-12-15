@@ -1,9 +1,14 @@
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="cabecalho">
   @if (estreito()) {
-    <button mat-button type="button" class="abrir-menu" (click)="gaveta.toggle()">
+    <button
+      mat-icon-button
+      type="button"
+      class="abrir-menu"
+      aria-label="Menu"
+      (click)="gaveta.toggle()"
+    >
       <mat-icon aria-hidden="true">menu</mat-icon>
-      Menu
     </button>
   }
   <a class="marca" routerLink="/painel">Juridora</a>
