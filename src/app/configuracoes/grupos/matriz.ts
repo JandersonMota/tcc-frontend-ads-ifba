@@ -47,6 +47,7 @@ export const MATRIZ: Linha[] = [
     outras: [
       ['USUARIO_GRUPO_TROCAR', 'Trocar o grupo'],
       ['USUARIO_DESATIVAR', 'Desativar'],
+      ['USUARIO_PERMISSOES_CONFIGURAR', 'Grupos e permissões'],
     ],
   },
   { recurso: 'Painel', ver: 'DASHBOARD_VISUALIZAR', outras: [] },

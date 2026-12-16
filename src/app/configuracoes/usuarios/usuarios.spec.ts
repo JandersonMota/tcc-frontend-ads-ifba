@@ -53,6 +53,7 @@ describe('Usuários', () => {
         'USUARIO_EDITAR',
         'USUARIO_GRUPO_TROCAR',
         'USUARIO_DESATIVAR',
+        'USUARIO_PERMISSOES_CONFIGURAR',
       ],
     });
   });
@@ -143,6 +144,7 @@ describe('Usuários', () => {
     await esperar();
 
     const c = tela.componentInstance;
+    expect(c.podeConfigurarPermissoes()).toBe(true);
     void c.trocarGrupo();
     await esperar();
     const dados = dialog.open.mock.calls[0][1].data;
@@ -180,7 +182,7 @@ describe('Usuários', () => {
     expect(texto).not.toContain('Desativar');
   });
 
-  it('não oferece trocar o próprio grupo nem se desativar', async () => {
+  it('não oferece trocar o próprio grupo, se desativar nem mexer nas próprias permissões', async () => {
     const sessao = TestBed.inject(Sessao);
     sessao.perfil.set({ ...sessao.perfil()!, id: 'u1', proprietario: false });
     const tela = TestBed.createComponent(FichaDoUsuario);
@@ -193,6 +195,7 @@ describe('Usuários', () => {
     tela.detectChanges();
     expect(tela.componentInstance.podeTrocarGrupo()).toBe(false);
     expect(tela.componentInstance.podeDesativar()).toBe(false);
+    expect(tela.componentInstance.podeConfigurarPermissoes()).toBe(false);
     const texto = tela.nativeElement.textContent as string;
     expect(texto).not.toContain('Trocar grupo');
     expect(texto).not.toContain('Desativar');

@@ -1,6 +1,6 @@
 <div class="topo">
   <h1>Grupos e permissões</h1>
-  @if (estado() === 'pronto' && proprietario()) {
+  @if (estado() === 'pronto' && podeConfigurar()) {
     <button mat-flat-button type="button" data-atalho="n" (click)="novo()">
       <mat-icon aria-hidden="true">add</mat-icon>
       Novo grupo
@@ -26,7 +26,7 @@
     </div>
   }
   @case ('pronto') {
-    @if (!proprietario()) {
+    @if (!podeConfigurar()) {
       <ul class="somente-leitura">
         @for (g of grupos(); track g.id) {
           <li>
@@ -38,7 +38,7 @@
         }
       </ul>
       <p class="secundario">
-        Só o proprietário do escritório vê e altera as permissões dos grupos.
+        Só quem tem a permissão Grupos e permissões vê e altera as permissões dos grupos.
       </p>
     } @else {
       <div class="lista" role="group" aria-label="Grupos">
@@ -108,7 +108,7 @@
                       @if (l[c[0]]; as codigo) {
                         <mat-checkbox
                           [checked]="marcadas().has(codigo)"
-                          [disabled]="protegido()"
+                          [disabled]="protegido() || !sessao.pode(codigo)"
                           [aria-label]="l.recurso + ': ' + c[1].toLowerCase()"
                           (change)="alternar(l, codigo, $event.checked)"
                         />
@@ -119,7 +119,7 @@
                     @for (o of l.outras; track o[0]) {
                       <mat-checkbox
                         [checked]="marcadas().has(o[0])"
-                        [disabled]="protegido()"
+                        [disabled]="protegido() || !sessao.pode(o[0])"
                         [aria-label]="l.recurso + ': ' + o[1].toLowerCase()"
                         (change)="alternar(l, o[0], $event.checked)"
                         >{{ o[1] }}</mat-checkbox
@@ -138,6 +138,12 @@
             Equipes não têm Ver: quem vê as atividades vê as equipes. Em Usuários, Desativar inclui
             reativar.
           </p>
+          @if (!proprietario() && !protegido()) {
+            <p class="secundario">
+              Você só pode marcar ou desmarcar as permissões que você tem; as outras ficam
+              bloqueadas.
+            </p>
+          }
 
           @if (!protegido()) {
             <div class="rodape">

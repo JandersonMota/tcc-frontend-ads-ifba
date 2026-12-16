@@ -17,6 +17,10 @@ describe('permissaoGuard', () => {
     expect(exigida('/configuracoes/financeiro')).toBe('FINANCEIRO_VISUALIZAR');
     expect(exigida('/financeiro/a-receber')).toBe('FINANCEIRO_VISUALIZAR');
     expect(exigida('/configuracoes/dados')).toBe('PROPRIETARIO');
+    expect(exigida('/configuracoes/grupos')).toEqual([
+      'USUARIO_GRUPO_TROCAR',
+      'USUARIO_PERMISSOES_CONFIGURAR',
+    ]);
     expect(exigida('/clientesx')).toBeUndefined();
     expect(exigida('/painel')).toBeUndefined();
     expect(exigida('/configuracoes/escritorio')).toBeUndefined();

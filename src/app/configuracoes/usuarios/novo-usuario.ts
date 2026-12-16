@@ -88,7 +88,7 @@ export class NovoUsuario implements OnInit {
       } else {
         const grupos = (await this.api.invoke(listarGrupo)).filter((g) => !ehDoProprietario(g));
         this.grupos.set(grupos);
-        if (this.sessao.perfil()?.proprietario) void this.carregarPermissoes(grupos);
+        if (this.sessao.pode('USUARIO_PERMISSOES_CONFIGURAR')) void this.carregarPermissoes(grupos);
       }
       this.estado.set('pronto');
     } catch {

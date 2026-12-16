@@ -20,8 +20,8 @@ export interface Item {
   rota: string;
   rotulo: string;
   icone: string;
-  /** Permissão para ver; sem ela o item some. Ausente: todo usuário logado vê. */
-  permissao?: string;
+  /** Permissão para ver (com uma lista, basta uma); sem ela o item some. Ausente: todo usuário logado vê. */
+  permissao?: string | string[];
 }
 
 /** Menu lateral (docs/ux-ui/02 §2); as permissões são as do permissaoGuard. */
@@ -56,7 +56,7 @@ export const CONFIGURACOES: Item[] = [
     rota: '/configuracoes/grupos',
     rotulo: 'Grupos e permissões',
     icone: 'admin_panel_settings',
-    permissao: 'USUARIO_GRUPO_TROCAR',
+    permissao: ['USUARIO_GRUPO_TROCAR', 'USUARIO_PERMISSOES_CONFIGURAR'],
   },
   {
     rota: '/configuracoes/equipes',

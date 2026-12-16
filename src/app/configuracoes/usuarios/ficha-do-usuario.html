@@ -53,7 +53,7 @@
     </span>
   </p>
 
-  @if (sessao.perfil()?.proprietario && !u.proprietario) {
+  @if (podeConfigurarPermissoes()) {
     <mat-tab-group mat-stretch-tabs="false" animationDuration="0">
       <mat-tab label="Dados"><ng-container [ngTemplateOutlet]="dados" /></mat-tab>
       <mat-tab label="Permissões">

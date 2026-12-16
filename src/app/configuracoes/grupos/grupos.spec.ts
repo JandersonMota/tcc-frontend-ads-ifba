@@ -24,13 +24,14 @@ describe('matriz de permissões', () => {
       ...l.outras.map(([c]) => c),
     ]).filter(Boolean);
     expect(new Set(codigos).size).toBe(codigos.length);
-    expect(codigos.length).toBe(29);
+    expect(codigos.length).toBe(30);
     expect(MATRIZ.find((l) => l.recurso === 'Equipes')?.outras).toEqual([
       ['EQUIPE_MEMBROS_DEFINIR', 'Definir os membros'],
     ]);
     expect(MATRIZ.find((l) => l.recurso === 'Usuários')?.outras).toEqual([
       ['USUARIO_GRUPO_TROCAR', 'Trocar o grupo'],
       ['USUARIO_DESATIVAR', 'Desativar'],
+      ['USUARIO_PERMISSOES_CONFIGURAR', 'Grupos e permissões'],
     ]);
   });
 
@@ -46,7 +47,19 @@ describe('Grupos', () => {
   let http: HttpTestingController;
   let dialog: { open: ReturnType<typeof vi.fn> };
 
-  function preparar(proprietario: boolean) {
+  /** O proprietário recebe o catálogo inteiro no perfil. */
+  const catalogo = MATRIZ.flatMap((l) => [
+    l.ver,
+    l.criar,
+    l.editar,
+    l.excluir,
+    ...l.outras.map(([c]) => c),
+  ]).filter((c): c is string => !!c);
+
+  function preparar(
+    proprietario: boolean,
+    permissoes = proprietario ? catalogo : ['USUARIO_GRUPO_TROCAR'],
+  ) {
     dialog = { open: vi.fn(() => ({ afterClosed: () => of('confirmar') })) };
     TestBed.configureTestingModule({
       providers: [
@@ -62,7 +75,7 @@ describe('Grupos', () => {
       email: 'h@x.br',
       escritorioId: 'e1',
       proprietario,
-      permissoes: ['USUARIO_GRUPO_TROCAR'],
+      permissoes,
     });
   }
 
@@ -148,8 +161,32 @@ describe('Grupos', () => {
     http.expectOne((r) => r.url.endsWith('/api/grupos')).flush(grupos);
     await esperar();
     tela.detectChanges();
-    expect(tela.nativeElement.textContent).toContain('Só o proprietário');
+    expect(tela.nativeElement.textContent).toContain('Só quem tem a permissão Grupos e permissões');
     expect(tela.nativeElement.querySelector('table')).toBeNull();
+    http.verify();
+  });
+
+  it('quem tem Grupos e permissões configura, mas só o que tem', async () => {
+    preparar(false, ['USUARIO_PERMISSOES_CONFIGURAR', 'CLIENTE_VISUALIZAR']);
+    const tela = TestBed.createComponent(Grupos);
+    await esperar();
+    http.expectOne((r) => r.url.endsWith('/api/grupos')).flush(grupos);
+    await esperar();
+    http.expectOne((r) => r.url.endsWith('/api/usuarios')).flush({ content: [] });
+    http
+      .expectOne((r) => r.url.endsWith('/api/grupos/g-ger'))
+      .flush({ ...grupos[1], permissoes: [] });
+    await esperar();
+    tela.detectChanges();
+
+    const caixa = (rotulo: string) =>
+      tela.nativeElement.querySelector(`input[aria-label="${rotulo}"]`) as HTMLInputElement;
+    expect(tela.nativeElement.textContent).toContain('Novo grupo');
+    expect(caixa('Clientes: ver').disabled).toBe(false);
+    expect(caixa('Clientes: criar').disabled).toBe(true);
+    expect(tela.nativeElement.textContent).toContain(
+      'só pode marcar ou desmarcar as permissões que você tem',
+    );
     http.verify();
   });
 });

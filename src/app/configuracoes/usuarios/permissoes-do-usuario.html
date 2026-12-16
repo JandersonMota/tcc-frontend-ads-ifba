@@ -33,6 +33,7 @@
                 <mat-checkbox
                   [class.grupo]="o === 'grupo'"
                   [checked]="efetivas().has(acao[0])"
+                  [disabled]="!sessao.pode(acao[0])"
                   (change)="marcar(acao[0], $event.checked)"
                   [aria-label]="rotulo(a[0], acao[1], o)"
                 >

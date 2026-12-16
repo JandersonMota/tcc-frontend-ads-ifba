@@ -9,6 +9,7 @@ import { definirPermissoesIndividuais } from '../../api/fn/usuarios/definir-perm
 import { PermissoesDoUsuarioResponse } from '../../api/models/permissoes-do-usuario-response';
 import { AREAS } from '../../compartilhado/permissoes';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
+import { Sessao } from '../../nucleo/sessao/sessao';
 
 export type Origem = 'grupo' | 'concedida' | 'revogada' | null;
 
@@ -27,7 +28,7 @@ export function excecoes(doGrupo: string[], efetivas: Set<string>) {
 }
 
 /**
- * Aba Permissões da ficha do usuário (T34, HU30): exceções ao grupo, só para o proprietário.
+ * Aba Permissões da ficha do usuário (T34, HU30): exceções ao grupo, para quem configura as permissões.
  * Cada caixa diz se a permissão vale; a origem (do grupo, concedida, revogada) é calculada.
  */
 @Component({
@@ -39,6 +40,8 @@ export function excecoes(doGrupo: string[], efetivas: Set<string>) {
 export class PermissoesDoUsuario {
   private readonly api = inject(Api);
   private readonly avisos = inject(MatSnackBar);
+  /** Quem não é o proprietário só concede ou revoga o que tem: as outras caixas ficam bloqueadas. */
+  readonly sessao = inject(Sessao);
 
   readonly usuarioId = input.required<string>();
   readonly AREAS = AREAS;

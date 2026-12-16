@@ -68,6 +68,10 @@ export class FichaDoUsuario {
   readonly podeDesativar = computed(
     () => this.sessao.pode('USUARIO_DESATIVAR') && this.outraPessoa(),
   );
+  /** A aba Permissões: ninguém altera as próprias, e o proprietário não tem exceções (HU30). */
+  readonly podeConfigurarPermissoes = computed(
+    () => this.sessao.pode('USUARIO_PERMISSOES_CONFIGURAR') && this.outraPessoa(),
+  );
 
   constructor() {
     effect(() => {
@@ -89,7 +93,7 @@ export class FichaDoUsuario {
       this.usuario.set(usuario);
       this.grupos.set(grupos);
       this.estado.set('pronto');
-      if (this.sessao.perfil()?.proprietario) void this.carregarPermissoes(grupos);
+      if (this.sessao.pode('USUARIO_PERMISSOES_CONFIGURAR')) void this.carregarPermissoes(grupos);
     } catch (erro) {
       const status = lerProblema(erro).status;
       this.estado.set(

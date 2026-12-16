@@ -102,6 +102,14 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/*
+ * O Material zera o padding-top do conteúdo logo abaixo do título, e o conteúdo rola: o rótulo
+ * flutuante de um campo outline, que fica acima da borda, saía cortado no primeiro campo.
+ */
+.mat-mdc-dialog-container.mat-mdc-dialog-container .mat-mdc-dialog-title + .mat-mdc-dialog-content {
+  padding-top: 8px;
+}
+
 /* Dica de atalho junto da ação (docs/ux-ui/06 §3); some onde não há teclado físico. */
 kbd.tecla {
   margin-left: 12px;
