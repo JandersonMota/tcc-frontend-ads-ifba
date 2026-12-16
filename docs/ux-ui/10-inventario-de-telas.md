@@ -87,7 +87,7 @@ Cobertura das histórias de usuário com interface (HU05 a HU35): **todas têm t
 | T32 | Meu perfil | `/perfil` | — | Autenticado | ✅ PRs #37, #53, #54 | [notificacoes-e-perfil §2](05-telas/notificacoes-e-perfil.md#2-meu-perfil) |
 | T33 | Escritório | `/configuracoes/escritorio` | RN09 | Autenticado (editar: `PROPRIETARIO`) | ✅ PR #38 | [configuracoes §1](05-telas/configuracoes.md#1-escritório) |
 | T34 | Usuários (lista, novo, ficha) | `/configuracoes/usuarios` e `/configuracoes/usuarios/:id` (**proposta**) | HU08, HU10, HU30 | `USUARIO_VISUALIZAR` | ✅ PRs #39, #40 | [configuracoes §2](05-telas/configuracoes.md#2-usuários-hu08-hu30) |
-| T35 | Grupos e permissões | `/configuracoes/grupos` | HU09 | `USUARIO_EDITAR` (editar: `PROPRIETARIO`) | ✅ PR #41 | [configuracoes §3](05-telas/configuracoes.md#3-grupos-e-permissões-hu09) |
+| T35 | Grupos e permissões | `/configuracoes/grupos` | HU09 | `USUARIO_GRUPO_TROCAR` (editar: `PROPRIETARIO`) | ✅ PR #41 | [configuracoes §3](05-telas/configuracoes.md#3-grupos-e-permissões-hu09) |
 | T36 | Equipes | `/configuracoes/equipes` | HU28 | `ATIVIDADE_VISUALIZAR` (criar, editar, excluir: `EQUIPE_CRIAR`, `_EDITAR`, `_EXCLUIR`) | ✅ PR #42 | [configuracoes §4](05-telas/configuracoes.md#4-equipes-hu28) |
 | T37 | Categorias e centros de custo | `/configuracoes/financeiro` | HU31 | `FINANCEIRO_VISUALIZAR` | ✅ PR #43 | [configuracoes §5](05-telas/configuracoes.md#5-categorias-e-centros-de-custo-hu31) |
 | T38 | Auditoria | `/configuracoes/auditoria` | HU12 | `AUDITORIA_VISUALIZAR` | ✅ PR #44 | [configuracoes §6](05-telas/configuracoes.md#6-auditoria-hu12) |
@@ -566,20 +566,20 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 | Item | Detalhe |
 |---|---|
 | Rotas / HUs | `/configuracoes/usuarios`, `/configuracoes/usuarios/:id` (**proposta**) · HU08, HU10, HU30 |
-| Permissão | Ver: `USUARIO_VISUALIZAR`; cadastrar: `USUARIO_CRIAR`; editar, trocar grupo, desativar e reativar: `USUARIO_EDITAR`; permissões individuais: `PROPRIETARIO` |
+| Permissão | Ver: `USUARIO_VISUALIZAR`; cadastrar: `USUARIO_CRIAR`; editar: `USUARIO_EDITAR`; trocar grupo: `USUARIO_GRUPO_TROCAR`; desativar e reativar: `USUARIO_DESATIVAR`; permissões individuais: `PROPRIETARIO` |
 | API | `listarUsuario`, `buscarUsuario`, `cadastrarUsuario` (com `grupoId`), `alterarUsuario` (nome e e-mail), `trocarGrupo`, `desativarUsuario`, `reativarUsuario`, `consultarPermissoesIndividuais`, `definirPermissoesIndividuais`, `listarGrupo` |
 | Conteúdo | Lista com nome, e-mail, grupo, situação; proprietário com selo e sem desativar/trocar grupo; novo usuário com senha inicial ([Gerar senha], [Copiar]) e resumo do que o grupo permite; aba Permissões com três estados por célula (do grupo, concedida, revogada) e coluna "efetivas" |
 | Regras | Limite de 2 usuários ativos (faixa "desative um dos atuais"); trocar grupo mostra o que a pessoa ganha e perde, valendo no próximo login |
 
 #### T35 – Grupos e permissões ✅
 
-- **API:** `listarGrupo` (`USUARIO_CRIAR` ou `USUARIO_EDITAR`), `detalhar`, `criarGrupo`, `renomearGrupo`, `definirPermissoes`, `excluirGrupo`, `listarPermissoes` (todos `PROPRIETARIO`).
+- **API:** `listarGrupo` (`USUARIO_CRIAR` ou `USUARIO_GRUPO_TROCAR`), `detalhar`, `criarGrupo`, `renomearGrupo`, `definirPermissoes`, `excluirGrupo`, `listarPermissoes` (todos `PROPRIETARIO`).
 - **Conteúdo:** lista de grupos (padrão e personalizados); matriz recursos × ações com nome acessível em cada checkbox; "Ver" marcado automaticamente ao marcar criar/editar/excluir; rodapé "N alterações não salvas · Afeta N usuários, a partir do próximo login"; grupo Proprietário somente leitura.
-- **Atenção:** quem tem `USUARIO_CRIAR` ou `USUARIO_EDITAR` sem ser proprietário vê a lista, mas **não abre o detalhe** (403). A tela precisa mostrar a lista somente leitura nesse caso.
+- **Atenção:** quem tem `USUARIO_CRIAR` ou `USUARIO_GRUPO_TROCAR` sem ser proprietário vê a lista, mas **não abre o detalhe** (403). A tela precisa mostrar a lista somente leitura nesse caso.
 
 #### T36 – Equipes ✅
 
-- **API:** `listarEquipe`, `buscarEquipe` (`ATIVIDADE_VISUALIZAR`); `criarEquipe` (`EQUIPE_CRIAR`); `alterarEquipe` e `definirMembros` (`EQUIPE_EDITAR`); `excluirEquipe` (`EQUIPE_EXCLUIR`).
+- **API:** `listarEquipe`, `buscarEquipe` (`ATIVIDADE_VISUALIZAR`); `criarEquipe` (`EQUIPE_CRIAR`); `alterarEquipe` (`EQUIPE_EDITAR`); `definirMembros` (`EQUIPE_MEMBROS_DEFINIR`); `excluirEquipe` (`EQUIPE_EXCLUIR`).
 - **Conteúdo:** lista com nome, descrição e membros; edição com membros por autocomplete (só usuários ativos); cada botão segue a sua permissão (`EQUIPE_CRIAR`, `_EDITAR`, `_EXCLUIR`); dica sobre a fila da equipe.
 
 #### T37 – Categorias e centros de custo ✅
@@ -647,7 +647,7 @@ As tarefas T1 a T10 são as do roteiro de teste em [08 §2](08-validacao-e-metri
 | T01 Entrar | Sem recuperação nem redefinição de senha | Quem esquece a senha perde o acesso | Backend: recuperação por e-mail ou redefinição pelo proprietário |
 | T16, T19 Atividades | `AtividadeResponse` traz só IDs de responsável, cliente e processo | A tela precisa cruzar com outras listas para mostrar nomes | Backend: resumo `{id, nome}`; até lá, cache de usuários na sessão |
 | T32 Meu perfil | `GET /api/usuarios/{id}/permissoes` é só do proprietário | A especificação previa usá-lo para todos | Corrigida: a tela usa `perfil.permissoes` ([notificacoes-e-perfil §2](05-telas/notificacoes-e-perfil.md#2-meu-perfil)) |
-| T35 Grupos | Lista com `USUARIO_CRIAR` ou `USUARIO_EDITAR` (menu: `USUARIO_EDITAR`), detalhe só com `PROPRIETARIO` | Gerente vê a lista e leva 403 ao abrir um grupo | Lista somente leitura para quem não é proprietário |
+| T35 Grupos | Lista com `USUARIO_CRIAR` ou `USUARIO_GRUPO_TROCAR` (menu: `USUARIO_GRUPO_TROCAR`), detalhe só com `PROPRIETARIO` | Gerente vê a lista e leva 403 ao abrir um grupo | Lista somente leitura para quem não é proprietário |
 | T12 Processos | `ProcessoResponse.clientes` traz só `{id, nome}`, sem a situação do cliente | A coluna Cliente(s) não marca o cliente desativado | Backend, se fizer falta: `situacao` no resumo |
 | T09 Novo cliente | CEP → endereço depende de serviço externo (ViaCEP ou similar) | Nenhum endpoint do backend faz isso | Decidir o serviço e tratar falha sem bloquear o formulário |
 | T30 Relatórios | Biblioteca de gráficos | — | Resolvida sem biblioteca: barras em HTML/CSS com `aria-hidden`, e a tabela abaixo delas é o que o leitor de tela usa (PR #34) |

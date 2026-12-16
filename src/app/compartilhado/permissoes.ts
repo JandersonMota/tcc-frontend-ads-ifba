@@ -34,8 +34,9 @@ export const AREAS: [string, [string, string][]][] = [
     'Equipes',
     [
       ['EQUIPE_CRIAR', 'criar'],
-      ['EQUIPE_EDITAR', 'editar · definir os membros'],
+      ['EQUIPE_EDITAR', 'editar'],
       ['EQUIPE_EXCLUIR', 'excluir'],
+      ['EQUIPE_MEMBROS_DEFINIR', 'definir os membros'],
     ],
   ],
   [
@@ -53,8 +54,10 @@ export const AREAS: [string, [string, string][]][] = [
     [
       ['USUARIO_VISUALIZAR', 'ver'],
       ['USUARIO_CRIAR', 'criar'],
-      // Usuário não é excluído: desativar faz parte de editar, como em Clientes.
-      ['USUARIO_EDITAR', 'editar · trocar o grupo · desativar'],
+      ['USUARIO_EDITAR', 'editar'],
+      ['USUARIO_GRUPO_TROCAR', 'trocar o grupo'],
+      // Usuário não é excluído: é desativado (e reativado).
+      ['USUARIO_DESATIVAR', 'desativar'],
     ],
   ],
   ['Auditoria', [['AUDITORIA_VISUALIZAR', 'ver']]],

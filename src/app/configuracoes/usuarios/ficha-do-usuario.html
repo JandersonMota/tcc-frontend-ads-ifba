@@ -73,14 +73,14 @@
         <br /><span class="secundario">{{ r }}</span>
       }
     </p>
-    @if (gerenciavel() && grupos().length) {
+    @if (podeTrocarGrupo() && grupos().length) {
       <button mat-stroked-button type="button" (click)="trocarGrupo()">
         <mat-icon aria-hidden="true">swap_horiz</mat-icon>
         Trocar grupo
       </button>
     }
 
-    @if (gerenciavel()) {
+    @if (podeDesativar()) {
       <h2>Acesso</h2>
       @if (u.ativo) {
         <p class="secundario">

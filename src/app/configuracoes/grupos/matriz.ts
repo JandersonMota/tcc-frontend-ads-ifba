@@ -30,21 +30,24 @@ export const MATRIZ: Linha[] = [
   crud('Processos', 'PROCESSO'),
   crud('Atividades', 'ATIVIDADE', [['ATIVIDADE_DELEGAR', 'Delegar']]),
   crud('Financeiro', 'FINANCEIRO', [['FINANCEIRO_PAGAMENTO_REGISTRAR', 'Registrar pagamento']]),
-  // Ver as equipes vem de Atividades; editar inclui definir os membros.
+  // Ver as equipes vem de Atividades.
   {
     recurso: 'Equipes',
     criar: 'EQUIPE_CRIAR',
     editar: 'EQUIPE_EDITAR',
     excluir: 'EQUIPE_EXCLUIR',
-    outras: [],
+    outras: [['EQUIPE_MEMBROS_DEFINIR', 'Definir os membros']],
   },
-  // Usuário não é excluído: editar inclui trocar o grupo, desativar e reativar.
+  // Usuário não é excluído, é desativado.
   {
     recurso: 'Usuários',
     ver: 'USUARIO_VISUALIZAR',
     criar: 'USUARIO_CRIAR',
     editar: 'USUARIO_EDITAR',
-    outras: [],
+    outras: [
+      ['USUARIO_GRUPO_TROCAR', 'Trocar o grupo'],
+      ['USUARIO_DESATIVAR', 'Desativar'],
+    ],
   },
   { recurso: 'Painel', ver: 'DASHBOARD_VISUALIZAR', outras: [] },
   { recurso: 'Auditoria', ver: 'AUDITORIA_VISUALIZAR', outras: [] },

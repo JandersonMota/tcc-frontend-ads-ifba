@@ -47,7 +47,13 @@ describe('Usuários', () => {
       email: 'h@x.br',
       escritorioId: 'e1',
       proprietario: true,
-      permissoes: ['USUARIO_VISUALIZAR', 'USUARIO_CRIAR', 'USUARIO_EDITAR'],
+      permissoes: [
+        'USUARIO_VISUALIZAR',
+        'USUARIO_CRIAR',
+        'USUARIO_EDITAR',
+        'USUARIO_GRUPO_TROCAR',
+        'USUARIO_DESATIVAR',
+      ],
     });
   });
 
@@ -169,6 +175,24 @@ describe('Usuários', () => {
     http.expectOne((r) => r.url.endsWith('/api/grupos')).flush(grupos);
     await esperar();
     tela.detectChanges();
+    const texto = tela.nativeElement.textContent as string;
+    expect(texto).not.toContain('Trocar grupo');
+    expect(texto).not.toContain('Desativar');
+  });
+
+  it('não oferece trocar o próprio grupo nem se desativar', async () => {
+    const sessao = TestBed.inject(Sessao);
+    sessao.perfil.set({ ...sessao.perfil()!, id: 'u1', proprietario: false });
+    const tela = TestBed.createComponent(FichaDoUsuario);
+    tela.componentRef.setInput('id', 'u1');
+    tela.detectChanges();
+    await esperar();
+    http.expectOne((r) => r.url.endsWith('/api/usuarios/u1')).flush(usuario('u1'));
+    http.expectOne((r) => r.url.endsWith('/api/grupos')).flush(grupos);
+    await esperar();
+    tela.detectChanges();
+    expect(tela.componentInstance.podeTrocarGrupo()).toBe(false);
+    expect(tela.componentInstance.podeDesativar()).toBe(false);
     const texto = tela.nativeElement.textContent as string;
     expect(texto).not.toContain('Trocar grupo');
     expect(texto).not.toContain('Desativar');

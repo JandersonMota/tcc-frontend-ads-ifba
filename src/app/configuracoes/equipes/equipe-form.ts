@@ -13,6 +13,7 @@ import { EquipeResponse } from '../../api/models/equipe-response';
 import { Membro } from '../../api/models/membro';
 import { aplicarErrosNoFormulario } from '../../compartilhado/erros-de-formulario';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
+import { Sessao } from '../../nucleo/sessao/sessao';
 
 export interface DadosEquipeForm {
   equipe?: EquipeResponse;
@@ -26,7 +27,10 @@ export function candidatos(usuarios: Membro[], membros: Membro[]): Membro[] {
   return [...porId.values()].sort((a, b) => a.nome.localeCompare(b.nome));
 }
 
-/** Nova equipe ou edição (T36, HU28). Salva e devolve a equipe. */
+/**
+ * Nova equipe ou edição (T36, HU28). Salva e devolve a equipe. Na edição, nome e descrição exigem
+ * EQUIPE_EDITAR e os membros, EQUIPE_MEMBROS_DEFINIR; o que a pessoa não pode mudar fica desabilitado.
+ */
 @Component({
   selector: 'app-equipe-form',
   imports: [
@@ -97,12 +101,20 @@ export class EquipeForm {
   readonly dados = inject<DadosEquipeForm>(MAT_DIALOG_DATA);
   private readonly ref = inject(MatDialogRef<EquipeForm, EquipeResponse>);
   private readonly api = inject(Api);
+  private readonly sessao = inject(Sessao);
+  private readonly editaDados = !this.dados.equipe || this.sessao.pode('EQUIPE_EDITAR');
+  private readonly defineMembros = !this.dados.equipe || this.sessao.pode('EQUIPE_MEMBROS_DEFINIR');
 
   readonly opcoes = candidatos(this.dados.usuarios, this.dados.equipe?.membros ?? []);
   readonly form = inject(NonNullableFormBuilder).group({
-    nome: [this.dados.equipe?.nome ?? '', [Validators.required, Validators.pattern(/\S/)]],
-    descricao: [this.dados.equipe?.descricao ?? ''],
-    membroIds: [this.dados.equipe?.membros.map((m) => m.id) ?? []],
+    nome: [
+      { value: this.dados.equipe?.nome ?? '', disabled: !this.editaDados },
+      [Validators.required, Validators.pattern(/\S/)],
+    ],
+    descricao: [{ value: this.dados.equipe?.descricao ?? '', disabled: !this.editaDados }],
+    membroIds: [
+      { value: this.dados.equipe?.membros.map((m) => m.id) ?? [], disabled: !this.defineMembros },
+    ],
   });
   readonly salvando = signal(false);
   readonly erro = signal<string | null>(null);
@@ -130,15 +142,18 @@ export class EquipeForm {
           body: { nome: nome.trim(), descricao: texto, membroIds },
         });
       } else {
-        salva = await this.api.invoke(alterarEquipe, {
-          id: equipe.id,
-          body: { nome: nome.trim(), descricao: texto },
-        });
+        salva = equipe;
+        if (this.editaDados) {
+          salva = await this.api.invoke(alterarEquipe, {
+            id: equipe.id,
+            body: { nome: nome.trim(), descricao: texto },
+          });
+        }
         const antes = equipe.membros
           .map((m) => m.id)
           .sort()
           .join();
-        if (antes !== [...membroIds].sort().join()) {
+        if (this.defineMembros && antes !== [...membroIds].sort().join()) {
           salva = await this.api.invoke(definirMembros, { id: equipe.id, body: { membroIds } });
         }
       }

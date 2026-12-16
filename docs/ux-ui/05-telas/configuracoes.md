@@ -28,11 +28,11 @@ Consultar, editar, desativar e exportar continuam liberados.
 
 | Elemento | Decisão |
 |---|---|
-| Lista | Nome, e-mail, grupo (badge), situação. O proprietário aparece com o selo "Proprietário" e **sem** as ações de desativar e trocar grupo (422 `proprietario-nao-desativavel`, `grupo-reservado-ao-proprietario` → as ações nem aparecem) |
+| Lista | Nome, e-mail, grupo (badge), situação. O proprietário aparece com o selo "Proprietário" e **sem** as ações de desativar e trocar grupo (422 `proprietario-nao-desativavel`, `grupo-reservado-ao-proprietario` → as ações nem aparecem). Na própria ficha também não: ninguém troca o próprio grupo nem se desativa (422 `auto-troca-de-grupo`, `auto-desativacao`) |
 | Novo usuário | Nome, e-mail, senha inicial (com [Gerar senha] e [Copiar]) e grupo. **O grupo vem acompanhado do resumo do que ele permite**, ao lado do select: "Estagiário: vê clientes e processos, cria e edita atividades; não vê o financeiro." Responde à dúvida da jornada da Helena: "Quem pode ver o financeiro?" |
 | Limite de usuários (2 ativos) | Com o limite atingido, a faixa explica: "Para cadastrar outro usuário, desative um dos atuais." Desativar libera vaga |
-| Desativar | Snack-bar com [Desfazer]. A dica explica: "A pessoa perde o acesso na hora. As atividades dela continuam atribuídas a ela." |
-| Trocar grupo | Diálogo que mostra **o que muda**: "Lucas vai **ganhar**: criar processos. Vai **perder**: —. Vale no próximo login dele." |
+| Desativar | Exige `USUARIO_DESATIVAR` (que também reativa). Snack-bar com [Desfazer]. A dica explica: "A pessoa perde o acesso na hora. As atividades dela continuam atribuídas a ela." |
+| Trocar grupo | Exige `USUARIO_GRUPO_TROCAR`. Diálogo que mostra **o que muda**: "Lucas vai **ganhar**: criar processos. Vai **perder**: —. Vale no próximo login dele." |
 | Permissões individuais (HU30) | Aba "Permissões" na ficha do usuário: tabela de recursos × ações em três estados por célula: **Do grupo** (marcado e esmaecido) · **Concedida** (+) · **Revogada** (−). Uma legenda explica os três. O resultado final (`efetivas`) aparece numa coluna à direita. O proprietário não tem essa aba (422 `permissoes-do-proprietario`) |
 
 ## 3. Grupos e permissões (HU09)
@@ -50,26 +50,27 @@ Grupo: Gerente                                         [Salvar alterações]
 │ Clientes     │    ☑      │  ☑    │   ☑    │   ☐     │                       │
 │ Atividades   │    ☑      │  ☑    │   ☑    │   ☐     │ ☑ Delegar             │
 │ Financeiro   │    ☑      │  ☑    │   ☑    │   ☐     │ ☑ Registrar pagamento │
-│ Equipes      │           │  ☑    │   ☑    │   ☑     │                       │
-│ Usuários     │    ☑      │  ☐    │   ☐    │         │                       │
+│ Equipes      │           │  ☑    │   ☑    │   ☑     │ ☑ Definir os membros  │
+│ Usuários     │    ☑      │  ☐    │   ☐    │         │ ☐ Trocar o grupo      │
+│              │           │       │        │         │ ☐ Desativar           │
 │ Painel       │    ☑      │       │        │         │                       │
 │ Auditoria    │    ☐      │       │        │         │                       │
 └──────────────┴───────────┴───────┴────────┴─────────┴───────────────────────┘
-Equipes não têm Ver: quem vê as atividades vê as equipes. Em Usuários, Editar inclui
-trocar o grupo, desativar e reativar.
+Equipes não têm Ver: quem vê as atividades vê as equipes. Em Usuários, Desativar inclui
+reativar.
 3 alterações não salvas · Afeta 2 usuários, a partir do próximo login.
 ```
 
 - **Matriz recursos × ações.** É o modelo mental de "quem pode o quê" e reproduz o wireframe do `doc-mvp`. Cada checkbox tem um nome acessível completo ("Financeiro: excluir").
 - **Dependências viram restrições:** marcar "Criar", "Editar" ou "Excluir" marca "Ver" automaticamente, e desmarcar "Ver" desmarca as outras, com uma dica explicando ("Para criar, é preciso poder ver"). Isso impede combinações sem sentido.
-- **Cada ação na sua coluna.** Equipes e Usuários têm uma permissão por ação (`EQUIPE_CRIAR`, `_EDITAR`, `_EXCLUIR`; `USUARIO_CRIAR`, `_EDITAR`), como os demais recursos, e "Outras" fica só para o que não é ver, criar, editar ou excluir (Nielsen 4: consistência). Equipes não têm Ver porque ver as equipes vem de `ATIVIDADE_VISUALIZAR`. Usuários não têm Excluir porque usuário nunca é apagado: desativar e reativar fazem parte de Editar, como em Clientes.
+- **Cada ação na sua coluna.** Equipes e Usuários têm uma permissão por ação (`EQUIPE_CRIAR`, `_EDITAR`, `_EXCLUIR`, `_MEMBROS_DEFINIR`; `USUARIO_CRIAR`, `_EDITAR`, `_GRUPO_TROCAR`, `_DESATIVAR`), como os demais recursos, e "Outras" fica para o que não é ver, criar, editar ou excluir (definir os membros, trocar o grupo, desativar) (Nielsen 4: consistência). Equipes não têm Ver porque ver as equipes vem de `ATIVIDADE_VISUALIZAR`. Usuários não têm Excluir porque usuário nunca é apagado: é desativado, com `USUARIO_DESATIVAR` (que também reativa).
 - **Rodapé com impacto:** quantas alterações estão pendentes e **quantos usuários serão afetados**. Isso transforma uma ação abstrata em consequência concreta.
 - **O grupo Proprietário** fica somente leitura, com cadeado e a dica "O grupo do proprietário tem todas as permissões e não pode ser alterado." (422 `grupo-proprietario-protegido`).
 - **Excluir grupo com usuários** → [04 §4](../04-padroes-de-interacao.md#4-ações-destrutivas-e-reversão).
 
 ## 4. Equipes (HU28)
 
-Lista de equipes com nome, descrição e membros (avatares + contagem). A tela de edição tem nome, descrição e **membros por autocomplete multisseleção** (só usuários ativos). Os botões seguem a permissão de cada ação: [Nova equipe] com `EQUIPE_CRIAR`, editar (inclusive os membros) com `EQUIPE_EDITAR` e excluir com `EQUIPE_EXCLUIR`. Sem nenhuma delas, é somente leitura. A dica explica o uso: "Atividades delegadas a uma equipe ficam numa fila que qualquer membro pode assumir."
+Lista de equipes com nome, descrição e membros (avatares + contagem). A tela de edição tem nome, descrição e **membros por autocomplete multisseleção** (só usuários ativos). Os botões seguem a permissão de cada ação: [Nova equipe] com `EQUIPE_CRIAR`, editar nome e descrição com `EQUIPE_EDITAR`, definir os membros com `EQUIPE_MEMBROS_DEFINIR` (com só uma das duas, o formulário desabilita o resto) e excluir com `EQUIPE_EXCLUIR`. Sem nenhuma delas, é somente leitura. A dica explica o uso: "Atividades delegadas a uma equipe ficam numa fila que qualquer membro pode assumir."
 
 ## 5. Categorias e centros de custo (HU31)
 

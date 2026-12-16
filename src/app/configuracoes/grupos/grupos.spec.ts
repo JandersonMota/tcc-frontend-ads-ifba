@@ -24,11 +24,14 @@ describe('matriz de permissões', () => {
       ...l.outras.map(([c]) => c),
     ]).filter(Boolean);
     expect(new Set(codigos).size).toBe(codigos.length);
-    expect(codigos.length).toBe(26);
-    // Criar, editar e excluir ficam nas colunas, nunca repetidos em "Outras".
-    for (const recurso of ['Equipes', 'Usuários']) {
-      expect(MATRIZ.find((l) => l.recurso === recurso)?.outras).toEqual([]);
-    }
+    expect(codigos.length).toBe(29);
+    expect(MATRIZ.find((l) => l.recurso === 'Equipes')?.outras).toEqual([
+      ['EQUIPE_MEMBROS_DEFINIR', 'Definir os membros'],
+    ]);
+    expect(MATRIZ.find((l) => l.recurso === 'Usuários')?.outras).toEqual([
+      ['USUARIO_GRUPO_TROCAR', 'Trocar o grupo'],
+      ['USUARIO_DESATIVAR', 'Desativar'],
+    ]);
   });
 
   it('marca o Ver junto e desmarca a linha ao tirar o Ver', () => {
@@ -59,7 +62,7 @@ describe('Grupos', () => {
       email: 'h@x.br',
       escritorioId: 'e1',
       proprietario,
-      permissoes: ['USUARIO_EDITAR'],
+      permissoes: ['USUARIO_GRUPO_TROCAR'],
     });
   }
 
