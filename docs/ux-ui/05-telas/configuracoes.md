@@ -33,11 +33,11 @@ Consultar, editar, desativar e exportar continuam liberados.
 | Limite de usuários (2 ativos) | Com o limite atingido, a faixa explica: "Para cadastrar outro usuário, desative um dos atuais." Desativar libera vaga |
 | Desativar | Exige `USUARIO_DESATIVAR` (que também reativa). Snack-bar com [Desfazer]. A dica explica: "A pessoa perde o acesso na hora. As atividades dela continuam atribuídas a ela." |
 | Trocar grupo | Exige `USUARIO_GRUPO_TROCAR`. Diálogo que mostra **o que muda**: "Lucas vai **ganhar**: criar processos. Vai **perder**: —. Vale no próximo login dele." |
-| Permissões individuais (HU30) | Aba "Permissões" na ficha do usuário: tabela de recursos × ações em três estados por célula: **Do grupo** (marcado e esmaecido) · **Concedida** (+) · **Revogada** (−). Uma legenda explica os três. O resultado final (`efetivas`) aparece numa coluna à direita. O proprietário não tem essa aba (422 `permissoes-do-proprietario`) |
+| Permissões individuais (HU30) | Aba "Permissões" na ficha do usuário: tabela de recursos × ações em três estados por célula: **Do grupo** (marcado e esmaecido) · **Concedida** (+) · **Revogada** (−). Uma legenda explica os três. O resultado final (`efetivas`) aparece numa coluna à direita. Exige `USUARIO_PERMISSOES_CONFIGURAR`; quem não é o proprietário só altera as permissões que tem (as outras caixas ficam desabilitadas). O proprietário não tem essa aba (422 `permissoes-do-proprietario`), e ninguém a vê na própria ficha (422 `auto-alteracao-de-permissoes`) |
 
 ## 3. Grupos e permissões (HU09)
 
-**API:** `/api/grupos` (detalhar, criar, renomear, `PUT /{id}/permissoes` substituindo o conjunto, excluir) e `GET /api/permissoes` (catálogo).
+**API:** `/api/grupos` (detalhar, criar, renomear, `PUT /{id}/permissoes` substituindo o conjunto, excluir) e `GET /api/permissoes` (catálogo), com `USUARIO_PERMISSOES_CONFIGURAR` ("Grupos e permissões" em Usuários › Outras). Essa permissão vem do grupo ou de uma concessão individual; o proprietário a tem sempre. Quem tem só `USUARIO_GRUPO_TROCAR` vê a lista dos grupos, somente leitura.
 
 ```
 Grupos                                                    [+ Novo grupo]
@@ -53,6 +53,7 @@ Grupo: Gerente                                         [Salvar alterações]
 │ Equipes      │           │  ☑    │   ☑    │   ☑     │ ☑ Definir os membros  │
 │ Usuários     │    ☑      │  ☐    │   ☐    │         │ ☐ Trocar o grupo      │
 │              │           │       │        │         │ ☐ Desativar           │
+│              │           │       │        │         │ ☐ Grupos e permissões │
 │ Painel       │    ☑      │       │        │         │                       │
 │ Auditoria    │    ☐      │       │        │         │                       │
 └──────────────┴───────────┴───────┴────────┴─────────┴───────────────────────┘
@@ -64,6 +65,7 @@ reativar.
 - **Matriz recursos × ações.** É o modelo mental de "quem pode o quê" e reproduz o wireframe do `doc-mvp`. Cada checkbox tem um nome acessível completo ("Financeiro: excluir").
 - **Dependências viram restrições:** marcar "Criar", "Editar" ou "Excluir" marca "Ver" automaticamente, e desmarcar "Ver" desmarca as outras, com uma dica explicando ("Para criar, é preciso poder ver"). Isso impede combinações sem sentido.
 - **Cada ação na sua coluna.** Equipes e Usuários têm uma permissão por ação (`EQUIPE_CRIAR`, `_EDITAR`, `_EXCLUIR`, `_MEMBROS_DEFINIR`; `USUARIO_CRIAR`, `_EDITAR`, `_GRUPO_TROCAR`, `_DESATIVAR`), como os demais recursos, e "Outras" fica para o que não é ver, criar, editar ou excluir (definir os membros, trocar o grupo, desativar) (Nielsen 4: consistência). Equipes não têm Ver porque ver as equipes vem de `ATIVIDADE_VISUALIZAR`. Usuários não têm Excluir porque usuário nunca é apagado: é desativado, com `USUARIO_DESATIVAR` (que também reativa).
+- **Ninguém dá o que não tem.** Quem configura sem ser o proprietário só marca ou desmarca as permissões que tem; as outras caixas ficam desabilitadas, com a dica "Você só pode marcar ou desmarcar as permissões que você tem; as outras ficam bloqueadas." A API recusa o resto (403 `sem-permissao`, "Fora do seu alcance: …"). Sem essa regra, quem configura poderia ampliar o próprio acesso por meio de outro grupo.
 - **Rodapé com impacto:** quantas alterações estão pendentes e **quantos usuários serão afetados**. Isso transforma uma ação abstrata em consequência concreta.
 - **O grupo Proprietário** fica somente leitura, com cadeado e a dica "O grupo do proprietário tem todas as permissões e não pode ser alterado." (422 `grupo-proprietario-protegido`).
 - **Excluir grupo com usuários** → [04 §4](../04-padroes-de-interacao.md#4-ações-destrutivas-e-reversão).

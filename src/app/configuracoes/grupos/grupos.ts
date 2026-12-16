@@ -52,6 +52,8 @@ export class Grupos {
   readonly salvando = signal(false);
   readonly erro = signal<string | null>(null);
 
+  /** Pelo grupo ou por permissão individual; quem não é o proprietário só mexe no que tem. */
+  readonly podeConfigurar = computed(() => this.sessao.pode('USUARIO_PERMISSOES_CONFIGURAR'));
   readonly proprietario = computed(() => !!this.sessao.perfil()?.proprietario);
   readonly protegido = computed(() => !!this.grupo() && ehDoProprietario(this.grupo()!));
   readonly alteracoes = computed(() =>
@@ -72,7 +74,7 @@ export class Grupos {
       const grupos = await this.api.invoke(listarGrupo);
       this.grupos.set(grupos);
       this.estado.set('pronto');
-      if (this.proprietario()) {
+      if (this.podeConfigurar()) {
         this.api
           .invoke(listarUsuario, { size: 100 })
           .then((p) => this.usuarios.set(p.content))

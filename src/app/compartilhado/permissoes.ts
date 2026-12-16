@@ -58,6 +58,7 @@ export const AREAS: [string, [string, string][]][] = [
       ['USUARIO_GRUPO_TROCAR', 'trocar o grupo'],
       // Usuário não é excluído: é desativado (e reativado).
       ['USUARIO_DESATIVAR', 'desativar'],
+      ['USUARIO_PERMISSOES_CONFIGURAR', 'configurar grupos e permissões'],
     ],
   ],
   ['Auditoria', [['AUDITORIA_VISUALIZAR', 'ver']]],

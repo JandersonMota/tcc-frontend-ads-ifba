@@ -39,7 +39,7 @@ Público (sem login)
 └── /configuracoes
     ├── /configuracoes/escritorio         Nome, plano e uso dos limites     PROPRIETARIO (editar)
     ├── /configuracoes/usuarios                                             USUARIO_VISUALIZAR
-    ├── /configuracoes/grupos             Grupos e permissões               USUARIO_GRUPO_TROCAR
+    ├── /configuracoes/grupos             Grupos e permissões               USUARIO_GRUPO_TROCAR ou USUARIO_PERMISSOES_CONFIGURAR
     ├── /configuracoes/equipes                                              ATIVIDADE_VISUALIZAR / EQUIPE_CRIAR, _EDITAR, _EXCLUIR
     ├── /configuracoes/financeiro         Categorias e centros de custo     FINANCEIRO_VISUALIZAR
     ├── /configuracoes/auditoria                                            AUDITORIA_VISUALIZAR

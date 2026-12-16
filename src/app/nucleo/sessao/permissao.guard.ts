@@ -10,9 +10,9 @@ export const PROPRIETARIO = 'PROPRIETARIO';
  * O que cada seção exige para ser vista; as mesmas regras do menu da casca. A seção é o início
  * do caminho: "clientes" vale para /clientes/123/editar.
  */
-const SECOES: [prefixo: string, permissao: string][] = [
+const SECOES: [prefixo: string, permissao: string | string[]][] = [
   ['configuracoes/usuarios', 'USUARIO_VISUALIZAR'],
-  ['configuracoes/grupos', 'USUARIO_GRUPO_TROCAR'],
+  ['configuracoes/grupos', ['USUARIO_GRUPO_TROCAR', 'USUARIO_PERMISSOES_CONFIGURAR']],
   ['configuracoes/equipes', 'ATIVIDADE_VISUALIZAR'],
   ['configuracoes/financeiro', 'FINANCEIRO_VISUALIZAR'],
   ['configuracoes/auditoria', 'AUDITORIA_VISUALIZAR'],
@@ -24,14 +24,19 @@ const SECOES: [prefixo: string, permissao: string][] = [
   ['atividades', 'ATIVIDADE_VISUALIZAR'],
 ];
 
-/** A permissão que o caminho exige, ou undefined se basta estar autenticado. */
-export function exigida(caminho: string): string | undefined {
+/** A permissão (ou uma das permissões) que o caminho exige, ou undefined se basta estar autenticado. */
+export function exigida(caminho: string): string | string[] | undefined {
   const limpo = caminho.split(/[?#]/)[0].replace(/^\//, '');
   return SECOES.find(([p]) => limpo === p || limpo.startsWith(p + '/'))?.[1];
 }
 
-export const tem = (perfil: PerfilResponse, permissao: string) =>
-  permissao === PROPRIETARIO ? perfil.proprietario : perfil.permissoes.includes(permissao);
+/** Com uma lista, basta uma delas. */
+export const tem = (perfil: PerfilResponse, permissao: string | string[]): boolean =>
+  Array.isArray(permissao)
+    ? permissao.some((p) => tem(perfil, p))
+    : permissao === PROPRIETARIO
+      ? perfil.proprietario
+      : perfil.permissoes.includes(permissao);
 
 /**
  * Seção sem permissão de ver → /sem-acesso (T06, docs/ux-ui/04 §8). O backend continua sendo a
