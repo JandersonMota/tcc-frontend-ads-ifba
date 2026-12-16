@@ -54,6 +54,17 @@ export const MATRIZ: Linha[] = [
   { recurso: 'Auditoria', ver: 'AUDITORIA_VISUALIZAR', outras: [] },
 ];
 
+/** A matriz só com as permissões que `pode` aceita; linhas que ficam vazias somem. */
+export function visiveis(matriz: Linha[], pode: (codigo: string) => boolean): Linha[] {
+  return matriz
+    .map((l) => ({
+      recurso: l.recurso,
+      ...Object.fromEntries(COLUNAS.filter(([c]) => l[c] && pode(l[c])).map(([c]) => [c, l[c]])),
+      outras: l.outras.filter(([c]) => pode(c)),
+    }))
+    .filter((l) => codigosDa(l).length > 0);
+}
+
 const codigosDa = (linha: Linha) =>
   [linha.ver, linha.criar, linha.editar, linha.excluir, ...linha.outras.map(([c]) => c)].filter(
     (c): c is string => !!c,

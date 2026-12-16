@@ -161,12 +161,13 @@ describe('Grupos', () => {
     http.expectOne((r) => r.url.endsWith('/api/grupos')).flush(grupos);
     await esperar();
     tela.detectChanges();
-    expect(tela.nativeElement.textContent).toContain('Só quem tem a permissão Grupos e permissões');
+    expect(tela.nativeElement.textContent).toContain('Gerente');
+    expect(tela.nativeElement.textContent).not.toContain('permissão');
     expect(tela.nativeElement.querySelector('table')).toBeNull();
     http.verify();
   });
 
-  it('quem tem Grupos e permissões configura, mas só o que tem', async () => {
+  it('quem tem Grupos e permissões configura e só vê o que tem', async () => {
     preparar(false, ['USUARIO_PERMISSOES_CONFIGURAR', 'CLIENTE_VISUALIZAR']);
     const tela = TestBed.createComponent(Grupos);
     await esperar();
@@ -183,10 +184,14 @@ describe('Grupos', () => {
       tela.nativeElement.querySelector(`input[aria-label="${rotulo}"]`) as HTMLInputElement;
     expect(tela.nativeElement.textContent).toContain('Novo grupo');
     expect(caixa('Clientes: ver').disabled).toBe(false);
-    expect(caixa('Clientes: criar').disabled).toBe(true);
-    expect(tela.nativeElement.textContent).toContain(
-      'só pode marcar ou desmarcar as permissões que você tem',
+    expect(caixa('Clientes: criar')).toBeNull();
+    expect(caixa('Usuários: grupos e permissões').disabled).toBe(false);
+    expect(tela.nativeElement.textContent).not.toContain('Processos');
+    expect(tela.nativeElement.textContent).not.toContain('bloquead');
+    const cabecalhos = [...tela.nativeElement.querySelectorAll('thead th')].map((th) =>
+      (th as HTMLElement).textContent?.trim(),
     );
+    expect(cabecalhos).toEqual(['Recurso', 'Ver', 'Outras']);
     http.verify();
   });
 });
