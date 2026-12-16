@@ -40,11 +40,15 @@ export function excecoes(doGrupo: string[], efetivas: Set<string>) {
 export class PermissoesDoUsuario {
   private readonly api = inject(Api);
   private readonly avisos = inject(MatSnackBar);
-  /** Quem não é o proprietário só concede ou revoga o que tem: as outras caixas ficam bloqueadas. */
-  readonly sessao = inject(Sessao);
+  private readonly sessao = inject(Sessao);
 
   readonly usuarioId = input.required<string>();
-  readonly AREAS = AREAS;
+  /** Só o que quem configura tem: o resto nem aparece (ninguém concede o que não tem). */
+  readonly areas = computed(() =>
+    AREAS.map(
+      ([area, acoes]) => [area, acoes.filter(([c]) => this.sessao.pode(c))] as const,
+    ).filter(([, acoes]) => acoes.length > 0),
+  );
   readonly estado = signal<'carregando' | 'pronto' | 'erro'>('carregando');
   readonly salvas = signal<PermissoesDoUsuarioResponse | null>(null);
   readonly efetivas = signal(new Set<string>());

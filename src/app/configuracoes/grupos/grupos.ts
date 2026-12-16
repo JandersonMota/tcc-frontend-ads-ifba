@@ -20,7 +20,7 @@ import { confirmar } from '../../compartilhado/confirmacao';
 import { ERRO_DE_REDE, lerProblema } from '../../nucleo/http/problema';
 import { Sessao } from '../../nucleo/sessao/sessao';
 import { ehDoProprietario } from '../usuarios/grupos';
-import { COLUNAS, Linha, MATRIZ, diferencas, marcar } from './matriz';
+import { COLUNAS, Linha, MATRIZ, diferencas, marcar, visiveis } from './matriz';
 import { NomeDoGrupo } from './nome-do-grupo';
 import { DicaDeAtalho } from '../../compartilhado/dica-de-atalho';
 
@@ -40,8 +40,11 @@ export class Grupos {
   private readonly avisos = inject(MatSnackBar);
   readonly sessao = inject(Sessao);
 
-  readonly MATRIZ = MATRIZ;
-  readonly COLUNAS = COLUNAS;
+  /** Só o que quem configura tem: o resto nem aparece (ninguém dá o que não tem). */
+  readonly matriz = computed(() => visiveis(MATRIZ, (c) => this.sessao.pode(c)));
+  /** Colunas sem nenhuma caixa visível também somem. */
+  readonly colunas = computed(() => COLUNAS.filter(([c]) => this.matriz().some((l) => l[c])));
+  readonly temOutras = computed(() => this.matriz().some((l) => l.outras.length > 0));
   readonly ehDoProprietario = ehDoProprietario;
 
   readonly estado = signal<'carregando' | 'pronto' | 'erro' | 'sem-permissao'>('carregando');
@@ -54,7 +57,6 @@ export class Grupos {
 
   /** Pelo grupo ou por permissão individual; quem não é o proprietário só mexe no que tem. */
   readonly podeConfigurar = computed(() => this.sessao.pode('USUARIO_PERMISSOES_CONFIGURAR'));
-  readonly proprietario = computed(() => !!this.sessao.perfil()?.proprietario);
   readonly protegido = computed(() => !!this.grupo() && ehDoProprietario(this.grupo()!));
   readonly alteracoes = computed(() =>
     diferencas(new Set(this.grupo()?.permissoes ?? []), this.marcadas()),

@@ -1,9 +1,37 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { AREAS } from '../../compartilhado/permissoes';
+import { Sessao } from '../../nucleo/sessao/sessao';
 import { PermissoesDoUsuario, excecoes, origem } from './permissoes-do-usuario';
 
 const esperar = () => new Promise((r) => setTimeout(r));
+const catalogo = AREAS.flatMap(([, acoes]) => acoes.map(([c]) => c));
+
+/** Abre a aba para u1 com quem configura tendo `permissoes`. */
+async function abrir(permissoes: string[], resposta: object) {
+  TestBed.configureTestingModule({
+    providers: [provideHttpClient(), provideHttpClientTesting()],
+  });
+  TestBed.inject(Sessao).perfil.set({
+    id: 'u0',
+    nome: 'Lucas',
+    email: 'l@x.br',
+    escritorioId: 'e1',
+    proprietario: false,
+    permissoes,
+  } as never);
+  const http = TestBed.inject(HttpTestingController);
+  const tela = TestBed.createComponent(PermissoesDoUsuario);
+  tela.componentRef.setInput('usuarioId', 'u1');
+  tela.detectChanges();
+  http.expectOne((r) => r.url.endsWith('/api/usuarios/u1/permissoes')).flush(resposta);
+  await esperar();
+  tela.detectChanges();
+  return { http, tela };
+}
+const rotulosDe = (el: HTMLElement) =>
+  [...el.querySelectorAll('input[type="checkbox"]')].map((i) => i.getAttribute('aria-label'));
 
 describe('regras das permissões individuais', () => {
   it('calcula a origem de cada permissão', () => {
@@ -26,29 +54,15 @@ describe('regras das permissões individuais', () => {
 
 describe('PermissoesDoUsuario', () => {
   it('marca as exceções, conta as alterações e salva', async () => {
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+    const { http, tela } = await abrir(catalogo, {
+      usuarioId: 'u1',
+      grupoId: 'g1',
+      doGrupo: ['CLIENTE_VISUALIZAR', 'CLIENTE_EXCLUIR'],
+      concedidas: ['FINANCEIRO_VISUALIZAR'],
+      revogadas: ['CLIENTE_EXCLUIR'],
+      efetivas: ['CLIENTE_VISUALIZAR', 'FINANCEIRO_VISUALIZAR'],
     });
-    const http = TestBed.inject(HttpTestingController);
-    const tela = TestBed.createComponent(PermissoesDoUsuario);
-    tela.componentRef.setInput('usuarioId', 'u1');
-    tela.detectChanges();
-    http
-      .expectOne((r) => r.url.endsWith('/api/usuarios/u1/permissoes'))
-      .flush({
-        usuarioId: 'u1',
-        grupoId: 'g1',
-        doGrupo: ['CLIENTE_VISUALIZAR', 'CLIENTE_EXCLUIR'],
-        concedidas: ['FINANCEIRO_VISUALIZAR'],
-        revogadas: ['CLIENTE_EXCLUIR'],
-        efetivas: ['CLIENTE_VISUALIZAR', 'FINANCEIRO_VISUALIZAR'],
-      });
-    await esperar();
-    tela.detectChanges();
-
-    const rotulos = [...tela.nativeElement.querySelectorAll('input[type="checkbox"]')].map((i) =>
-      (i as HTMLInputElement).getAttribute('aria-label'),
-    );
+    const rotulos = rotulosDe(tela.nativeElement);
     expect(rotulos).toContain('Clientes: excluir (revogada)');
     expect(rotulos).toContain('Financeiro: ver (concedida)');
     expect(rotulos).toContain('Clientes: ver (do grupo)');
@@ -80,5 +94,30 @@ describe('PermissoesDoUsuario', () => {
     });
     await esperar();
     expect(c.alteracoes()).toBe(0);
+  });
+  it('mostra só o que quem configura tem, sem sinal do resto', async () => {
+    const { http, tela } = await abrir(['USUARIO_PERMISSOES_CONFIGURAR', 'CLIENTE_VISUALIZAR'], {
+      usuarioId: 'u1',
+      grupoId: 'g1',
+      doGrupo: ['CLIENTE_VISUALIZAR', 'CLIENTE_EXCLUIR', 'PROCESSO_VISUALIZAR'],
+      concedidas: [],
+      revogadas: [],
+      efetivas: ['CLIENTE_VISUALIZAR', 'CLIENTE_EXCLUIR', 'PROCESSO_VISUALIZAR'],
+    });
+    expect(rotulosDe(tela.nativeElement)).toEqual([
+      'Clientes: ver (do grupo)',
+      'Usuários: configurar grupos e permissões',
+    ]);
+    const texto = tela.nativeElement.textContent;
+    expect(texto).not.toContain('Processos');
+    expect(texto).not.toContain('excluir');
+
+    // O que fica oculto não muda ao salvar.
+    tela.componentInstance.marcar('CLIENTE_VISUALIZAR', false);
+    void tela.componentInstance.salvar();
+    expect(http.expectOne((r) => r.method === 'PUT').request.body).toEqual({
+      concedidas: [],
+      revogadas: ['CLIENTE_VISUALIZAR'],
+    });
   });
 });

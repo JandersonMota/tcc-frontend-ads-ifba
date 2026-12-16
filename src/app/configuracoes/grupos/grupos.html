@@ -37,9 +37,6 @@
           </li>
         }
       </ul>
-      <p class="secundario">
-        Só quem tem a permissão Grupos e permissões vê e altera as permissões dos grupos.
-      </p>
     } @else {
       <div class="lista" role="group" aria-label="Grupos">
         @for (g of grupos(); track g.id) {
@@ -93,39 +90,43 @@
             <thead>
               <tr>
                 <th scope="col">Recurso</th>
-                @for (c of COLUNAS; track c[0]) {
+                @for (c of colunas(); track c[0]) {
                   <th scope="col">{{ c[1] }}</th>
                 }
-                <th scope="col">Outras</th>
+                @if (temOutras()) {
+                  <th scope="col">Outras</th>
+                }
               </tr>
             </thead>
             <tbody>
-              @for (l of MATRIZ; track l.recurso) {
+              @for (l of matriz(); track l.recurso) {
                 <tr>
                   <th scope="row">{{ l.recurso }}</th>
-                  @for (c of COLUNAS; track c[0]) {
+                  @for (c of colunas(); track c[0]) {
                     <td>
                       @if (l[c[0]]; as codigo) {
                         <mat-checkbox
                           [checked]="marcadas().has(codigo)"
-                          [disabled]="protegido() || !sessao.pode(codigo)"
+                          [disabled]="protegido()"
                           [aria-label]="l.recurso + ': ' + c[1].toLowerCase()"
                           (change)="alternar(l, codigo, $event.checked)"
                         />
                       }
                     </td>
                   }
-                  <td>
-                    @for (o of l.outras; track o[0]) {
-                      <mat-checkbox
-                        [checked]="marcadas().has(o[0])"
-                        [disabled]="protegido() || !sessao.pode(o[0])"
-                        [aria-label]="l.recurso + ': ' + o[1].toLowerCase()"
-                        (change)="alternar(l, o[0], $event.checked)"
-                        >{{ o[1] }}</mat-checkbox
-                      >
-                    }
-                  </td>
+                  @if (temOutras()) {
+                    <td>
+                      @for (o of l.outras; track o[0]) {
+                        <mat-checkbox
+                          [checked]="marcadas().has(o[0])"
+                          [disabled]="protegido()"
+                          [aria-label]="l.recurso + ': ' + o[1].toLowerCase()"
+                          (change)="alternar(l, o[0], $event.checked)"
+                          >{{ o[1] }}</mat-checkbox
+                        >
+                      }
+                    </td>
+                  }
                 </tr>
               }
             </tbody>
@@ -138,12 +139,6 @@
             Equipes não têm Ver: quem vê as atividades vê as equipes. Em Usuários, Desativar inclui
             reativar.
           </p>
-          @if (!proprietario() && !protegido()) {
-            <p class="secundario">
-              Você só pode marcar ou desmarcar as permissões que você tem; as outras ficam
-              bloqueadas.
-            </p>
-          }
 
           @if (!protegido()) {
             <div class="rodape">
