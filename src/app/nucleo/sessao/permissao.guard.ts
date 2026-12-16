@@ -12,7 +12,7 @@ export const PROPRIETARIO = 'PROPRIETARIO';
  */
 const SECOES: [prefixo: string, permissao: string][] = [
   ['configuracoes/usuarios', 'USUARIO_VISUALIZAR'],
-  ['configuracoes/grupos', 'USUARIO_EDITAR'],
+  ['configuracoes/grupos', 'USUARIO_GRUPO_TROCAR'],
   ['configuracoes/equipes', 'ATIVIDADE_VISUALIZAR'],
   ['configuracoes/financeiro', 'FINANCEIRO_VISUALIZAR'],
   ['configuracoes/auditoria', 'AUDITORIA_VISUALIZAR'],

@@ -26,7 +26,7 @@ export const iniciais = (nome: string) =>
     .join('')
     .toUpperCase();
 
-/** Equipes (T36, HU28, docs/ux-ui/05-telas/configuracoes.md §4). Criar, editar e excluir seguem EQUIPE_CRIAR, _EDITAR e _EXCLUIR. */
+/** Equipes (T36, HU28, docs/ux-ui/05-telas/configuracoes.md §4). Criar, editar, excluir e definir os membros seguem EQUIPE_CRIAR, _EDITAR, _EXCLUIR e _MEMBROS_DEFINIR. */
 @Component({
   selector: 'app-equipes',
   imports: [DicaDeAtalho, MatButtonModule, MatIconModule],
@@ -42,6 +42,9 @@ export class Equipes {
 
   readonly estado = signal<'carregando' | 'pronto' | 'erro' | 'sem-permissao'>('carregando');
   readonly equipes = signal<EquipeResponse[]>([]);
+  /** O mesmo formulário edita os dados (EQUIPE_EDITAR) e os membros (EQUIPE_MEMBROS_DEFINIR). */
+  readonly podeEditar = () =>
+    this.sessao.pode('EQUIPE_EDITAR') || this.sessao.pode('EQUIPE_MEMBROS_DEFINIR');
 
   constructor() {
     void this.carregar();

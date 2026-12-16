@@ -56,7 +56,7 @@ export const CONFIGURACOES: Item[] = [
     rota: '/configuracoes/grupos',
     rotulo: 'Grupos e permissões',
     icone: 'admin_panel_settings',
-    permissao: 'USUARIO_EDITAR',
+    permissao: 'USUARIO_GRUPO_TROCAR',
   },
   {
     rota: '/configuracoes/equipes',

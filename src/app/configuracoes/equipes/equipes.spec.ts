@@ -76,18 +76,21 @@ describe('Equipes', () => {
     ).toBeNull();
   });
 
-  it('com só EQUIPE_EDITAR, edita mas não cria nem exclui', async () => {
-    preparar(['ATIVIDADE_VISUALIZAR', 'EQUIPE_EDITAR']);
-    const tela = TestBed.createComponent(Equipes);
-    await esperar();
-    http.expectOne((r) => r.url.endsWith('/api/equipes')).flush([equipe]);
-    await esperar();
-    tela.detectChanges();
-    const el = tela.nativeElement as HTMLElement;
-    expect(el.querySelector('[aria-label="Editar a equipe Contencioso"]')).not.toBeNull();
-    expect(el.querySelector('[aria-label="Excluir a equipe Contencioso"]')).toBeNull();
-    expect(el.textContent).not.toContain('Nova equipe');
-  });
+  it.each(['EQUIPE_EDITAR', 'EQUIPE_MEMBROS_DEFINIR'])(
+    'com só %s, edita mas não cria nem exclui',
+    async (permissao) => {
+      preparar(['ATIVIDADE_VISUALIZAR', permissao]);
+      const tela = TestBed.createComponent(Equipes);
+      await esperar();
+      http.expectOne((r) => r.url.endsWith('/api/equipes')).flush([equipe]);
+      await esperar();
+      tela.detectChanges();
+      const el = tela.nativeElement as HTMLElement;
+      expect(el.querySelector('[aria-label="Editar a equipe Contencioso"]')).not.toBeNull();
+      expect(el.querySelector('[aria-label="Excluir a equipe Contencioso"]')).toBeNull();
+      expect(el.textContent).not.toContain('Nova equipe');
+    },
+  );
 
   it('exclui depois de confirmar', async () => {
     const dialogo = { open: vi.fn(() => ({ afterClosed: () => of('confirmar') })) };
@@ -103,8 +106,7 @@ describe('Equipes', () => {
     expect(tela.componentInstance.equipes()).toEqual([]);
   });
 
-  it('o formulário altera dados e só redefine os membros se mudaram', async () => {
-    const fechar = vi.fn();
+  function prepararForm(permissoes: string[], fechar: () => void) {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -117,7 +119,13 @@ describe('Equipes', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    const form = TestBed.createComponent(EquipeForm).componentInstance;
+    sessao(permissoes);
+    return TestBed.createComponent(EquipeForm).componentInstance;
+  }
+
+  it('o formulário altera dados e só redefine os membros se mudaram', async () => {
+    const fechar = vi.fn();
+    const form = prepararForm(['EQUIPE_EDITAR', 'EQUIPE_MEMBROS_DEFINIR'], fechar);
     form.form.patchValue({ nome: 'Contencioso cível', membroIds: ['u1', 'u3'] });
 
     void form.salvar();
@@ -130,5 +138,19 @@ describe('Equipes', () => {
     membros.flush({ ...equipe, nome: 'Contencioso cível' });
     await esperar();
     expect(fechar).toHaveBeenCalledWith(expect.objectContaining({ nome: 'Contencioso cível' }));
+  });
+
+  it('com só EQUIPE_MEMBROS_DEFINIR, o formulário muda só os membros', async () => {
+    const fechar = vi.fn();
+    const form = prepararForm(['EQUIPE_MEMBROS_DEFINIR'], fechar);
+    expect(form.form.controls.nome.disabled).toBe(true);
+    expect(form.form.controls.membroIds.enabled).toBe(true);
+    form.form.patchValue({ membroIds: ['u1', 'u3'] });
+
+    void form.salvar();
+    http.expectNone((r) => r.method === 'PUT' && r.url.endsWith('/api/equipes/e1'));
+    http.expectOne((r) => r.url.endsWith('/api/equipes/e1/membros')).flush(equipe);
+    await esperar();
+    expect(fechar).toHaveBeenCalled();
   });
 });

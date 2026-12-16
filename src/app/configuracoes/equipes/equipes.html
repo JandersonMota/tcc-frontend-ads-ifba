@@ -40,9 +40,9 @@
         <li>
           <div class="cabeca">
             <h2>{{ e.nome }}</h2>
-            @if (sessao.pode('EQUIPE_EDITAR') || sessao.pode('EQUIPE_EXCLUIR')) {
+            @if (podeEditar() || sessao.pode('EQUIPE_EXCLUIR')) {
               <div>
-                @if (sessao.pode('EQUIPE_EDITAR')) {
+                @if (podeEditar()) {
                   <button
                     mat-icon-button
                     type="button"

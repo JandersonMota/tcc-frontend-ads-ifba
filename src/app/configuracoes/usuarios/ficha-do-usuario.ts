@@ -58,9 +58,15 @@ export class FichaDoUsuario {
     const p = this.permissoes().get(this.usuario()?.grupoId ?? '');
     return p ? resumoDasPermissoes(p) : null;
   });
-  /** O proprietário não troca de grupo nem é desativado (HU10). */
-  readonly gerenciavel = computed(
-    () => this.sessao.pode('USUARIO_EDITAR') && !this.usuario()?.proprietario,
+  /** O proprietário não troca de grupo nem é desativado, e ninguém faz isso consigo mesmo (HU10). */
+  private readonly outraPessoa = computed(
+    () => !this.usuario()?.proprietario && this.usuario()?.id !== this.sessao.perfil()?.id,
+  );
+  readonly podeTrocarGrupo = computed(
+    () => this.sessao.pode('USUARIO_GRUPO_TROCAR') && this.outraPessoa(),
+  );
+  readonly podeDesativar = computed(
+    () => this.sessao.pode('USUARIO_DESATIVAR') && this.outraPessoa(),
   );
 
   constructor() {
@@ -76,7 +82,7 @@ export class FichaDoUsuario {
       await this.sessao.carregarPerfil();
       const [usuario, grupos] = await Promise.all([
         this.api.invoke(buscarUsuario, { id: this.id() }),
-        this.sessao.pode('USUARIO_EDITAR')
+        this.sessao.pode('USUARIO_GRUPO_TROCAR')
           ? this.api.invoke(listarGrupo).catch(() => [])
           : Promise.resolve([]),
       ]);
