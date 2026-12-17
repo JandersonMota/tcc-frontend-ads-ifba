@@ -68,16 +68,25 @@
     } @else {
       <section class="valores" aria-label="Resumo do mês">
         <div>
-          <span class="rotulo">Receitas</span>
-          <strong class="numero entrada">{{ moeda(totalReceitas()) }}</strong>
+          <span class="rotulo"
+            ><i class="marcador serie-receita" aria-hidden="true"></i>Receitas</span
+          >
+          <strong class="numero">{{ moeda(totalReceitas()) }}</strong>
         </div>
         <div>
-          <span class="rotulo">Despesas</span>
-          <strong class="numero saida">{{ moeda(totalDespesas()) }}</strong>
+          <span class="rotulo"
+            ><i class="marcador serie-despesa" aria-hidden="true"></i>Despesas</span
+          >
+          <strong class="numero">{{ moeda(totalDespesas()) }}</strong>
         </div>
         <div>
           <span class="rotulo">Saldo do mês</span>
-          <strong class="numero" [class.saida]="saldo() < 0">{{ moeda(saldo()) }}</strong>
+          <strong class="numero" [class.valor-negativo]="saldo() < 0">
+            @if (saldo() < 0) {
+              <mat-icon aria-hidden="true">warning</mat-icon>
+            }
+            {{ moeda(saldo()) }}</strong
+          >
         </div>
       </section>
 

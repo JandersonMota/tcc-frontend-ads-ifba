@@ -91,7 +91,7 @@ Forma            ( Pix ) ( Boleto ) ( Cartão ) ( Dinheiro ) ( Transferência )
 
 ## 5. Caixa: receitas e despesas (HU25)
 
-- **Uma tela com as duas listas lado a lado no desktop** (ou abas no celular), com o período no topo e o **saldo do período**.
+- **Uma tela com as duas listas lado a lado no desktop** (ou abas no celular), com o período no topo e o **saldo do período**. Os totais de Receitas e Despesas ficam na cor do texto, com um marcador azul (receitas) ou laranja (despesas) ao lado do rótulo; o saldo só muda de cor quando negativo: vermelho, sinal "−" e ícone de alerta ([03 §1](../03-design-system.md)).
 - **Filtro de origem:** "Lançadas à mão" (`AVULSA`) | "De pagamentos" (`PAGAMENTO`).
 - **Lançamento gerado por pagamento** mostra o ícone de link e "Gerada pelo recebimento da conta Honorários (2/3)", e **não é editável nem excluível** (422 `lancamento-de-pagamento`). As ações não aparecem, e a dica explica: "Para alterar, estorne o pagamento na conta."
 - **A data do lançamento** não pode ser futura (o calendário bloqueia).
@@ -104,7 +104,7 @@ Forma            ( Pix ) ( Boleto ) ( Cartão ) ( Dinheiro ) ( Transferência )
 |---|---|---|
 | Fluxo de caixa | **Colunas** de receitas e despesas por mês + **linha** de saldo acumulado; a parte projetada (contas em aberto) fica tracejada, com legenda "Projetado" | Comparar entradas e saídas no tempo; o tracejado diferencia realizado de previsto sem depender da cor |
 | Por categoria | **Barras horizontais** ordenadas do maior para o menor, com valor e % na ponta | Barras são mais fáceis de comparar que pizza; o rótulo direto dispensa a legenda |
-| Por centro de custo | Tabela com receitas, despesas e resultado (negativo com "−" e cor) | São poucos itens com três números cada, e a tabela é mais precisa |
+| Por centro de custo | Tabela com receitas, despesas e resultado (negativo com "−" e em vermelho; receitas e despesas nos gráficos em azul e laranja, [03 §1](../03-design-system.md)) | São poucos itens com três números cada, e a tabela é mais precisa |
 
 - **Todo gráfico tem uma tabela equivalente** ("Ver como tabela"), que serve à acessibilidade e a quem quer o número exato.
 - **[Exportar CSV]** usa o mesmo período e os mesmos filtros da tela.

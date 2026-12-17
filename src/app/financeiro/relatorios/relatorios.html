@@ -93,24 +93,34 @@
               <strong class="numero">{{ moeda(f.saldoAnterior) }}</strong>
             </div>
             <div>
-              <span class="rotulo">Receitas</span>
-              <strong class="numero entrada">{{ moeda(f.totais.receitas) }}</strong>
+              <span class="rotulo"
+                ><i class="marcador serie-receita" aria-hidden="true"></i>Receitas</span
+              >
+              <strong class="numero">{{ moeda(f.totais.receitas) }}</strong>
             </div>
             <div>
-              <span class="rotulo">Despesas</span>
-              <strong class="numero saida">{{ moeda(f.totais.despesas) }}</strong>
+              <span class="rotulo"
+                ><i class="marcador serie-despesa" aria-hidden="true"></i>Despesas</span
+              >
+              <strong class="numero">{{ moeda(f.totais.despesas) }}</strong>
             </div>
             <div>
               <span class="rotulo">Saldo final</span>
-              <strong class="numero" [class.saida]="f.totais.saldoFinal < 0">{{
-                moeda(f.totais.saldoFinal)
-              }}</strong>
+              <strong class="numero" [class.valor-negativo]="f.totais.saldoFinal < 0">
+                @if (f.totais.saldoFinal < 0) {
+                  <mat-icon aria-hidden="true">warning</mat-icon>
+                }
+                {{ moeda(f.totais.saldoFinal) }}</strong
+              >
             </div>
             <div>
               <span class="rotulo">Projetado</span>
-              <strong class="numero" [class.saida]="f.totais.saldoProjetadoFinal < 0">{{
-                moeda(f.totais.saldoProjetadoFinal)
-              }}</strong>
+              <strong class="numero" [class.valor-negativo]="f.totais.saldoProjetadoFinal < 0">
+                @if (f.totais.saldoProjetadoFinal < 0) {
+                  <mat-icon aria-hidden="true">warning</mat-icon>
+                }
+                {{ moeda(f.totais.saldoProjetadoFinal) }}</strong
+              >
             </div>
           </section>
 
@@ -119,11 +129,11 @@
             @for (l of f.linhas; track l.inicio) {
               <div class="coluna">
                 <div class="barras">
-                  <span class="barra-v receita">
+                  <span class="barra-v serie-receita">
                     <span class="projetado" [style.height.%]="(l.aReceber / escala()) * 100"></span>
                     <span class="realizado" [style.height.%]="(l.receitas / escala()) * 100"></span>
                   </span>
-                  <span class="barra-v despesa">
+                  <span class="barra-v serie-despesa">
                     <span class="projetado" [style.height.%]="(l.aPagar / escala()) * 100"></span>
                     <span class="realizado" [style.height.%]="(l.despesas / escala()) * 100"></span>
                   </span>
@@ -133,8 +143,8 @@
             }
           </div>
           <p class="legenda" aria-hidden="true">
-            <span><i class="receita"></i> Receitas</span>
-            <span><i class="despesa"></i> Despesas</span>
+            <span><i class="serie-receita"></i> Receitas</span>
+            <span><i class="serie-despesa"></i> Despesas</span>
             <span><i class="tracejado"></i> Projetado (contas em aberto)</span>
           </p>
 
@@ -160,7 +170,7 @@
                       <th scope="row" class="numero">{{ l.inicio | date: rotulo : 'UTC' }}</th>
                       <td class="num">{{ moeda(l.receitas) }}</td>
                       <td class="num">{{ moeda(l.despesas) }}</td>
-                      <td class="num" [class.saida]="l.saldo < 0">{{ moeda(l.saldo) }}</td>
+                      <td class="num" [class.valor-negativo]="l.saldo < 0">{{ moeda(l.saldo) }}</td>
                       <td class="num">{{ moeda(l.saldoAcumulado) }}</td>
                       <td class="num">{{ moeda(l.aReceber) }}</td>
                       <td class="num">{{ moeda(l.aPagar) }}</td>
@@ -178,8 +188,8 @@
           <div class="colunas">
             @for (
               grupo of [
-                { titulo: 'Receitas', classe: 'receita', dados: c.receitas },
-                { titulo: 'Despesas', classe: 'despesa', dados: c.despesas },
+                { titulo: 'Receitas', classe: 'serie-receita', dados: c.receitas },
+                { titulo: 'Despesas', classe: 'serie-despesa', dados: c.despesas },
               ];
               track grupo.titulo
             ) {
@@ -227,7 +237,7 @@
                       <th scope="row">{{ i.nome ?? 'Sem centro de custo' }}</th>
                       <td class="num">{{ moeda(i.receitas) }}</td>
                       <td class="num">{{ moeda(i.despesas) }}</td>
-                      <td class="num" [class.saida]="i.saldo < 0">{{ moeda(i.saldo) }}</td>
+                      <td class="num" [class.valor-negativo]="i.saldo < 0">{{ moeda(i.saldo) }}</td>
                     </tr>
                   }
                 </tbody>
@@ -236,7 +246,7 @@
                     <th scope="row">Total</th>
                     <td class="num">{{ moeda(c.receitas) }}</td>
                     <td class="num">{{ moeda(c.despesas) }}</td>
-                    <td class="num" [class.saida]="c.saldo < 0">{{ moeda(c.saldo) }}</td>
+                    <td class="num" [class.valor-negativo]="c.saldo < 0">{{ moeda(c.saldo) }}</td>
                   </tr>
                 </tfoot>
               </table>

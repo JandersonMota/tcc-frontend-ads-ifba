@@ -18,12 +18,6 @@
   text-align: center;
   text-transform: capitalize;
 }
-.entrada {
-  color: var(--jd-sucesso);
-}
-.saida {
-  color: var(--jd-erro-texto);
-}
 // Lado a lado no desktop; uma embaixo da outra no celular.
 .colunas {
   display: grid;
