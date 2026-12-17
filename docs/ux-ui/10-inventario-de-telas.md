@@ -4,7 +4,7 @@ Lista **todas as telas do Juridora**, as que já existem no código e as que fal
 
 Este documento é o **índice de acompanhamento**: a especificação de UX de cada tela continua em [05-telas/](05-telas/README.md) e os padrões gerais em [04](04-padroes-de-interacao.md). Aqui fica o que é preciso para **planejar, construir e conferir** cada tela.
 
-> **Atualizado em:** 10/12/2026, com base no código da pilha de PRs #13 a #54 (cada PR tem como base o anterior; a última branch é `feat/tabelas-compactas`), na especificação OpenAPI (`openapi/juridora-api.json`) e nos `@PreAuthorize` dos controllers do backend. As seções 5 e 6 guardam o detalhamento escrito antes de cada tela; as divergências do que foi construído estão na descrição de cada PR.
+> **Atualizado em:** 17/12/2026, com base no código da `main` (PRs #8 a #72, todos mergeados), na especificação OpenAPI (`openapi/juridora-api.json`) e nos `@PreAuthorize` dos controllers do backend. As seções 5 e 6 guardam o detalhamento escrito antes de cada tela; as divergências do que foi construído estão na descrição de cada PR.
 
 ## Sumário
 
@@ -22,26 +22,26 @@ Este documento é o **índice de acompanhamento**: a especificação de UX de ca
 
 | Situação | Telas | Quais |
 |---|---|---|
-| ✅ Criadas | 39 | Todas, de T01 a T39 (PRs #8 a #12 já mergeados; #13 a #54 abertos em pilha) |
+| ✅ Criadas | 39 | Todas, de T01 a T39 (PRs #8 a #55, mergeados; ajustes posteriores nos PRs #56 a #72) |
 | 🟨 Criadas em parte | 0 | — |
 | ⬜ A criar | 0 | — |
 | 🧩 Diálogos | 14 (todos cobertos) | D01, D03, D05–D08, D11 são diálogos; D04 (bloquear), D09 (parcelar) e D14 (nova categoria) ficaram dentro da própria tela; D10 (estorno) e D13 (sair sem salvar) usam a confirmação; D02 (limite do plano, em Clientes e Processos) e D12 (atalhos de teclado: `/`, `g`+letra, `n`, `?`) no PR #55 ([§6.8](#68-diálogos-e-painéis-compartilhados)) |
 
 Cobertura das histórias de usuário com interface (HU05 a HU35): **todas têm tela**. HU01 a HU04 e HU11 são de infraestrutura e segurança e não têm tela própria (a HU11 aparece em todas, ao esconder o que a pessoa não pode fazer, e na página "sem acesso").
 
-**O que ainda não foi feito:** nenhuma tela foi aberta no navegador durante a construção (só testes unitários e `ng build`); o bundle inicial passa do orçamento (≈532 kB para 500 kB); a diretiva `*jdSePode` e o interceptor de erros ([§4](#4-fundação-o-que-toda-tela-usa)) ficaram de fora por decisão.
+**O que ainda não foi feito:** nenhuma tela foi aberta no navegador durante a construção (só testes unitários e `ng build`); o bundle inicial passa do orçamento (≈534 kB para 500 kB, aviso do `ng build`); a diretiva `*jdSePode` e o interceptor de erros ([§4](#4-fundação-o-que-toda-tela-usa)) ficaram de fora por decisão.
 
 ## 2. Legenda e convenções
 
 | Símbolo | Significado |
 |---|---|
-| ✅ | Criada, testada e com PR aberto |
+| ✅ | Criada, testada e com PR mergeado na `main` |
 | 🟨 | Criada em parte; o que falta está descrito |
 | ⬜ | A criar |
 | 🧩 | Diálogo ou painel, não uma rota |
 | ➖ | Decidido não fazer; o motivo está na linha |
 | 🔒 | Rota protegida (exige sessão) |
-| **Proposta** | Rota que não está no mapa de [02 §1](02-arquitetura-da-informacao.md#1-mapa-do-site-e-rotas) e precisa ser confirmada antes de construir |
+| **Proposta** | Rota que não está no mapa de [02 §1](02-arquitetura-da-informacao.md#1-mapa-do-site-e-rotas) e precisa ser confirmada antes de construir. Hoje não há nenhuma: todas as rotas foram criadas e estão no mapa |
 
 **Permissões:** os nomes são os do backend (`Permissao.java`). `PROPRIETARIO` quer dizer `hasRole('PROPRIETARIO')`, ou seja, só o dono do escritório. "Autenticado" quer dizer qualquer usuário com sessão. Quando a tela é aberta sem a permissão, a rota leva à página "sem acesso" e as ações sem permissão **não aparecem** ([04 §8](04-padroes-de-interacao.md#8-permissões-na-interface)).
 
@@ -58,7 +58,7 @@ Cobertura das histórias de usuário com interface (HU05 a HU35): **todas têm t
 | T03 | Casca (cabeçalho e layout) | — | HU07 | Autenticado | ✅ PRs #9, #48–#51 | [02 §2](02-arquitetura-da-informacao.md#2-navegação) |
 | T04 | Painel | `/painel` | HU26 | `DASHBOARD_VISUALIZAR` | ✅ PR #9 | [painel §1](05-telas/painel.md#1-painel-hu26) |
 | T05 | Página não encontrada | `/**` | — | Autenticado | ✅ PR #9 | — |
-| T06 | Sem acesso | `/sem-acesso` (**proposta**) | HU11 | Autenticado | ✅ PR #46 | [04 §8](04-padroes-de-interacao.md#8-permissões-na-interface) |
+| T06 | Sem acesso | `/sem-acesso` | HU11 | Autenticado | ✅ PR #46 | [04 §8](04-padroes-de-interacao.md#8-permissões-na-interface) |
 | T07 | Agenda | `/agenda` | HU27 | `PROCESSO_VISUALIZAR` | ✅ PR #19 | [painel §2](05-telas/painel.md#2-agenda) |
 | T08 | Lista de clientes | `/clientes` | HU13 | `CLIENTE_VISUALIZAR` | ✅ PR #10 | [clientes §1](05-telas/clientes.md#1-lista) |
 | T09 | Novo cliente | `/clientes/novo` | HU13 | `CLIENTE_CRIAR` | ✅ PR #13 | [clientes §2](05-telas/clientes.md#2-novo--editar-cliente) |
@@ -66,29 +66,29 @@ Cobertura das histórias de usuário com interface (HU05 a HU35): **todas têm t
 | T11 | Ficha do cliente | `/clientes/:id` | HU13, HU17, HU33 | `CLIENTE_VISUALIZAR` | ✅ PRs #15, #36 | [clientes §3](05-telas/clientes.md#3-ficha-do-cliente) |
 | T12 | Lista de processos | `/processos` | HU14 | `PROCESSO_VISUALIZAR` | ✅ PR #12 | [processos §1](05-telas/processos.md#1-lista) |
 | T13 | Novo processo | `/processos/novo` | HU14, HU15 | `PROCESSO_CRIAR` | ✅ PR #16 | [processos §2](05-telas/processos.md#2-novo--editar-processo) |
-| T14 | Editar processo | `/processos/:id/editar` (**proposta**) | HU14 | `PROCESSO_EDITAR` | ✅ PR #18 | [processos §2](05-telas/processos.md#2-novo--editar-processo) |
+| T14 | Editar processo | `/processos/:id/editar` | HU14 | `PROCESSO_EDITAR` | ✅ PR #18 | [processos §2](05-telas/processos.md#2-novo--editar-processo) |
 | T15 | Ficha do processo | `/processos/:id` | HU15, HU16, HU27, HU33 | `PROCESSO_VISUALIZAR` | ✅ PRs #17, #26, #27, #36, #47 | [processos §3](05-telas/processos.md#3-ficha-do-processo) |
 | T16 | Atividades (Minhas, Fila, Todas/Quadro) | `/atividades` | HU20, HU21, HU28 | `ATIVIDADE_VISUALIZAR` | ✅ PR #20 | [atividades §1–3](05-telas/atividades.md#1-três-visões-da-mesma-lista) |
 | T17 | Nova atividade | `/atividades/nova` | HU18 | `ATIVIDADE_CRIAR` | ✅ PR #21 | [atividades §4](05-telas/atividades.md#4-nova--editar-atividade) |
-| T18 | Editar atividade | `/atividades/:id/editar` (**proposta**) | HU18 | `ATIVIDADE_EDITAR` | ✅ PR #23 | [atividades §4](05-telas/atividades.md#4-nova--editar-atividade) |
+| T18 | Editar atividade | `/atividades/:id/editar` | HU18 | `ATIVIDADE_EDITAR` | ✅ PR #23 | [atividades §4](05-telas/atividades.md#4-nova--editar-atividade) |
 | T19 | Detalhe da atividade | `/atividades/:id` | HU19, HU20, HU29, HU33 | `ATIVIDADE_VISUALIZAR` | ✅ PRs #22, #24 | [atividades §6](05-telas/atividades.md#6-detalhe-da-atividade) |
 | T20 | Contas a receber | `/financeiro/a-receber` | HU23, HU24 | `FINANCEIRO_VISUALIZAR` | ✅ PR #28 | [financeiro §3](05-telas/financeiro.md#3-contas-a-receber-e-a-pagar-hu23-hu24-hu31) |
-| T21 | Detalhe da conta a receber | `/financeiro/a-receber/:id` (**proposta**) | HU24 | `FINANCEIRO_VISUALIZAR` | ✅ PR #30 | [financeiro §3](05-telas/financeiro.md#registrar-pagamento-hu24) |
+| T21 | Detalhe da conta a receber | `/financeiro/a-receber/:id` | HU24 | `FINANCEIRO_VISUALIZAR` | ✅ PR #30 | [financeiro §3](05-telas/financeiro.md#registrar-pagamento-hu24) |
 | T22 | Contas a pagar | `/financeiro/a-pagar` | HU23, HU24 | `FINANCEIRO_VISUALIZAR` | ✅ PR #28 | [financeiro §3](05-telas/financeiro.md#3-contas-a-receber-e-a-pagar-hu23-hu24-hu31) |
-| T23 | Detalhe da conta a pagar | `/financeiro/a-pagar/:id` (**proposta**) | HU24 | `FINANCEIRO_VISUALIZAR` | ✅ PR #30 | [financeiro §3](05-telas/financeiro.md#registrar-pagamento-hu24) |
-| T24 | Nova / editar conta | `/financeiro/a-receber/nova`, `/financeiro/a-pagar/nova` e `/:id/editar` (**proposta**) | HU23 | `FINANCEIRO_CRIAR` / `FINANCEIRO_EDITAR` | ✅ PRs #29, #35 | [financeiro §3](05-telas/financeiro.md#nova-conta) |
+| T23 | Detalhe da conta a pagar | `/financeiro/a-pagar/:id` | HU24 | `FINANCEIRO_VISUALIZAR` | ✅ PR #30 | [financeiro §3](05-telas/financeiro.md#registrar-pagamento-hu24) |
+| T24 | Nova / editar conta | `/financeiro/a-receber/nova`, `/financeiro/a-pagar/nova` e `/:id/editar` | HU23 | `FINANCEIRO_CRIAR` / `FINANCEIRO_EDITAR` | ✅ PRs #29, #35 | [financeiro §3](05-telas/financeiro.md#nova-conta) |
 | T25 | Honorários | `/financeiro/honorarios` | HU22 | `FINANCEIRO_VISUALIZAR` | ✅ PR #31 | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
-| T26 | Ficha e formulário do honorário | `/financeiro/honorarios/:id`, `/nova`, `/:id/editar` (**proposta**) | HU22 | `FINANCEIRO_VISUALIZAR` / `CRIAR` / `EDITAR` | ✅ PR #31 | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
+| T26 | Ficha e formulário do honorário | `/financeiro/honorarios/:id`, `/novo`, `/:id/editar` | HU22 | `FINANCEIRO_VISUALIZAR` / `CRIAR` / `EDITAR` | ✅ PR #31 | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
 | T27 | Contratos | `/financeiro/contratos` | HU31 | `FINANCEIRO_VISUALIZAR` | ✅ PR #32 | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
-| T28 | Ficha e formulário do contrato | `/financeiro/contratos/:id`, `/novo`, `/:id/editar` (**proposta**) | HU31, HU33 | `FINANCEIRO_VISUALIZAR` / `CRIAR` / `EDITAR` | ✅ PR #32 | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
+| T28 | Ficha e formulário do contrato | `/financeiro/contratos/:id`, `/novo`, `/:id/editar` | HU31, HU33 | `FINANCEIRO_VISUALIZAR` / `CRIAR` / `EDITAR` | ✅ PR #32 | [financeiro §4](05-telas/financeiro.md#4-honorários-hu22-e-contratos-hu31) |
 | T29 | Caixa (receitas e despesas) | `/financeiro/caixa` | HU25 | `FINANCEIRO_VISUALIZAR` | ✅ PR #33 | [financeiro §5](05-telas/financeiro.md#5-caixa-receitas-e-despesas-hu25) |
 | T30 | Relatórios | `/financeiro/relatorios` | HU32 | `FINANCEIRO_VISUALIZAR` | ✅ PR #34 | [financeiro §6](05-telas/financeiro.md#6-relatórios-hu32) |
 | T31 | Notificações | `/notificacoes` | HU34 | Autenticado | ✅ PR #25 | [notificacoes-e-perfil §1](05-telas/notificacoes-e-perfil.md#1-notificações-hu34) |
 | T32 | Meu perfil | `/perfil` | — | Autenticado | ✅ PRs #37, #53, #54 | [notificacoes-e-perfil §2](05-telas/notificacoes-e-perfil.md#2-meu-perfil) |
 | T33 | Escritório | `/configuracoes/escritorio` | RN09 | Autenticado (editar: `PROPRIETARIO`) | ✅ PR #38 | [configuracoes §1](05-telas/configuracoes.md#1-escritório) |
-| T34 | Usuários (lista, novo, ficha) | `/configuracoes/usuarios` e `/configuracoes/usuarios/:id` (**proposta**) | HU08, HU10, HU30 | `USUARIO_VISUALIZAR` | ✅ PRs #39, #40 | [configuracoes §2](05-telas/configuracoes.md#2-usuários-hu08-hu30) |
+| T34 | Usuários (lista, novo, ficha) | `/configuracoes/usuarios`, `/novo`, `/:id` e `/:id/editar` | HU08, HU10, HU30 | `USUARIO_VISUALIZAR` | ✅ PRs #39, #40 | [configuracoes §2](05-telas/configuracoes.md#2-usuários-hu08-hu30) |
 | T35 | Grupos e permissões | `/configuracoes/grupos` | HU09 | `USUARIO_GRUPO_TROCAR` ou `USUARIO_PERMISSOES_CONFIGURAR` (editar: `USUARIO_PERMISSOES_CONFIGURAR`) | ✅ PR #41 | [configuracoes §3](05-telas/configuracoes.md#3-grupos-e-permissões-hu09) |
-| T36 | Equipes | `/configuracoes/equipes` | HU28 | `ATIVIDADE_VISUALIZAR` (criar, editar, excluir: `EQUIPE_CRIAR`, `_EDITAR`, `_EXCLUIR`) | ✅ PR #42 | [configuracoes §4](05-telas/configuracoes.md#4-equipes-hu28) |
+| T36 | Equipes | `/configuracoes/equipes` | HU28 | `ATIVIDADE_VISUALIZAR` (criar, editar, membros, excluir: `EQUIPE_CRIAR`, `_EDITAR`, `_MEMBROS_DEFINIR`, `_EXCLUIR`) | ✅ PRs #42, #66, #67 | [configuracoes §4](05-telas/configuracoes.md#4-equipes-hu28) |
 | T37 | Categorias e centros de custo | `/configuracoes/financeiro` | HU31 | `FINANCEIRO_VISUALIZAR` | ✅ PR #43 | [configuracoes §5](05-telas/configuracoes.md#5-categorias-e-centros-de-custo-hu31) |
 | T38 | Auditoria | `/configuracoes/auditoria` | HU12 | `AUDITORIA_VISUALIZAR` | ✅ PR #44 | [configuracoes §6](05-telas/configuracoes.md#6-auditoria-hu12) |
 | T39 | Dados do escritório (backup e exportação) | `/configuracoes/dados` | HU35 | `PROPRIETARIO` | ✅ PR #45 | [configuracoes §7](05-telas/configuracoes.md#7-dados-do-escritório-backup-e-exportação-hu35) |
@@ -355,7 +355,7 @@ Cada ficha traz o mínimo para construir a tela sem voltar ao backend: rota, per
 
 #### T06 – Sem acesso ✅
 
-- **Rota:** `/sem-acesso` (**proposta**), aberta pelo `permissaoGuard`.
+- **Rota:** `/sem-acesso`, aberta pelo `permissaoGuard`.
 - **Conteúdo:** "Você não tem acesso a esta página." · "Fale com o proprietário do escritório para pedir acesso." · [Voltar ao painel] · link "Ver o que posso fazer" (T32).
 - **Depende de:** `permissaoGuard`, `jd-estado`.
 
@@ -409,7 +409,7 @@ O Novo cliente (T09) já foi criado: ver [§5](#t09--novo-cliente-). A edição 
 
 | Item | Detalhe |
 |---|---|
-| Rotas / HU | `/processos/novo`, `/processos/:id/editar` (**proposta**) · HU14, HU15 |
+| Rotas / HU | `/processos/novo`, `/processos/:id/editar` · HU14, HU15 |
 | Permissão | `PROCESSO_CRIAR` / `PROCESSO_EDITAR` |
 | API | `cadastrarProcesso` e depois `definirClientes` e `definirAdvogados`; `alterarProcesso`, `buscarProcesso` |
 | Obrigatório | Só `numeroCnj` (20 dígitos, máscara ao sair, dígito verificador módulo 97) |
@@ -456,7 +456,7 @@ O Novo cliente (T09) já foi criado: ver [§5](#t09--novo-cliente-). A edição 
 
 | Item | Detalhe |
 |---|---|
-| Rotas / HU | `/atividades/nova`, `/atividades/:id/editar` (**proposta**) · HU18 |
+| Rotas / HU | `/atividades/nova`, `/atividades/:id/editar` · HU18 |
 | Permissão | `ATIVIDADE_CRIAR` / `ATIVIDADE_EDITAR`; [Criar e delegar…] com `ATIVIDADE_DELEGAR` |
 | API | `criarAtividade`, `alterarAtividade`, `buscarAtividade` |
 | Obrigatório | Só `titulo` |
@@ -492,13 +492,13 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 
 #### T21 / T23 – Detalhe da conta ✅
 
-- **Rotas:** `/financeiro/a-receber/:id`, `/financeiro/a-pagar/:id` (**propostas**).
+- **Rotas:** `/financeiro/a-receber/:id`, `/financeiro/a-pagar/:id`.
 - **API:** `buscarContaReceber`/`Pagar`, `listarPagamentosDaContaReceber`/`Pagar`, `estornarPagamentoDaContaReceber`/`Pagar`, `buscarParcelamentoReceber`/`Pagar`.
 - **Conteúdo:** dados da conta, honorário de origem (link), parcelamento (se houver, com as irmãs), lista de pagamentos com [Estornar] (confirmação explicando que a receita sai do caixa).
 
 #### T24 – Nova / editar conta ✅
 
-- **Rotas:** `/financeiro/a-receber/nova`, `/financeiro/a-pagar/nova`, `/:id/editar` (**propostas**; pode ser diálogo, decidir antes de construir).
+- **Rotas:** `/financeiro/a-receber/nova`, `/financeiro/a-pagar/nova`, `/:id/editar` (páginas, não diálogos).
 - **API:** `registrarContaReceber`/`Pagar`, `alterarContaReceber`/`Pagar`.
 - **Obrigatórios:** a receber: cliente (ativo), descrição, valor, vencimento; a pagar: fornecedor, descrição, valor, vencimento.
 - **Opcionais:** honorário (a receber, do mesmo cliente; preenche o cliente e mostra quanto ainda cabe), categoria do tipo certo (com "+ Nova categoria"), centro de custo.
@@ -565,7 +565,7 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 
 | Item | Detalhe |
 |---|---|
-| Rotas / HUs | `/configuracoes/usuarios`, `/configuracoes/usuarios/:id` (**proposta**) · HU08, HU10, HU30 |
+| Rotas / HUs | `/configuracoes/usuarios`, `/configuracoes/usuarios/novo`, `/configuracoes/usuarios/:id`, `/configuracoes/usuarios/:id/editar` · HU08, HU10, HU30 |
 | Permissão | Ver: `USUARIO_VISUALIZAR`; cadastrar: `USUARIO_CRIAR`; editar: `USUARIO_EDITAR`; trocar grupo: `USUARIO_GRUPO_TROCAR`; desativar e reativar: `USUARIO_DESATIVAR`; permissões individuais: `USUARIO_PERMISSOES_CONFIGURAR` (nunca as próprias) |
 | API | `listarUsuario`, `buscarUsuario`, `cadastrarUsuario` (com `grupoId`), `alterarUsuario` (nome e e-mail), `trocarGrupo`, `desativarUsuario`, `reativarUsuario`, `consultarPermissoesIndividuais`, `definirPermissoesIndividuais`, `listarGrupo` |
 | Conteúdo | Lista com nome, e-mail, grupo, situação; proprietário com selo e sem desativar/trocar grupo; novo usuário com senha inicial ([Gerar senha], [Copiar]) e resumo do que o grupo permite; aba Permissões com três estados por célula (do grupo, concedida, revogada) e coluna "efetivas" |
@@ -580,7 +580,7 @@ Todas as telas do financeiro exigem `FINANCEIRO_VISUALIZAR` e ficam sob abas loc
 #### T36 – Equipes ✅
 
 - **API:** `listarEquipe`, `buscarEquipe` (`ATIVIDADE_VISUALIZAR`); `criarEquipe` (`EQUIPE_CRIAR`); `alterarEquipe` (`EQUIPE_EDITAR`); `definirMembros` (`EQUIPE_MEMBROS_DEFINIR`); `excluirEquipe` (`EQUIPE_EXCLUIR`).
-- **Conteúdo:** lista com nome, descrição e membros; edição com membros por autocomplete (só usuários ativos); cada botão segue a sua permissão (`EQUIPE_CRIAR`, `_EDITAR`, `_EXCLUIR`); dica sobre a fila da equipe.
+- **Conteúdo:** lista com nome, descrição e membros; edição com membros por autocomplete (só usuários ativos); cada botão segue a sua permissão (`EQUIPE_CRIAR`, `_EDITAR`, `_MEMBROS_DEFINIR`, `_EXCLUIR`); dica sobre a fila da equipe.
 
 #### T37 – Categorias e centros de custo ✅
 
@@ -635,7 +635,7 @@ Segue o fluxo de ativação ([01 §3](01-estrategia-e-usuarios.md#3-jornada-prin
 | 7 ✅ | Administração | T32 a T39, D11, auditoria nas fichas | Tarefa T9 |
 | 8 ✅ | Documentos | `jd-upload` nas abas Documentos de T11, T15, T19 e T28 | HU33 |
 
-**Situação (10/12/2026):** as etapas 1 a 8 estão construídas nos PRs #13 a #54. Ficaram de fora `*jdSePode` e o interceptor de erros (➖ em [§4](#4-fundação-o-que-toda-tela-usa)), e `jd-estado`, `jd-badge`, `jd-linha-tempo` e `jd-seletor-entidade` continuam locais em cada tela. A coluna "Pronto quando" ainda **não foi medida**: depende do teste de usabilidade, e nenhuma tela foi aberta no navegador durante a construção.
+**Situação (17/12/2026):** as etapas 1 a 8 estão construídas (PRs #13 a #55) e mergeadas na `main`; os PRs #56 a #72 trouxeram ajustes de permissões, layout e cores. Ficaram de fora `*jdSePode` e o interceptor de erros (➖ em [§4](#4-fundação-o-que-toda-tela-usa)), e `jd-estado`, `jd-badge`, `jd-linha-tempo` e `jd-seletor-entidade` continuam locais em cada tela. A coluna "Pronto quando" ainda **não foi medida**: depende do teste de usabilidade, e nenhuma tela foi aberta no navegador durante a construção.
 
 As tarefas T1 a T10 são as do roteiro de teste em [08 §2](08-validacao-e-metricas.md#2-roteiro-do-teste-de-usabilidade-modelo). Cada tela só fecha com o checklist de [09 §4](09-implementacao-angular.md#4-definição-de-pronto-de-uma-tela-ux).
 
