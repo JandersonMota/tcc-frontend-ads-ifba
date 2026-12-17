@@ -219,8 +219,13 @@
               </div>
               <div class="indicador">
                 <span class="rotulo">Saldo</span>
-                <a routerLink="/financeiro/caixa" [class.atrasado]="f.saldo < 0"
-                  ><strong>{{ f.saldo | currency }}</strong></a
+                <a routerLink="/financeiro/caixa" [class.valor-negativo]="f.saldo < 0"
+                  ><strong>
+                    @if (f.saldo < 0) {
+                      <mat-icon aria-hidden="true">warning</mat-icon>
+                    }
+                    {{ f.saldo | currency }}</strong
+                  ></a
                 >
               </div>
               <div class="indicador">

@@ -110,6 +110,21 @@ describe('Painel', { timeout: 15_000 }, () => {
     expect(texto).toMatch(/R\$\s32\.400,00/);
   });
 
+  it('saldo negativo vem em vermelho, com sinal e ícone de alerta', async () => {
+    const base = resposta();
+    const { fixture } = await abrir(
+      resposta({ financeiro: { ...base.financeiro!, despesas: 33000, saldo: -600 } }),
+    );
+    const saldo = fixture.nativeElement.querySelector('.indicador a.valor-negativo') as HTMLElement;
+    expect(saldo.textContent).toMatch(/-R\$\s600,00/);
+    expect(saldo.querySelector('mat-icon')?.textContent).toBe('warning');
+  });
+
+  it('saldo positivo fica neutro, sem alerta', async () => {
+    const { fixture } = await abrir(resposta());
+    expect(fixture.nativeElement.querySelector('.valor-negativo')).toBeNull();
+  });
+
   it('sem nada atrasado, a faixa de atenção não aparece', async () => {
     const base = resposta();
     const { fixture } = await abrir(
