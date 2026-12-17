@@ -43,13 +43,22 @@ Contraste calculado pela fórmula da WCAG 2.2. **Todos os pares abaixo passam no
 | Primária | `#9EC2FF` | 9,93:1 |
 | Borda | `#6B7380` | 3,75:1 |
 
+### Séries do financeiro (gráficos e marcadores)
+
+| Token | Claro | Escuro | Uso |
+|---|---|---|---|
+| `--jd-serie-receita` | `#2370CD` (azul) | `#338CED` | Barras, legenda e marcador de Receitas |
+| `--jd-serie-despesa` | `#E0661F` (laranja) | `#E76624` | Barras, legenda e marcador de Despesas |
+
+O par marca **identidade** (receita x despesa), não bom x ruim: despesa paga é o normal do escritório e não pede alarme. Validado com o script de paleta da skill dataviz nos dois temas: separação para daltonismo ΔE 25,9 (mínimo 8), visão normal ΔE 33,6 e contraste ≥ 3:1 com a superfície. O par anterior (verde `#1E7A46` x vermelho `#A1201A`) reprovava: ΔE 5,9 para deuteranopia, e no tema escuro o rosa `#F6C4C1` lia como cinza. Os números (totais e listas) ficam em `--jd-texto`; a cor da série vai num marcador de 10 px ao lado do rótulo.
+
 O tema segue `prefers-color-scheme` e pode ser trocado em "Meu perfil". A escolha é guardada no `localStorage`.
 
 **Regras de uso:**
 
 - **A cor nunca é o único sinal.** Todo badge tem texto, e os de erro e alerta também têm ícone (WCAG 1.4.1).
 - **Uma ação primária (cor cheia) por área.** Ações secundárias usam botão contornado e as terciárias usam botão de texto (Von Restorff).
-- **O vermelho é reservado** a erro, atraso e ação destrutiva. Prioridade "Alta" usa vermelho **com** ícone e texto, nunca sozinho (guia de interface do `doc-mvp`).
+- **O vermelho é reservado** a erro, atraso, valor negativo e ação destrutiva. No financeiro, valor negativo (saldo do mês, saldo final, projetado, resultado) usa `--jd-erro-texto` com o sinal "−" e, nos totais, o ícone `warning`; receitas e despesas nunca usam verde ou vermelho. Prioridade "Alta" usa vermelho **com** ícone e texto, nunca sozinho (guia de interface do `doc-mvp`).
 
 ## 2. Tipografia
 

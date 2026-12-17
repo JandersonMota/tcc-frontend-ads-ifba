@@ -26,6 +26,9 @@
   --jd-neutro-fundo: light-dark(#eceef1, #2c313a);
   --jd-neutro-texto: light-dark(#424854, #c9ced6);
   // Texto sobre a cor de erro ou primária (botão destrutivo, contador do sino).
+  /* Séries do financeiro: identidade (receita x despesa), não bom x ruim. Par validado para daltonismo. */
+  --jd-serie-receita: light-dark(#2370cd, #338ced);
+  --jd-serie-despesa: light-dark(#e0661f, #e76624);
   --jd-sobre-cor: light-dark(#ffffff, #14171c);
 }
 
@@ -90,7 +93,8 @@ body {
   color: var(--jd-texto);
   font: var(--mat-sys-body-large);
   margin: 0;
-  height: 100%;
+  // min-height, não height: com a altura presa à janela, o cabeçalho sticky sai junto depois de uma tela de rolagem.
+  min-height: 100%;
 }
 
 a {
@@ -118,6 +122,33 @@ kbd.tecla {
   border-radius: 4px;
   font: var(--mat-sys-label-medium);
   color: var(--jd-texto-secundario);
+}
+
+// Financeiro: a cor da série marca a identidade; o número fica na cor do texto.
+.serie-receita {
+  color: var(--jd-serie-receita);
+}
+.serie-despesa {
+  color: var(--jd-serie-despesa);
+}
+.marcador {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: currentColor;
+}
+// Vermelho só para o que pede atenção: valor negativo (com sinal e, nos totais, ícone).
+.valor-negativo {
+  color: var(--jd-erro-texto);
+}
+.valor-negativo mat-icon {
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  font-size: 20px;
+  vertical-align: -3px;
 }
 
 @media (hover: none) {
