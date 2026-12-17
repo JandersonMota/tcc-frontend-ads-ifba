@@ -114,6 +114,14 @@ mat-icon {
 .numero {
   font-variant-numeric: tabular-nums;
 }
+// O ícone de saldo negativo acompanha o tamanho do número (a regra de mat-icon acima é para textos menores).
+.indicador .valor-negativo mat-icon {
+  width: 1em;
+  height: 1em;
+  margin-right: 4px;
+  font-size: 1em;
+  vertical-align: -0.15em;
+}
 .indicadores {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));

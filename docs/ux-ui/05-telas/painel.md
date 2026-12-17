@@ -50,7 +50,7 @@ Contas vencendo ou atrasadas: João Souza · R$ 2.000 · venceu há 3 dias …
 - **Todo indicador é clicável** e abre a lista com o filtro equivalente (jornada da Helena: "Indicadores clicáveis levando às listas"). Exemplo: "6 suspensos" → `/processos?status=SUSPENSO`.
 - **Número com contexto:** "142 **ativos**" e não só "142"; e o período sempre visível no bloco financeiro ("dezembro"). Número sem referência não informa.
 - **O seletor de período** (mês atual por padrão; mês anterior; o personalizado fica para depois) afeta **só o financeiro**, e por isso fica no título desse bloco, não no topo da página (Norman: mapeamento).
-- **Valores negativos** (saldo) têm sinal "−" **e** cor de erro; a cor nunca é o único sinal.
+- **Valores negativos** (saldo) têm sinal "−", cor de erro **e** o ícone de alerta (`warning`), igual ao Caixa e aos Relatórios ([03 §1](../03-design-system.md)); a cor nunca é o único sinal. Saldo positivo fica na cor normal do link.
 - **Saudação curta e útil** (data por extenso). Sem texto de marketing (Krug: corte metade das palavras).
 
 ### Estados
