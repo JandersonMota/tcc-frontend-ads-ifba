@@ -99,6 +99,21 @@ const processo = await api.invoke(buscarProcesso, { id });
 
 O nome de cada função é o `operationId` do backend: o método do controller, com o recurso quando o nome se repete (`buscarProcesso`, `listarDocumentosDoCliente`). Os relatórios financeiros têm uma versão por formato (`fluxoDeCaixa$Json`, `fluxoDeCaixa$Csv`).
 
+## Estrutura
+
+```
+src/app/
+├── api/            cliente gerado da API (não editar)
+├── nucleo/         sessão (token, renovação, guards), interceptor HTTP e casca (cabeçalho, menu, busca, atalhos)
+├── compartilhado/  peças sem regra de negócio: rótulos, formatos, validadores, confirmação, rascunho, documentos
+├── autenticacao/   entrar e criar conta
+├── painel/  agenda/  clientes/  processos/  atividades/  financeiro/
+├── notificacoes/  perfil/
+└── configuracoes/  escritório, usuários, grupos e permissões, equipes, categorias, auditoria, dados
+```
+
+As 39 telas (rota, permissão, endpoints e situação) estão no [inventário de telas](docs/ux-ui/10-inventario-de-telas.md); como os padrões de UX viram código, em [09 – Implementação no Angular](docs/ux-ui/09-implementacao-angular.md). O `ng build` avisa que o bundle inicial (≈534 kB) passa do orçamento de 500 kB; o limite de erro é 1 MB.
+
 ## Convenções
 
 - Nomes de pastas, componentes e serviços em **português**, minúsculas e sem acentos nos caminhos (ex.: `clientes/lista-de-clientes`), como no backend.

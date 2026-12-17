@@ -1,59 +1,71 @@
 # 09 – Implementação no Angular
 
-Como os padrões de UX desta pasta viram código **sem reinventar** o que o Angular, o Material e o cliente gerado já oferecem.
+Como os padrões de UX desta pasta viram código **sem reinventar** o que o Angular, o Material e o cliente gerado já oferecem. Este documento descreve o que **está construído** na `main`; onde a implementação se afastou do plano original, a linha diz o que foi feito e por quê (o detalhamento de cada peça está em [10 §4](10-inventario-de-telas.md#4-fundação-o-que-toda-tela-usa)).
 
 ## 1. Estrutura de pastas
 
-Segue o mapa de módulos do `doc-mvp`, com pastas em português, minúsculas e sem acentos, como no backend:
+Pastas em português, minúsculas e sem acentos, como no backend. Cada área guarda as suas telas; o que serve a várias áreas fica em `compartilhado/`:
 
 ```
 src/app/
 ├── api/                  ← GERADO (npm run api:gerar). Não editar.
-├── nucleo/               ← singleton: sessão, interceptors, guards, layout, tratamento de erros
-│   ├── sessao/           token, renovação, aviso de expiração, guard; depois perfil e permissões
-│   ├── http/             interceptors: autenticação, erros (Problem Details)
-│   ├── guardas/          permissaoGuard, alteracoesNaoSalvasGuard
-│   └── layout/           casca (cabeçalho, menu, trilha, busca global, sino)
+├── app.config.ts         providers: rotas, HttpClient + interceptor, TitleStrategy, locale pt-BR/BRL
+├── app.routes.ts         todas as rotas (loadComponent, guards, canDeactivate)
+├── nucleo/               ← singleton: sessão, HTTP e casca
+│   ├── sessao/           sessao.ts (token, renovação, perfil, pode()), autenticado.guard, permissao.guard
+│   ├── http/             autenticacao.interceptor (Bearer e 401), problema.ts (lerProblema, Problem Details)
+│   └── layout/           casca (cabeçalho, menu lateral, sino), busca-global, atalhos, preferencias
+│                         (tema, tabelas, atalhos), titulo (TitleStrategy), sem-acesso, nao-encontrada
 ├── compartilhado/        ← reutilizável, sem regra de negócio
-│   ├── componentes/      jd-badge, jd-estado, jd-linha-tempo, jd-confirmacao, jd-upload
-│   ├── formatos/         pipes: documento (CPF/CNPJ), cnj, telefone, data-relativa; máscaras
-│   ├── rotulos.ts        enum da API → rótulo (07 §3) e família de cor (03 §5)
-│   └── erros.ts          catálogo código → mensagem (07 §4)
-├── autenticacao/   painel/   clientes/   processos/   atividades/
-├── financeiro/     notificacoes/   usuarios/   permissoes/   configuracoes/
+│   ├── documentos/       anexar, listar, baixar e excluir documentos (fichas de cliente, processo,
+│   │                     atividade e contrato)
+│   ├── rotulos.ts        enum da API → rótulo (07 §3), família de cor e ícone (03 §5)
+│   ├── formatos.ts       CPF/CNPJ, CNJ, telefone, moeda, data relativa; pipes documento e telefone
+│   ├── validadores.ts    CPF, CNPJ (inclusive alfanumérico), telefone, CEP
+│   ├── erros-de-formulario.ts   campos do Problem Details → erro no campo
+│   ├── confirmacao.ts    confirmar(): diálogo de ação destrutiva
+│   ├── rascunho.ts       rascunho(): texto longo no sessionStorage
+│   ├── permissoes.ts     catálogo de permissões em linguagem natural, por área
+│   ├── limite-do-plano.ts, paginador.ts, dica-de-atalho.ts
+├── autenticacao/   painel/   agenda/   clientes/   processos/   atividades/
+├── financeiro/     notificacoes/   perfil/   configuracoes/ (escritorio, usuarios, grupos,
+│                                             equipes, financeiro, auditoria, dados)
 ```
 
-Cada área carrega sob demanda (`loadChildren`) e tem as rotas definidas em [02 §1](02-arquitetura-da-informacao.md#1-mapa-do-site-e-rotas).
+Cada tela carrega sob demanda (`loadComponent` em `app.routes.ts`); as rotas estão no mapa de [02 §1](02-arquitetura-da-informacao.md#1-mapa-do-site-e-rotas).
 
 ## 2. Mapeamento padrão → mecanismo
 
 | Padrão de UX | Mecanismo Angular |
 |---|---|
-| Itens do menu e botões por permissão ([04 §8](04-padroes-de-interacao.md#8-permissões-na-interface)) | `SessaoService.permissoes` (signal) + diretiva estrutural `*jdSePode="'CLIENTE_CRIAR'"`; `permissaoGuard('CLIENTE_VISUALIZAR')` nas rotas, que redireciona para a página "sem acesso" |
+| Itens do menu e botões por permissão ([04 §8](04-padroes-de-interacao.md#8-permissões-na-interface)) | `Sessao.pode('CLIENTE_CRIAR')` nos templates (`@if`), sobre as permissões de `GET /api/perfil`; o menu da casca filtra as seções pela mesma regra. Nas rotas, `permissaoGuard` (`canActivateChild`) confere a permissão de **ver** a seção por uma tabela de prefixos e leva a `/sem-acesso`. A diretiva `*jdSePode` do plano não foi feita: o `@if` já cumpre o papel |
 | Token e 401 ([04 §7](04-padroes-de-interacao.md#7-sessão-e-autenticação)) | `autenticacaoInterceptor` (`HttpInterceptorFn`) injeta o `Authorization: Bearer`; num 401 fora de `/api/autenticacao/`, chama `Sessao.expirar()`, que vai para `/entrar?voltar=` |
 | Renovação e aviso de expiração | `Sessao` (`nucleo/sessao/sessao.ts`): `setTimeout` 2 min antes de `expiraEm`; renova se houve `pointerdown`/`keydown` desde a última renovação, senão abre `MatSnackBar` com [Continuar conectado]; uma renovação por vez (promessa compartilhada). Iniciada no `provideAppInitializer` para retomar a sessão ao recarregar |
-| Rascunho | Diretiva `jdRascunho` no `<form>`: `valueChanges` + `debounceTime(2000)` → `sessionStorage` com a chave `usuario:rota`; limpa no sucesso |
-| Sair com alterações ([04 §2](04-padroes-de-interacao.md#2-formulários)) | `CanDeactivateFn` que checa `form.dirty` |
-| Erros da API ([04 §6](04-padroes-de-interacao.md#6-erros)) | Interceptor converte o `HttpErrorResponse` em `Problema { codigo, status, detail, campos }`; um helper `aplicarErrosNoFormulario(form, problema)` põe `campos` em `setErrors({ servidor: mensagem })` |
+| Rascunho | Função `rascunho(controle, nome)` (`compartilhado/rascunho.ts`), no lugar da diretiva `jdRascunho`: `valueChanges` + `debounceTime(2000)` → `sessionStorage` com a chave usuário + rota + nome; limpa no sucesso e ao sair da sessão |
+| Sair com alterações ([04 §2](04-padroes-de-interacao.md#2-formulários)) | `canDeactivate` na rota chamando `podeSair()` da tela, que só pergunta (`confirmar()`) se o formulário estiver alterado |
+| Erros da API ([04 §6](04-padroes-de-interacao.md#6-erros)) | Cada tela trata o próprio erro: `lerProblema()` (`nucleo/http/problema.ts`) converte o `HttpErrorResponse` em `{ codigo, status, detail, campos }` e `aplicarErrosNoFormulario(form, problema)` põe `campos` em `setErrors({ servidor: mensagem })`. Não há interceptor global de erros: ele duplicaria as mensagens que cada tela já mostra |
 | Filtros na URL ([02 §4](02-arquitetura-da-informacao.md#4-busca-e-filtros)) | `withComponentInputBinding()` + `queryParams`; a lista é derivada da URL (fonte única de verdade) |
-| Listas paginadas | `mat-table` + `mat-paginator` + `mat-sort` ligados a `page`, `size` e `sort` da API (`PagedModel`, `page.totalElements`) |
-| Título da página | `TitleStrategy` própria: `title` da rota + `· Juridora` |
-| Locale | Já configurado: `LOCALE_ID 'pt-BR'`, `DEFAULT_CURRENCY_CODE 'BRL'` |
-| Tema e tokens ([03](03-design-system.md)) | `mat.theme()` (Material 3) em `styles.scss` com a paleta própria + variáveis `--jd-*`; o tema escuro por `color-scheme` |
-| Animações | `provideAnimationsAsync()`; o `prefers-reduced-motion` é respeitado pelo Material e pelos estilos próprios |
-| Notificações | `interval(60_000)` + `fromEvent(document, 'visibilitychange')` → `GET /notificacoes/contagem` |
+| Listas paginadas | `mat-table` + `mat-paginator` + `mat-sort` ligados a `page`, `size` e `sort` da API (`PagedModel`, `page.totalElements`); o paginador em português (`compartilhado/paginador.ts`) fica nos `providers` de cada lista |
+| Título da página | `TituloDaPagina` (`nucleo/layout/titulo.ts`), `TitleStrategy` própria: `title` da rota + `· Juridora`; nas fichas, com o nome do registro |
+| Locale | `LOCALE_ID 'pt-BR'`, `DEFAULT_CURRENCY_CODE 'BRL'` no `app.config.ts` |
+| Tema e tokens ([03](03-design-system.md)) | `mat.theme()` (Material 3) em `styles.scss` com a paleta própria + variáveis `--jd-*` em `light-dark()`; claro, escuro ou automático pela classe do `<html>`, escolhido em Meu perfil (`Preferencias`) |
+| Animações | As do Material; o `prefers-reduced-motion` é respeitado pelo Material e pelos estilos próprios |
+| Notificações | Na casca: `interval(60_000)` com a aba visível + `fromEvent(document, 'visibilitychange')` + cada navegação → `GET /notificacoes/contagem` |
+| Atalhos de teclado ([06 §3](06-acessibilidade.md#3-atalhos-de-teclado-para-usuários-frequentes)) | Na casca: `/` (busca), `g` + letra (ir para a seção), `n` (novo), `?` (lista de atalhos); desligáveis em Meu perfil (`Preferencias`) |
 | Chamadas à API | Sempre pelo cliente gerado: `api.invoke(listarCliente, { busca, situacao, page, size })`. Nunca `HttpClient` direto com URL escrita à mão: a geração garante o contrato com o backend |
 
 ## 3. Componentes compartilhados (contratos)
 
-| Componente | Entradas | Comportamento |
+O plano previa um componente para cada peça abaixo. Na construção, só a confirmação e os documentos viraram peça comum; as demais ficaram **locais em cada tela**, com o mesmo visual e as mesmas fontes de dados (situação em [10 §4](10-inventario-de-telas.md#4-fundação-o-que-toda-tela-usa)).
+
+| Peça | Como está | Comportamento |
 |---|---|---|
-| `jd-badge` | `entidade`, `valor` (enum da API), `vencido?` | Busca rótulo, família e ícone em `rotulos.ts`; nenhuma tela escolhe cor à mão |
-| `jd-estado` | `tipo: 'vazio' \| 'sem-resultados' \| 'erro' \| 'sem-permissao' \| 'nao-encontrado'`, `titulo`, `texto`, ação opcional | Os 5 estados de [04 §3](04-padroes-de-interacao.md#3-listas) com o mesmo visual |
-| `jd-confirmacao` | `titulo`, `consequencia`, `rotuloConfirmar`, `destrutivo`, `alternativa?` | Diálogo de [04 §4](04-padroes-de-interacao.md#4-ações-destrutivas-e-reversão), com foco inicial em Cancelar |
-| `jd-linha-tempo` | Itens `{ data, titulo, meta }` | `<ol>` com `<time>` |
-| `jd-upload` | `vinculo`, `vinculoId` | Tipos e tamanho ([04 §11](04-padroes-de-interacao.md#11-upload-de-documentos)), progresso por arquivo, alternativa ao arrastar |
-| `jd-seletor-entidade` | `tipo: 'cliente' \| 'processo' \| 'usuario'`, `somenteAtivos` | Autocomplete com busca na API, `debounceTime(300)`, mostrando nome + identificador |
+| `jd-badge` | Local em cada lista, a partir de `rotulos.ts` | Rótulo, família e ícone vêm de `rotulos.ts`; nenhuma tela escolhe cor à mão |
+| `jd-estado` | Local, com a classe `.estado` | Os 5 estados de [04 §3](04-padroes-de-interacao.md#3-listas) com o mesmo visual |
+| `jd-confirmacao` | `confirmar(dialog, { titulo, consequencia, rotuloConfirmar, alternativa? })` em `compartilhado/confirmacao.ts` | Diálogo de [04 §4](04-padroes-de-interacao.md#4-ações-destrutivas-e-reversão), com foco inicial em Cancelar e `role="alertdialog"`; devolve `'confirmar' \| 'alternativa' \| undefined` |
+| `jd-linha-tempo` | Local (movimentações, histórico da atividade; a auditoria usa `<details>` com diff) | `<ol>` com `<time>` |
+| `jd-upload` | `compartilhado/documentos/` | Tipos e tamanho ([04 §11](04-padroes-de-interacao.md#11-upload-de-documentos)); listar, anexar, baixar e excluir |
+| `jd-seletor-entidade` | Autocompletes locais (Nova atividade, Novo processo, formulários do financeiro) | Busca na API mostrando nome + identificador |
 
 ## 4. Definição de pronto de uma tela (UX)
 
@@ -73,5 +85,6 @@ Uma tela só está pronta quando:
 
 ## 5. Testes
 
-- **Componentes (Vitest):** os estados de `jd-estado`; `jd-badge` para todos os valores de enum (um teste por tabela de [03 §5](03-design-system.md#5-badges-de-status-mapa-completo), garantindo que nenhum status novo da API fique sem rótulo); a conversão de Problem Details em erros de formulário.
-- **Contrato:** depois de `npm run api:atualizar && npm run api:gerar`, o `tsc` acusa campos que mudaram. Um enum novo na API quebra o teste de `rotulos.ts` de propósito, para que o rótulo seja escrito antes de ir para a tela.
+- **Unitários (Vitest, `ng test`):** cada tela e peça do núcleo tem o seu `*.spec.ts` ao lado (49 arquivos, cerca de 220 testes): estados das listas, permissões escondendo ações, conversão de Problem Details em erros de formulário, validadores, formatos, sessão, guards, atalhos, rascunho. O CI roda `ng test --watch=false` a cada push e PR, depois do Prettier e do `ng build`.
+- **Contrato:** depois de `npm run api:atualizar && npm run api:gerar`, o `tsc` acusa campos que mudaram, e o CI falha se `src/app/api/` não bater com `openapi/juridora-api.json`.
+- **Pendente:** o teste que falha quando a API traz um valor de enum sem rótulo em `rotulos.ts` (planejado para o `jd-badge`) ainda não existe; também não há teste de ponta a ponta no navegador nem verificação automática com `axe`.

@@ -13,6 +13,7 @@ Público (sem login)
 
 Área autenticada (layout com cabeçalho + menu lateral)
 ├── /painel                               Painel                      DASHBOARD_VISUALIZAR
+├── /sem-acesso                           Página "sem acesso" (aberta pelo guard de permissão)
 ├── /clientes                             Lista de clientes           CLIENTE_VISUALIZAR
 │   ├── /clientes/novo                    Novo cliente                CLIENTE_CRIAR
 │   └── /clientes/:id                     Ficha do cliente (abas)
@@ -21,26 +22,29 @@ Público (sem login)
 ├── /processos                            Lista de processos          PROCESSO_VISUALIZAR
 │   ├── /processos/novo                                               PROCESSO_CRIAR
 │   └── /processos/:id                    Ficha do processo (abas)
+│       ├── /processos/:id/editar                                     PROCESSO_EDITAR
 │       └── Resumo · Envolvidos · Movimentações · Prazos e audiências · Atividades · Financeiro* · Documentos
 ├── /atividades                           Minhas atividades (padrão)  ATIVIDADE_VISUALIZAR
-│   ├── /atividades?visao=quadro          Quadro (todas, por status)
+│   ├── /atividades?visao=fila            Fila das minhas equipes (aba só aparece com atividades na fila)
+│   ├── /atividades?visao=todas           Todas, em quadro por status
 │   ├── /atividades/nova                                              ATIVIDADE_CRIAR
 │   └── /atividades/:id                   Detalhe (dados, comentários, histórico, documentos)
+│       └── /atividades/:id/editar                                    ATIVIDADE_EDITAR
 ├── /agenda                               Prazos e audiências de todos os processos (a partir do painel)
 ├── /financeiro                                                       FINANCEIRO_VISUALIZAR
-│   ├── /financeiro/a-receber             Contas a receber (+ parcelamentos)
-│   ├── /financeiro/a-pagar               Contas a pagar (+ parcelamentos)
-│   ├── /financeiro/honorarios
-│   ├── /financeiro/contratos
+│   ├── /financeiro/a-receber             Contas a receber (+ parcelamentos); /nova, /:id, /:id/editar
+│   ├── /financeiro/a-pagar               Contas a pagar (+ parcelamentos); /nova, /:id, /:id/editar
+│   ├── /financeiro/honorarios            /novo, /:id, /:id/editar
+│   ├── /financeiro/contratos             /novo, /:id, /:id/editar
 │   ├── /financeiro/caixa                 Receitas e despesas (lançamentos)
 │   └── /financeiro/relatorios            Fluxo de caixa, por categoria, por centro de custo
 ├── /notificacoes                         Central de notificações     (todos)
 ├── /perfil                               Meu perfil e minhas permissões (todos)
 └── /configuracoes
     ├── /configuracoes/escritorio         Nome, plano e uso dos limites     PROPRIETARIO (editar)
-    ├── /configuracoes/usuarios                                             USUARIO_VISUALIZAR
+    ├── /configuracoes/usuarios           /novo, /:id, /:id/editar          USUARIO_VISUALIZAR
     ├── /configuracoes/grupos             Grupos e permissões               USUARIO_GRUPO_TROCAR ou USUARIO_PERMISSOES_CONFIGURAR
-    ├── /configuracoes/equipes                                              ATIVIDADE_VISUALIZAR / EQUIPE_CRIAR, _EDITAR, _EXCLUIR
+    ├── /configuracoes/equipes                                              ATIVIDADE_VISUALIZAR / EQUIPE_CRIAR, _EDITAR, _MEMBROS_DEFINIR, _EXCLUIR
     ├── /configuracoes/financeiro         Categorias e centros de custo     FINANCEIRO_VISUALIZAR
     ├── /configuracoes/auditoria                                            AUDITORIA_VISUALIZAR
     └── /configuracoes/dados              Backup e exportação (HU35)        PROPRIETARIO
