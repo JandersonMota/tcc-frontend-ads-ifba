@@ -17,11 +17,6 @@ h1 {
   font-size: 1.75rem;
   font-weight: 600;
 }
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 .linha {
   display: flex;
   flex-wrap: wrap;
@@ -73,7 +68,7 @@ form {
   margin-top: 8px;
 }
 .link {
-  align-self: flex-start;
+  justify-self: start;
 }
 .aviso {
   display: flex;

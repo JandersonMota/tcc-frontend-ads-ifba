@@ -42,27 +42,25 @@
     </div>
   }
 
-  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
-    <mat-form-field appearance="outline">
+  <form class="duas-colunas" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <mat-form-field appearance="outline" class="inteira">
       <mat-label>Título</mat-label>
       <input matInput formControlName="titulo" placeholder="Protocolar contestação" />
       <mat-error>{{ erro('titulo') }}</mat-error>
     </mat-form-field>
 
-    <div class="linha">
-      <mat-form-field appearance="outline" class="prazo">
-        <mat-label>Prazo (opcional)</mat-label>
-        <input matInput type="date" formControlName="prazo" />
-      </mat-form-field>
-      <fieldset class="prioridade">
-        <legend>Prioridade</legend>
-        <mat-button-toggle-group formControlName="prioridade" hideSingleSelectionIndicator>
-          <mat-button-toggle value="BAIXA">Baixa</mat-button-toggle>
-          <mat-button-toggle value="MEDIA">Média</mat-button-toggle>
-          <mat-button-toggle value="ALTA">Alta</mat-button-toggle>
-        </mat-button-toggle-group>
-      </fieldset>
-    </div>
+    <mat-form-field appearance="outline">
+      <mat-label>Prazo (opcional)</mat-label>
+      <input matInput type="date" formControlName="prazo" />
+    </mat-form-field>
+    <fieldset class="prioridade">
+      <legend>Prioridade</legend>
+      <mat-button-toggle-group formControlName="prioridade" hideSingleSelectionIndicator>
+        <mat-button-toggle value="BAIXA">Baixa</mat-button-toggle>
+        <mat-button-toggle value="MEDIA">Média</mat-button-toggle>
+        <mat-button-toggle value="ALTA">Alta</mat-button-toggle>
+      </mat-button-toggle-group>
+    </fieldset>
 
     @if (processoEscolhido(); as p) {
       <div class="escolhido">
@@ -141,13 +139,13 @@
       </mat-form-field>
     }
 
-    <mat-form-field appearance="outline" class="tipo">
+    <mat-form-field appearance="outline">
       <mat-label>Tipo (opcional)</mat-label>
       <input matInput formControlName="tipo" placeholder="Petição, diligência, reunião…" />
       <mat-error>{{ erro('tipo') }}</mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" class="inteira">
       <mat-label>Descrição (opcional)</mat-label>
       <textarea matInput formControlName="descricao" rows="5"></textarea>
       @if (guardado.salvo()) {
@@ -160,13 +158,13 @@
     </mat-form-field>
 
     @if (!id()) {
-      <p class="responsavel">
+      <p class="responsavel inteira">
         <mat-icon aria-hidden="true">person</mat-icon>
         Responsável: você. Para passar a outra pessoa, delegue depois de criar.
       </p>
     }
 
-    <div class="acoes">
+    <div class="acoes inteira">
       <a mat-button [routerLink]="id() ? ['/atividades', id()] : '/atividades'">Cancelar</a>
       @if (!id() && sessao.pode('ATIVIDADE_DELEGAR')) {
         <button mat-stroked-button type="button" [disabled]="enviando()" (click)="enviar(true)">

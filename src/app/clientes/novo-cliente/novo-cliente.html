@@ -36,8 +36,8 @@
     </div>
   }
 
-  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
-    <fieldset class="tipo">
+  <form class="duas-colunas" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <fieldset class="tipo inteira">
       <legend>Tipo de cliente</legend>
       <mat-button-toggle-group formControlName="tipo" hideSingleSelectionIndicator>
         <mat-button-toggle value="PF">Pessoa física</mat-button-toggle>
@@ -55,7 +55,7 @@
       <mat-error>{{ erro('nome') }}</mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline" class="curto">
+    <mat-form-field appearance="outline">
       <mat-label>{{ tipo() === 'PF' ? 'CPF' : 'CNPJ' }}</mat-label>
       <input
         matInput
@@ -83,7 +83,7 @@
     <div formArrayName="telefones" class="telefones">
       @for (telefone of telefones.controls; track telefone; let i = $index) {
         <div class="linha">
-          <mat-form-field appearance="outline" class="curto">
+          <mat-form-field appearance="outline">
             <mat-label>{{ i === 0 ? 'Telefone principal' : 'Telefone ' + (i + 1) }}</mat-label>
             <input
               matInput
@@ -128,7 +128,7 @@
       <mat-error>{{ erro('email') }}</mat-error>
     </mat-form-field>
 
-    <mat-accordion multi>
+    <mat-accordion multi class="inteira">
       @if (tipo() === 'PF') {
         <mat-expansion-panel
           formGroupName="qualificacao"
@@ -140,7 +140,7 @@
             <mat-panel-title>Qualificação (opcional)</mat-panel-title>
             <mat-panel-description>Nacionalidade, estado civil e profissão</mat-panel-description>
           </mat-expansion-panel-header>
-          <div class="grade">
+          <div class="duas-colunas">
             <mat-form-field appearance="outline">
               <mat-label>Nacionalidade</mat-label>
               <input matInput formControlName="nacionalidade" />
@@ -178,7 +178,7 @@
         <mat-expansion-panel-header>
           <mat-panel-title>Endereço (opcional)</mat-panel-title>
         </mat-expansion-panel-header>
-        <div class="grade">
+        <div class="duas-colunas">
           <mat-form-field appearance="outline">
             <mat-label>CEP</mat-label>
             <input
@@ -190,7 +190,7 @@
             />
             <mat-error>{{ erro('endereco.cep') }}</mat-error>
           </mat-form-field>
-          <mat-form-field appearance="outline" class="largo">
+          <mat-form-field appearance="outline">
             <mat-label>Logradouro</mat-label>
             <input matInput formControlName="logradouro" autocomplete="off" />
             <mat-error>{{ erro('endereco.logradouro') }}</mat-error>
@@ -228,7 +228,7 @@
       </mat-expansion-panel>
     </mat-accordion>
 
-    <div class="acoes">
+    <div class="acoes inteira">
       <a mat-button routerLink="/clientes">Cancelar</a>
       <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
         @if (editando()) {

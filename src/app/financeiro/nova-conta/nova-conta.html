@@ -38,15 +38,15 @@
     </div>
   }
 
-  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+  <form class="duas-colunas" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
     @if (soClassificacao()) {
       @if (conta(); as c) {
-        <p class="dica">
+        <p class="dica inteira">
           Esta conta está {{ c.status === 'PAGA' ? 'paga' : 'cancelada' }}: só a categoria e o
           centro de custo podem mudar. Eles passam também às
           {{ receber() ? 'receitas' : 'despesas' }} já geradas pelos pagamentos.
         </p>
-        <p class="resumo">
+        <p class="resumo inteira">
           <strong>{{ c.descricao }}</strong> · {{ moeda(c.valor) }}
         </p>
       }
@@ -126,7 +126,10 @@
         </mat-form-field>
       }
 
-      <mat-form-field appearance="outline">
+      <mat-form-field
+        appearance="outline"
+        [class.inteira]="receber() && clienteEscolhido() && honorarios().length"
+      >
         <mat-label>Descrição</mat-label>
         <input
           matInput
@@ -136,7 +139,7 @@
         <mat-error>{{ erro('descricao') }}</mat-error>
       </mat-form-field>
 
-      <div class="linha">
+      <div class="linha inteira">
         @if (!id()) {
           <mat-form-field appearance="outline" class="parcelas">
             <mat-label>Parcelas</mat-label>
@@ -165,7 +168,7 @@
       </div>
 
       @if (quantidade() > 1) {
-        <section class="previa" aria-label="Prévia das parcelas" aria-live="polite">
+        <section class="previa inteira" aria-label="Prévia das parcelas" aria-live="polite">
           <h2>Prévia</h2>
           @if (previa().length) {
             <table>
@@ -187,7 +190,7 @@
       }
     }
 
-    <div class="linha">
+    <div class="linha inteira">
       <mat-form-field appearance="outline">
         <mat-label>Categoria (opcional)</mat-label>
         <mat-select formControlName="categoria">
@@ -210,7 +213,7 @@
     </div>
 
     @if (criandoCategoria()) {
-      <div class="nova-categoria">
+      <div class="nova-categoria inteira">
         <mat-form-field appearance="outline">
           <mat-label>Nova categoria de {{ receber() ? 'receita' : 'despesa' }}</mat-label>
           <input
@@ -227,13 +230,13 @@
         <button mat-stroked-button type="button" (click)="criarCategoria()">Criar</button>
       </div>
     } @else if (sessao.pode('FINANCEIRO_CRIAR')) {
-      <button class="link" mat-button type="button" (click)="criandoCategoria.set(true)">
+      <button class="link inteira" mat-button type="button" (click)="criandoCategoria.set(true)">
         <mat-icon aria-hidden="true">add</mat-icon>
         Nova categoria
       </button>
     }
 
-    <div class="acoes">
+    <div class="acoes inteira">
       <a mat-button [routerLink]="lista()">Cancelar</a>
       <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
         @if (enviando()) {

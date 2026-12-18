@@ -17,11 +17,6 @@ h1 {
   font-size: 1.75rem;
   font-weight: 600;
 }
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 fieldset {
   margin: 8px 0 0;
   padding: 0;
@@ -30,17 +25,6 @@ fieldset {
 legend {
   margin-bottom: 8px;
   color: var(--jd-texto-secundario);
-}
-.curto {
-  max-width: 320px;
-}
-.grade {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  column-gap: 16px;
-}
-.largo {
-  grid-column: span 2;
 }
 .secundario {
   color: var(--jd-texto-secundario);
@@ -63,14 +47,6 @@ legend {
 .estado {
   margin-top: 32px;
   text-align: center;
-}
-@media (max-width: 480px) {
-  .curto {
-    max-width: none;
-  }
-  .largo {
-    grid-column: auto;
-  }
 }
 .numero {
   font-variant-numeric: tabular-nums;

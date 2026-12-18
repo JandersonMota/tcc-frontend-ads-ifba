@@ -17,23 +17,6 @@ h1 {
   font-size: 1.75rem;
   font-weight: 600;
 }
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.linha {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 24px;
-}
-.prazo {
-  width: 220px;
-}
-.tipo {
-  max-width: 360px;
-}
 .prioridade {
   margin: 0;
   padding: 0;

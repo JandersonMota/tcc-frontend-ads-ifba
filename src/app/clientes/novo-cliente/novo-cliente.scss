@@ -17,11 +17,6 @@ h1 {
   font-size: 1.75rem;
   font-weight: 600;
 }
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 .tipo {
   margin: 0 0 16px;
   padding: 0;
@@ -30,9 +25,6 @@ form {
 .tipo legend {
   margin-bottom: 8px;
   color: var(--jd-texto-secundario);
-}
-.curto {
-  max-width: 320px;
 }
 .telefones {
   display: flex;
@@ -46,7 +38,7 @@ form {
   gap: 4px;
   width: 100%;
 }
-.linha .curto {
+.linha mat-form-field {
   flex: 1;
 }
 .linha button {
@@ -54,14 +46,6 @@ form {
 }
 mat-accordion {
   margin-bottom: 16px;
-}
-.grade {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  column-gap: 16px;
-}
-.largo {
-  grid-column: span 2;
 }
 .aviso,
 .informacao {
@@ -88,12 +72,4 @@ mat-accordion {
 .estado {
   margin-top: 32px;
   text-align: center;
-}
-@media (max-width: 480px) {
-  .curto {
-    max-width: none;
-  }
-  .largo {
-    grid-column: auto;
-  }
 }
