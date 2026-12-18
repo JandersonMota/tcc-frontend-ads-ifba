@@ -177,7 +177,7 @@ Peças que não são telas, mas que **cada tela nova depende**. Construí-las an
 | HU | HU07 (Sair) |
 | Código | `src/app/nucleo/layout/casca.ts`, `casca.html`, `casca.scss`, `busca-global.ts`, `titulo.ts`, `preferencias.ts` |
 | API | `consultarPerfil` (`GET /api/perfil`, guardado em `Sessao.perfil`); `sair` (`POST /api/autenticacao/sair`); `contarNaoLidas`; `listarCliente` e `listarProcesso` (busca) |
-| Conteúdo | Link "Pular para o conteúdo"; cabeçalho fixo com a marca, a busca global (até 320 px; encolhe para o cabeçalho caber em 320 px), o sino (a 20 px da busca, o raio do botão) e o menu do usuário (só o ícone abaixo de 600 px; nome; e-mail; Meu perfil; Atalhos de teclado, só a partir de 600 px; Sair); menu lateral com as seções e as Configurações, filtrado por permissão; no celular, gaveta e barra inferior; `<main id="conteudo">` com largura máxima de 1.200 px |
+| Conteúdo | Link "Pular para o conteúdo"; cabeçalho fixo com a marca, a busca global (até 320 px; encolhe para o cabeçalho caber em 320 px), o sino (a 20 px da busca, o raio do botão) e o menu do usuário (só o ícone abaixo de 600 px; nome; e-mail; Meu perfil; Atalhos de teclado, só a partir de 600 px; Sair); menu lateral com as seções e as Configurações, filtrado por permissão; no celular, gaveta e barra inferior; `<main id="conteudo">` sem largura máxima |
 | PR | #9 (casca), #48 (busca), #49 (menu lateral), #50 (sino a cada 60 s), #51 (título) |
 
 **Pendências:** ver o layout no celular (cabeçalho com a busca e a barra inferior sobre rodapés fixos) e o atalho `?` (D12).
