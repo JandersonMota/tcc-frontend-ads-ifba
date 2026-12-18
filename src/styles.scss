@@ -151,6 +151,22 @@ kbd.tecla {
   vertical-align: -3px;
 }
 
+// Formulários em duas colunas (04 §2); `inteira` ocupa a linha toda. Abaixo de 960 px, uma coluna.
+.duas-colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .duas-colunas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .duas-colunas > .inteira {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (hover: none) {
   kbd.tecla {
     display: none;

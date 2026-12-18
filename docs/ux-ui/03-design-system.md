@@ -83,7 +83,7 @@ Uma família sem serifa: **Inter** (variável, boa legibilidade de números tabu
 | Espaçamento (base 4 px) | 4 · 8 · 12 · 16 · 24 · 32 · 48 |
 | Raio | 4 px (campos, badges) · 8 px (cartões, diálogos) · 999 px (chips) |
 | Elevação | 0 (página) · 1 (cartão) · 3 (menu, *popover*) · 4 (diálogo) |
-| Largura de conteúdo | Todas as telas internas ocupam 100% da área de conteúdo, sem largura máxima: listas, fichas de detalhe, formulários e configurações. Campos curtos (CPF, telefone, prazo) e a busca das listas mantêm limite próprio. A tela de login e os diálogos têm largura fixa |
+| Largura de conteúdo | Todas as telas internas ocupam 100% da área de conteúdo, sem largura máxima: listas, fichas de detalhe, formulários e configurações. Formulários de cadastro e edição usam duas colunas a partir de 960 px. A busca das listas mantém limite próprio. A tela de login e os diálogos têm largura fixa |
 | Densidade | Padrão `0`; tabelas com opção "compacta" (`-2`) lembrada por usuário (para a Carla) |
 | Movimento | 150 ms (hover/foco) · 250 ms (painéis, gaveta). Com `prefers-reduced-motion: reduce`, só troca de opacidade |
 

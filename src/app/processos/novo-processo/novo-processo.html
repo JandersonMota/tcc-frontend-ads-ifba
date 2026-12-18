@@ -42,8 +42,8 @@
     </div>
   }
 
-  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
-    <mat-form-field appearance="outline" class="curto">
+  <form class="duas-colunas" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <mat-form-field appearance="outline">
       <mat-label>Número CNJ</mat-label>
       <input
         matInput
@@ -64,15 +64,15 @@
       </mat-error>
     </mat-form-field>
 
-    <fieldset>
+    <fieldset class="inteira">
       <legend>Dados do processo (opcional)</legend>
-      <div class="grade">
-        <mat-form-field appearance="outline" class="largo">
+      <div class="duas-colunas">
+        <mat-form-field appearance="outline">
           <mat-label>Classe</mat-label>
           <input matInput formControlName="classe" placeholder="Procedimento comum cível" />
           <mat-error>{{ erro('classe') }}</mat-error>
         </mat-form-field>
-        <mat-form-field appearance="outline" class="largo">
+        <mat-form-field appearance="outline">
           <mat-label>Assunto</mat-label>
           <input matInput formControlName="assunto" placeholder="Indenização por dano moral" />
           <mat-error>{{ erro('assunto') }}</mat-error>
@@ -149,7 +149,7 @@
       </mat-select>
     </mat-form-field>
 
-    <div class="acoes">
+    <div class="acoes inteira">
       <a mat-button [routerLink]="editando() ? ['/processos', id()] : '/processos'">Cancelar</a>
       <button mat-flat-button type="submit" [disabled]="enviando()" [attr.aria-busy]="enviando()">
         @if (editando()) {

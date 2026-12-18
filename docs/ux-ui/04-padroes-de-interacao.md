@@ -26,7 +26,7 @@ Padrões que se repetem em todas as telas. Uma tela nova **compõe** estes padr�
 
 Regras gerais (Krug; Shneiderman; padrões de formulário da skill):
 
-1. **Uma coluna**, com rótulo acima do campo. Exceção: pares curtos e relacionados na mesma linha (UF + cidade; data + hora).
+1. **Duas colunas** nas telas de cadastro e edição a partir de 960 px de janela, e uma coluna abaixo disso (classe `duas-colunas`). Pares relacionados ficam lado a lado; textos longos, grupos de opções e ações ocupam a linha inteira (classe `inteira`). A ordem de leitura e do Tab é da esquerda para a direita, linha a linha. Login, criar conta, diálogos e o registro de movimentação seguem em uma coluna, com pares curtos na mesma linha.
 2. **Obrigatórios = os `required` da API**, nem mais, nem menos. O rótulo dos **opcionais** leva "(opcional)": como a maioria dos campos é opcional, marcar a minoria evita poluição.
 3. **Campos opcionais recolhidos** num painel expansível com título claro ("Mais dados do cliente: qualificação e endereço"), aberto automaticamente na edição se já tiver dados (divulgação progressiva).
 4. **Validação ao sair do campo**, não durante a digitação. A mensagem fica abaixo do campo e diz como corrigir: "CPF inválido: confira os 11 dígitos." O campo recebe `aria-invalid="true"` e `aria-describedby` apontando para a mensagem.

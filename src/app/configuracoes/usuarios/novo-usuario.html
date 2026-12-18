@@ -17,9 +17,9 @@
     </div>
   }
   @case ('pronto') {
-    <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <form class="duas-colunas" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
       @if (erro()) {
-        <p class="alerta" role="alert">{{ erro() }}</p>
+        <p class="alerta inteira" role="alert">{{ erro() }}</p>
       }
       <mat-form-field appearance="outline">
         <mat-label>Nome</mat-label>
@@ -71,19 +71,21 @@
           </button>
         </div>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Grupo</mat-label>
-          <mat-select formControlName="grupoId">
-            @for (g of grupos(); track g.id) {
-              <mat-option [value]="g.id">{{ g.nome }}</mat-option>
-            }
-          </mat-select>
-          <mat-error>{{ mensagem('grupoId') }}</mat-error>
-        </mat-form-field>
-        <p class="resumo" aria-live="polite">{{ resumo() ?? '' }}</p>
+        <div class="grupo">
+          <mat-form-field appearance="outline">
+            <mat-label>Grupo</mat-label>
+            <mat-select formControlName="grupoId">
+              @for (g of grupos(); track g.id) {
+                <mat-option [value]="g.id">{{ g.nome }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ mensagem('grupoId') }}</mat-error>
+          </mat-form-field>
+          <p class="resumo" aria-live="polite">{{ resumo() ?? '' }}</p>
+        </div>
       }
 
-      <div class="botoes">
+      <div class="botoes inteira">
         <button mat-flat-button type="submit" [disabled]="salvando()">
           {{ salvando() ? 'Salvando…' : id() ? 'Salvar' : 'Cadastrar usuário' }}
         </button>

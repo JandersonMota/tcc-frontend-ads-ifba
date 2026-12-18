@@ -41,7 +41,7 @@
     </div>
   }
 
-  <form class="formulario" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+  <form class="duas-colunas" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
     @if (clienteEscolhido(); as c) {
       <div class="escolhido">
         <span class="rotulo">Cliente</span>
@@ -99,7 +99,7 @@
       </mat-form-field>
     }
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" [class.inteira]="clienteEscolhido()">
       <mat-label>Objeto</mat-label>
       <input
         matInput
@@ -109,7 +109,7 @@
       <mat-error>{{ erro('objeto') }}</mat-error>
     </mat-form-field>
 
-    <div class="linha">
+    <div class="linha inteira">
       <mat-form-field appearance="outline">
         <mat-label>Valor combinado</mat-label>
         <span matTextPrefix>R$&nbsp;</span>
@@ -137,7 +137,7 @@
       </mat-form-field>
     </div>
 
-    <div class="acoes-form">
+    <div class="acoes-form inteira">
       <a mat-button [routerLink]="id() ? ['/financeiro/contratos', id()] : '/financeiro/contratos'"
         >Cancelar</a
       >
