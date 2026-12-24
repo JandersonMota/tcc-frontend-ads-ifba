@@ -66,17 +66,24 @@
         >
           @for (c of sugestoes(); track c.id) {
             <mat-option [value]="c">
-              {{ c.nome }} <span class="secundario">· {{ c.documento | documento }}</span>
+              {{ c.nome }}
+              @if (c.documento) {
+                <span class="secundario">· {{ c.documento | documento }}</span>
+              }
             </mat-option>
           }
         </mat-autocomplete>
-        <mat-hint>Só clientes ativos.</mat-hint>
+        @if (clientesDoProcesso().length > 1) {
+          <mat-hint>O processo tem mais de um cliente: escolha um deles.</mat-hint>
+        } @else {
+          <mat-hint>Só clientes ativos.</mat-hint>
+        }
       </mat-form-field>
     }
 
     <mat-form-field appearance="outline">
       <mat-label>Processo</mat-label>
-      <mat-select formControlName="processo">
+      <mat-select formControlName="processo" (selectionChange)="escolherProcesso()">
         @for (p of processos(); track p.id) {
           <mat-option [value]="p.id"
             ><span class="numero">{{ p.numeroCnj }}</span>
@@ -86,10 +93,12 @@
           </mat-option>
         }
       </mat-select>
-      @if (clienteEscolhido() && !processos().length) {
+      @if (falhaNosProcessos()) {
+        <mat-hint>Não foi possível carregar os processos.</mat-hint>
+      } @else if (clienteEscolhido() && !processos().length) {
         <mat-hint>Este cliente não tem processo ativo ou suspenso.</mat-hint>
       } @else if (!clienteEscolhido()) {
-        <mat-hint>Escolha o cliente primeiro: aparecem os processos dele.</mat-hint>
+        <mat-hint>Escolha o cliente para ver só os processos dele.</mat-hint>
       }
       <mat-error>{{ erro('processo') }}</mat-error>
     </mat-form-field>

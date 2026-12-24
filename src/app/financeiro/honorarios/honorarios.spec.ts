@@ -122,6 +122,7 @@ describe('telas de honorários', { timeout: 15_000 }, () => {
     const fixture = TestBed.createComponent(NovoHonorario);
     fixture.detectChanges();
     const tela = fixture.componentInstance;
+    http.expectOne((r) => r.url === '/api/processos').flush(pagina([]));
 
     const escolha = tela.escolherCliente({ id: 'c1', nome: 'Ana Souza' });
     http
@@ -173,5 +174,40 @@ describe('telas de honorários', { timeout: 15_000 }, () => {
     });
     pedido.flush({ id: 'h2' });
     await feito;
+  });
+
+  it('formulário: o seletor de processo abre sem cliente e traz o cliente do processo', async () => {
+    http = preparar(['FINANCEIRO_CRIAR']);
+    const fixture = TestBed.createComponent(NovoHonorario);
+    fixture.detectChanges();
+    const tela = fixture.componentInstance;
+    const ana = { id: 'c1', nome: 'Ana Souza' };
+    const p1 = { id: 'p1', numeroCnj: '0001', status: 'ATIVO', clientes: [ana] };
+    const p2 = { ...p1, id: 'p2', numeroCnj: '0002', clientes: [ana, { id: 'c2', nome: 'Beto' }] };
+    http.expectOne((r) => r.url === '/api/processos').flush(pagina([p1, p2]));
+    await esperar();
+    fixture.detectChanges();
+
+    const escolher = async (numero: string) => {
+      fixture.nativeElement.querySelector('.mat-mdc-select-trigger').click();
+      fixture.detectChanges();
+      const opcoes = [...document.querySelectorAll<HTMLElement>('mat-option')];
+      opcoes.find((o) => o.textContent?.includes(numero))!.click();
+      await esperar();
+      fixture.detectChanges();
+    };
+
+    // Com mais de um cliente, eles viram sugestões.
+    await escolher('0002');
+    expect(tela.clienteEscolhido()).toBeNull();
+    expect(tela.sugestoes().map((c) => c.id)).toEqual(['c1', 'c2']);
+
+    // Com um só, ele vem escolhido e o processo continua.
+    await escolher('0001');
+    expect(tela.clienteEscolhido()).toEqual(ana);
+    http.expectOne((r) => r.url === '/api/clientes/c1/processos').flush(pagina([p1, p2]));
+    http.expectOne((r) => r.url === '/api/financeiro/contratos').flush(pagina([]));
+    await esperar();
+    expect(tela.form.controls.processo.value).toBe('p1');
   });
 });

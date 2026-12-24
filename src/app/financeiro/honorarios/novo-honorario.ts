@@ -26,7 +26,9 @@ import { alterarHonorario } from '../../api/fn/financeiro/alterar-honorario';
 import { buscarHonorario } from '../../api/fn/financeiro/buscar-honorario';
 import { listarContrato } from '../../api/fn/financeiro/listar-contrato';
 import { registrarHonorario } from '../../api/fn/financeiro/registrar-honorario';
+import { listarProcesso } from '../../api/fn/processos/listar-processo';
 import { listarProcessosDoCliente } from '../../api/fn/processos/listar-processos-do-cliente';
+import { ClienteDoProcesso } from '../../api/models/cliente-do-processo';
 import { ClienteResponse } from '../../api/models/cliente-response';
 import { ContratoResponse } from '../../api/models/contrato-response';
 import { HonorarioRequest } from '../../api/models/honorario-request';
@@ -89,8 +91,12 @@ export class NovoHonorario implements OnInit {
 
   readonly estado = signal<'carregando' | 'pronto' | 'erro' | 'nao-encontrado'>('pronto');
   readonly clienteEscolhido = signal<{ id: string; nome: string } | null>(null);
-  readonly sugestoes = signal<ClienteResponse[]>([]);
+  readonly sugestoes = signal<(ClienteDoProcesso & Partial<Pick<ClienteResponse, 'documento'>>)[]>(
+    [],
+  );
+  /** Os do cliente escolhido; sem cliente, os do escritório. */
   readonly processos = signal<ProcessoResponse[]>([]);
+  readonly falhaNosProcessos = signal(false);
   readonly todosContratos = signal<ContratoResponse[]>([]);
   readonly enviando = signal(false);
   readonly aviso = signal<string | null>(null);
@@ -107,6 +113,9 @@ export class NovoHonorario implements OnInit {
   private salvo = false;
   private clienteAlterado = false;
 
+  readonly clientesDoProcesso = computed(
+    () => this.processos().find((p) => p.id === this.processoEscolhido())?.clientes ?? [],
+  );
   readonly contratos = computed(() =>
     contratosCabiveis(this.todosContratos(), this.processoEscolhido()),
   );
@@ -142,6 +151,7 @@ export class NovoHonorario implements OnInit {
   ngOnInit(): void {
     const id = this.id();
     if (id) void this.carregar(id);
+    else if (!this.semPermissao()) void this.carregarDoEscritorio();
   }
 
   async carregar(id = this.id()!): Promise<void> {
@@ -171,14 +181,29 @@ export class NovoHonorario implements OnInit {
   }
 
   async escolherCliente(c: { id: string; nome: string }): Promise<void> {
+    const processoAtual = this.form.controls.processo.value;
     this.clienteEscolhido.set({ id: c.id, nome: c.nome });
     this.buscaCliente.setValue('', { emitEvent: false });
     this.sugestoes.set([]);
     this.clienteAlterado = true;
     this.form.patchValue({ processo: '', contrato: '' });
     await this.carregarDoCliente(c.id);
-    // Com um processo só, ele já vem escolhido.
-    if (this.processos().length === 1) this.form.controls.processo.setValue(this.processos()[0].id);
+    if (this.clienteEscolhido()?.id !== c.id || this.form.controls.processo.value) return;
+    // O processo escolhido antes continua, se for do cliente; com um só, ele já vem escolhido.
+    const processos = this.processos();
+    const processo =
+      processos.find((p) => p.id === processoAtual) ??
+      (processos.length === 1 ? processos[0] : undefined);
+    if (processo) this.form.controls.processo.setValue(processo.id);
+  }
+
+  /** Processo antes do cliente: com um cliente só, ele já vem escolhido; com mais, viram sugestões. */
+  async escolherProcesso(): Promise<void> {
+    if (this.clienteEscolhido()) return;
+    const clientes = this.clientesDoProcesso();
+    if (clientes.length === 1) return this.escolherCliente(clientes[0]);
+    this.buscaCliente.setValue('', { emitEvent: false });
+    this.sugestoes.set(clientes);
   }
 
   tirarCliente(): void {
@@ -187,6 +212,7 @@ export class NovoHonorario implements OnInit {
     this.todosContratos.set([]);
     this.form.patchValue({ processo: '', contrato: '' });
     this.clienteAlterado = true;
+    void this.carregarDoEscritorio();
   }
 
   erro(campo: string): string {
@@ -264,18 +290,30 @@ export class NovoHonorario implements OnInit {
     return resposta === 'confirmar';
   }
 
+  // shortcut: os 100 processos mais recentes; os demais aparecem ao escolher o cliente. Trocar por busca se incomodar.
+  private async carregarDoEscritorio(): Promise<void> {
+    const [processos] = await Promise.allSettled([this.api.invoke(listarProcesso, { size: 100 })]);
+    if (!this.clienteEscolhido()) this.mostrarProcessos(processos);
+  }
+
   private async carregarDoCliente(clienteId: string): Promise<void> {
     const [processos, contratos] = await Promise.allSettled([
       this.api.invoke(listarProcessosDoCliente, { id: clienteId, size: 100 }),
       this.api.invoke(listarContrato, { clienteId, status: ['VIGENTE'], size: 100 }),
     ]);
+    if (this.clienteEscolhido()?.id !== clienteId) return;
+    this.mostrarProcessos(processos);
+    this.todosContratos.set(contratos.status === 'fulfilled' ? contratos.value.content : []);
+  }
+
+  private mostrarProcessos(resultado: PromiseSettledResult<{ content: ProcessoResponse[] }>): void {
+    this.falhaNosProcessos.set(resultado.status === 'rejected');
     // Processo desativado não recebe honorário.
     this.processos.set(
-      processos.status === 'fulfilled'
-        ? processos.value.content.filter((p) => p.status !== 'DESATIVADO')
+      resultado.status === 'fulfilled'
+        ? resultado.value.content.filter((p) => p.status !== 'DESATIVADO')
         : [],
     );
-    this.todosContratos.set(contratos.status === 'fulfilled' ? contratos.value.content : []);
   }
 
   private validarValor(c: AbstractControl): ValidationErrors | null {
@@ -290,7 +328,7 @@ export class NovoHonorario implements OnInit {
 
   private async sugerirClientes(busca: string): Promise<void> {
     const termo = busca.trim();
-    if (termo.length < 2) return this.sugestoes.set([]);
+    if (termo.length < 2) return this.sugestoes.set(this.clientesDoProcesso());
     try {
       const pagina = await this.api.invoke(listarCliente, {
         busca: termo,
